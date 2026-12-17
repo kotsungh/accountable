@@ -53,11 +53,11 @@ The look follows Accountable's brand guidelines, which take priority over any ge
 
 - The technology in `docs/TECH_STACK.md`.
 - It runs locally with one documented command that works on Mac, Linux and Windows, and needs no internet connection to use.
-- It works in the current versions of Chrome, Edge, Firefox and Safari.
+- It works in the current version of Google Chrome. Other browsers come later.
 - It stays quick in real use, not just with the sample data: with a few thousand of each kind of record, pages open and searches answer in under a second.
 - Every change is kept: it's still there after a browser refresh, and every time the app starts it shows every change made before.
 - One documented command resets the data to the sample data, to start again from scratch. It asks first: it warns that every change will be lost and waits for you to type "yes".
-- Not in the MVP: sign-in, user accounts or several users; a dark mode or a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
+- Not in the MVP: sign-in, user accounts or several users; a dark mode or a layout for phones; browsers other than Chrome; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
 
 ## Success criteria
 
@@ -69,7 +69,7 @@ The look follows Accountable's brand guidelines, which take priority over any ge
 6. The dashboard's figures match the data, and they reflect a deal marked won or a new follow-up. Marking a deal won also makes its main contact a customer, and their timeline says so.
 7. Every screen is sharp, modern and professional, and follows the brand, checked by eye in a 1280-pixel-wide window and a 1920-pixel-wide one. The dashboard is visually stunning, with a line chart, a bar chart and a visual of the pipeline.
 8. Every action can be done with the keyboard alone, including moving a deal to another stage or place on the pipeline.
-9. It works in the current Chrome, Edge, Firefox and Safari. With a few thousand of each kind of record, pages open and searches answer in under a second.
+9. It works in the current Google Chrome. With a few thousand of each kind of record, pages open and searches answer in under a second.
 10. Before it's called done, someone has used it end to end in a real browser, the way a salesperson would: every section and every action above, each screen checked by eye, with no errors in the browser's console. Passing tests is necessary, but it isn't enough.
 
 ## Open questions

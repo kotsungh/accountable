@@ -9,6 +9,10 @@ Prefer popular, well-supported libraries to custom code, such as for the data ta
 
 For now it runs locally. Later, Supabase will provide sign-in and the database, and the app will be deployed to Render.
 
+Accountable supports the current version of Google Chrome. Other browsers come later.
+
+Setup is installing Node.js (24 or later) and uv once. The first `npm run dev` installs the app's packages itself, which needs an internet connection that one time. After that the app works offline. The fonts come with the app from the `@fontsource` npm packages, not from Google's servers.
+
 Commands are npm scripts in a `package.json` at the repo root, with `frontend/` as an npm workspace, so they work the same on Mac, Linux and Windows:
 
 - `npm run dev` starts the backend and the frontend together
