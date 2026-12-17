@@ -38,8 +38,9 @@ test('a card dragged to another column changes its stage and probability, and ev
 
 test('a card dropped higher or lower in its own column stays there after a refresh', async ({ page }) => {
   await page.goto('/pipeline');
+  // Wait for the board to load: allInnerTexts() reads at once and doesn't wait.
+  await expect(names(page, 'new')).toHaveCount(5);
   const before = await names(page, 'new').allInnerTexts();
-  expect(before).toHaveLength(5);
   const [first, second, , , last] = before;
 
   // The second card to the bottom.

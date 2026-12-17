@@ -91,4 +91,7 @@ export async function drag(page: Page, from: Locator, to: Locator, where: 'top' 
   await page.mouse.move(end.x, end.y + (where === 'top' ? -1 : 1), { steps: 2 });
   await page.waitForTimeout(150);
   await page.mouse.up();
+  // For 50 ms after a drop, dnd-kit swallows clicks on the page (so the drop doesn't also count as
+  // a click). Wait it out, or a click straight after, such as Skip in the lost reason dialog, is lost.
+  await page.waitForTimeout(100);
 }

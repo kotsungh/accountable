@@ -9,7 +9,13 @@ type Dashboard = {
   months: { won_count: number; won_value_cents: number; lost_count: number }[];
   by_stage: { stage: string; count: number; value_cents: number; expected_revenue_cents: number }[];
   funnel: { stage: string; count: number; value_cents: number }[];
-  follow_ups: { description: string; follow_up_state: string }[];
+  follow_ups: {
+    description: string;
+    follow_up_state: string;
+    deal_name: string | null;
+    contact_name: string | null;
+    organization_name: string | null;
+  }[];
   recent: { description: string }[];
 };
 
@@ -30,7 +36,7 @@ test('every figure matches the data', async ({ page, request }) => {
   await expect(headline).toContainText(`${data.open.count} open deals, ${data.open.late_count} running late`);
   await expect(headline).toContainText(`${data.win_rate.won} won of ${data.win_rate.closed} closed, last 12 months`);
   const yearTotal = data.months.reduce((s, m) => s + m.won_value_cents, 0);
-  await expect(headline).toContainText(`${short(yearTotal)} in 12 months`);
+  await expect(headline).toContainText(`${money(yearTotal)} in 12 months`);
   // The sample data: 19 open deals, 3 of them late, 10 won and 6 lost in the last 12 months.
   expect(data.open.count).toBe(19);
   expect(data.open.late_count).toBe(3);
@@ -54,6 +60,10 @@ test('every figure matches the data', async ({ page, request }) => {
   expect([overdue, upcoming]).toEqual([4, 6]);
   await expect(followUps).toContainText(`${overdue} overdue, ${upcoming} due in the next 7 days`);
   await expect(followUps.getByRole('checkbox')).toHaveCount(overdue + upcoming);
+  // Each follow-up names its record, then its organization, as in mockup B.
+  await expect(followUps.locator('.follow-up__record')).toHaveText(
+    data.follow_ups.map((f) => `${f.deal_name ?? f.contact_name}, ${f.organization_name ?? 'no organization'}`),
+  );
 
   const recent = page.getByRole('list', { name: 'Recent activity' }).getByRole('listitem');
   await expect(recent).toHaveCount(10);

@@ -38,7 +38,7 @@ function Row({ entry, overdue }: { entry: Activity; overdue: boolean }) {
           {entry.description}
         </p>
         <p className="follow-up__record">
-          <RecordLink entry={entry} />
+          <RecordLink entry={entry} />, {entry.organization_name ?? 'no organization'}
         </p>
       </div>
       <p className={overdue ? 'due due--overdue' : 'due due--upcoming'}>

@@ -16,7 +16,7 @@ The first time, it installs the app's packages, which needs an internet connecti
 
 **Other commands:**
 
-- `npm test` runs every test: Vitest, then pytest, then Playwright in Chrome. The tests use their own database and ports (8001 and 5174), so they never touch your data and can run while `npm run dev` is running.
+- `npm test` runs every test: Vitest, then pytest, then Playwright in Chrome. It runs all three even if one fails, ends with a PASS/FAIL line for each, and fails if any test failed or a stray `.only` is left in. The tests use their own database and ports (8001 and 5174), so they never touch your data and can run while `npm run dev` is running.
 - `npm run seed` replaces all your data with the sample data. It asks first, and changes nothing unless you type `yes`. `npm run seed -- --yes` doesn't ask.
 - The ports can be changed with `ACCOUNTABLE_API_PORT` (8000) and `ACCOUNTABLE_WEB_PORT` (5173), and the database with `DATABASE_URL`.
 
@@ -117,6 +117,27 @@ Library versions: the plan's libraries are pinned to the major versions the code
 - No request leaves the computer, fonts included, and the browser's console stays empty: every end-to-end test checks both.
 - No brand color codes appear in `frontend/src` outside `palette.css`.
 - The keyboard: every action in the keyboard test works without a mouse, including moving a card with Space and the arrow keys or its Move menu. Dialogs return focus to the button that opened them.
+
+## `npm test` made dependable: done
+
+- `scripts/test.mjs` now runs `npm test`. Before, the suites were chained with `&&`, so a failure in one stopped the others from running. Now all three always run, a summary shows PASS or FAIL for each, and the exit code is 1 if any failed. This was checked by adding a failing test to each suite: all three ran, showed FAIL, and the exit code was 1.
+- A stray `.only` now fails the run (`allowOnly: false` in `frontend/vite.config.ts`, `forbidOnly: true` in `e2e/playwright.config.ts`), so no tests are quietly skipped.
+- That check also turned up a flaky end-to-end test: the pipeline reorder test read the New column before the board had loaded. It now waits for the cards first. The organizations sort check had the same kind of race, and now waits for the sort to show. Both passed 5 runs in a row.
+- A second flaky test, "the reason can be skipped": for 50 ms after a drop, dnd-kit swallows clicks on the page, and the test clicked Skip about 20 ms after the drop. People can't click that fast, so the app was fine. The shared `drag()` helper in `e2e/helpers.ts` now waits 100 ms after the drop. The pipeline tests then passed 5 runs in a row.
+- `AGENTS.md` now has a Testing section saying to run `npm test`.
+
+## Compared with mockup B: done
+
+The running app was compared with `docs/mockups/b-midnight.png` using Playwright screenshots at 1280 pixels wide. The frame already matched: the top band, the headings, the Midnight panels, badges, column panels, cards and the Move menu. The numbers differ, because the mockup's data and date are its own. These differences were fixed:
+
+- **Revenue won:** the line now runs to the panel's right edge, with the last month's figure inside the chart, below and to the left of its point. The y-axis has three steps (such as $40K, $80K, $120K), and the year's total is in full dollars, such as "$541,000 in 12 months".
+- **Deals won and lost:** the y-axis ends at the busiest month, with a tick for each count, so the bars use the full height. The plot is taller and the bars are wider.
+- **Open pipeline by stage:** the Expected column is in muted ink, apart from its total.
+- **Follow-ups:** each row now names the organization after its record, such as "Booking suite, Westmark Hospitality", or "no organization". The API's activities now carry `organization_name`: the deal's organization, or else the contact's. The record line sits under the icon, in muted ink.
+- **Follow-ups and Recent activity** panels are now the same height.
+- **Pipeline cards:** a long organization name wraps instead of being cut off.
+
+"Last 90 days · All in Deals" on the Won and Lost columns is kept, since the spec's concern 2 asks for the link. The screenshots are in `tmp/compare/`: `before-*.png` and `after-*.png`.
 
 ## Next
 

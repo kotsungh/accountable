@@ -277,6 +277,7 @@ class Activity(Stamped):
     contact_name: str | None
     deal_id: int | None
     deal_name: str | None
+    organization_name: str | None
     description: str
     occurred_at: datetime
     follow_up_date: date | None

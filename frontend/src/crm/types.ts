@@ -61,6 +61,8 @@ export type Activity = Stamped & {
   contact_name: string | null;
   deal_id: number | null;
   deal_name: string | null;
+  /** The deal's organization, or else the contact's. */
+  organization_name: string | null;
   description: string;
   occurred_at: string;
   follow_up_date: PlainDate | null;

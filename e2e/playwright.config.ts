@@ -18,7 +18,8 @@ export default defineConfig({
   outputDir: join(root, 'test-results'),
   workers: 1,
   fullyParallel: false,
-  forbidOnly: !!process.env.CI,
+  // A stray `.only` fails the run, so `npm test` never quietly skips tests.
+  forbidOnly: true,
   retries: 0,
   timeout: 60_000,
   expect: { timeout: 10_000 },

@@ -33,7 +33,10 @@ test('add, search, sort, edit and delete organizations, all kept after a refresh
   await nameHeading.getByRole('button').click();
   await expect(nameHeading).toHaveAttribute('aria-sort', 'descending');
   await expectFirstRow(table, 'Westmark Hospitality');
-  await table.getByRole('columnheader', { name: /Open value/ }).getByRole('button').click();
+  const valueHeading = table.getByRole('columnheader', { name: /Open value/ });
+  await valueHeading.getByRole('button').click();
+  // Wait for the sort to show: allInnerTexts() reads at once and doesn't wait.
+  await expect(valueHeading).toHaveAttribute('aria-sort', 'ascending');
   const values = await table.locator('tbody tr td:nth-child(6)').allInnerTexts();
   const numbers = values.map((v) => Number(v.replace(/[$,]/g, '')));
   expect(numbers).toEqual([...numbers].sort((a, b) => a - b));

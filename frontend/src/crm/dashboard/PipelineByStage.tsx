@@ -43,7 +43,7 @@ export function PipelineByStage({ data }: { data: Dashboard }) {
                   </Link>
                 </th>
                 <td className="num">{formatMoney(s.value_cents)}</td>
-                <td className="num">{formatMoney(s.expected_revenue_cents)}</td>
+                <td className="num stage-table__expected">{formatMoney(s.expected_revenue_cents)}</td>
               </tr>
             );
           })}

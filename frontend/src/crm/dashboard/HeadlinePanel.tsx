@@ -86,16 +86,14 @@ export function HeadlinePanel({ data }: { data: Dashboard }) {
           <h2 id="revenue-heading">Revenue won</h2>
           <p className="headline__note">Last 12 months, by month</p>
         </div>
-        <p className="num headline__total" title={formatMoney(total)}>
-          {formatMoneyShort(total)} in 12 months
-        </p>
+        <p className="num headline__total">{formatMoney(total)} in 12 months</p>
       </div>
       <figure className="headline__chart" aria-labelledby="revenue-heading" aria-describedby="revenue-summary">
         <p id="revenue-summary" className="visually-hidden">
           {summary}
         </p>
-        <ResponsiveContainer width="100%" height={230}>
-          <AreaChart data={points} margin={{ top: 28, right: 76, bottom: 0, left: 0 }} accessibilityLayer>
+        <ResponsiveContainer width="100%" height={240}>
+          <AreaChart data={points} margin={{ top: 28, right: 20, bottom: 0, left: 0 }} accessibilityLayer>
             <CartesianGrid vertical={false} stroke={grid} />
             <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: note, fontSize: 11, fontFamily: 'JetBrains Mono' }} dy={8} />
             <YAxis
@@ -105,6 +103,7 @@ export function HeadlinePanel({ data }: { data: Dashboard }) {
               tick={{ fill: note, fontSize: 11, fontFamily: 'JetBrains Mono' }}
               tickFormatter={(value: number) => formatMoneyShort(value)}
               allowDecimals={false}
+              tickCount={4}
             />
             <Tooltip content={<RevenueTooltip />} cursor={{ stroke: note, strokeDasharray: '3 3' }} />
             <Area
@@ -127,12 +126,14 @@ export function HeadlinePanel({ data }: { data: Dashboard }) {
                   const { x, y, index } = props as { x: number; y: number; index: number };
                   const point = points[index];
                   if (!point || !(point.isPeak || point.isLast) || point.value === 0) return null;
+                  // The last month's label sits to the left of its point, clear of the line coming
+                  // in: below it, or above it when the point is low and the label would hit the axis.
+                  const low = point.value < peak * 0.3;
                   return (
-                    // The last month's label sits to the right of its point, clear of the line.
                     <text
-                      x={point.isLast ? x + 10 : x}
-                      y={point.isLast ? y + 4 : y - 12}
-                      textAnchor={point.isLast ? 'start' : 'middle'}
+                      x={point.isLast ? x + 2 : x}
+                      y={point.isLast ? (low ? y - 14 : y + 24) : y - 12}
+                      textAnchor={point.isLast ? 'end' : 'middle'}
                       fill={ink}
                       fontSize={12}
                       fontWeight={600}

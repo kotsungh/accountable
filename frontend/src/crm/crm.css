@@ -539,9 +539,7 @@
   color: var(--ink-muted);
   font-size: var(--text-small);
   margin-top: 2px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .card__mid {
@@ -688,7 +686,6 @@
 
 .dashboard__row--two {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
 }
 
 .headline {
@@ -853,6 +850,10 @@
   margin-left: 2px;
 }
 
+.stage-table tbody td.stage-table__expected {
+  color: var(--ink-muted);
+}
+
 .stage-table tfoot th,
 .stage-table tfoot td {
   font-weight: 600;
@@ -965,7 +966,7 @@
 
 .follow-up__record {
   font-size: var(--text-small);
-  padding-left: 22px;
+  color: var(--ink-muted);
 }
 
 .follow-up__record a {

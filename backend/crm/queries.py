@@ -161,14 +161,19 @@ def get_deal(conn: Connection, deal_id: int) -> dict | None:
 
 
 def _activity_select():
+    # The organization an entry belongs to: its deal's, or else its contact's.
+    deal_org = organizations.alias("deal_org")
+    contact_org = organizations.alias("contact_org")
     return select(
         activities,
         contacts.c.name.label("contact_name"),
         deals.c.name.label("deal_name"),
+        func.coalesce(deal_org.c.name, contact_org.c.name).label("organization_name"),
     ).select_from(
-        activities.outerjoin(contacts, activities.c.contact_id == contacts.c.id).outerjoin(
-            deals, activities.c.deal_id == deals.c.id
-        )
+        activities.outerjoin(contacts, activities.c.contact_id == contacts.c.id)
+        .outerjoin(deals, activities.c.deal_id == deals.c.id)
+        .outerjoin(deal_org, deals.c.organization_id == deal_org.c.id)
+        .outerjoin(contact_org, contacts.c.organization_id == contact_org.c.id)
     )
 
 

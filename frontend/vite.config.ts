@@ -21,5 +21,7 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
     css: false,
+    // A stray `.only` fails the run, so `npm test` never quietly skips tests.
+    allowOnly: false,
   },
 });

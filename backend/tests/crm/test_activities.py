@@ -22,6 +22,19 @@ def test_each_type_can_be_logged_on_a_contact_or_a_deal(api, records, kind):
     assert on_contact["is_system"] is False and on_contact["follow_up_done"] is False
 
 
+def test_each_entry_names_its_organization(api):
+    """The deal's organization, or else the contact's: the follow-ups list shows it."""
+    harbour = api.org()
+    pinecrest = api.org("Pinecrest Medical")
+    maria = api.contact(organization_id=harbour["id"])
+    hannah = api.contact("Hannah Whitfield")
+    # A deal at Pinecrest whose main contact works at Harbour: the deal's organization wins.
+    deal = api.deal(pinecrest["id"], contact_id=maria["id"])
+    assert api.activity(deal_id=deal["id"])["organization_name"] == "Pinecrest Medical"
+    assert api.activity(contact_id=maria["id"])["organization_name"] == "Harbour Logistics"
+    assert api.activity(contact_id=hannah["id"])["organization_name"] is None
+
+
 def test_an_activity_is_on_exactly_one_contact_or_deal(client, records):
     for body in [
         {"kind": "note", "description": "Nowhere"},
