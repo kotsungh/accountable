@@ -13,11 +13,12 @@ import type { Activity, Stage } from '../types';
 import { ActivityForm } from './ActivityForm';
 import { KindIcon } from './KindIcon';
 
+/** The spec's three badges. A follow-up more than 7 days away is still Upcoming on a timeline. */
 const FOLLOW_UP_BADGE = {
   overdue: { tone: 'late', label: 'Overdue' },
   upcoming: { tone: 'upcoming', label: 'Upcoming' },
   done: { tone: 'done', label: 'Done' },
-  later: { tone: 'neutral', label: 'Later' },
+  later: { tone: 'upcoming', label: 'Upcoming' },
 } as const;
 
 /** The color of the stage a deal moved to, for an entry Accountable wrote. */

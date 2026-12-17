@@ -54,7 +54,7 @@ function OrganizationForm({ organization, onDone, onSaved }: { organization?: Pr
       onDone();
       onSaved?.(saved.id);
     } catch (error) {
-      if (!(error instanceof ApiError && applyServerErrors(error.fieldErrors, setError))) notify.failed(error);
+      if (!(error instanceof ApiError && applyServerErrors(error.fieldErrors, setError, ['name', 'website', 'industry']))) notify.failed(error);
     }
   });
 

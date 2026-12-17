@@ -71,6 +71,11 @@ def _email(value: Any) -> Any:
     return value
 
 
+# The largest deal value: $1 billion. Totals of many deals stay well inside what the database and
+# the browser's numbers hold exactly.
+MAX_VALUE_CENTS = 1_000_000_000 * 100
+
+
 def _value_cents(value: Any) -> Any:
     if isinstance(value, bool) or not isinstance(value, int):
         if isinstance(value, float) and value.is_integer():
@@ -79,6 +84,8 @@ def _value_cents(value: Any) -> Any:
             raise plain_error("Enter the value in whole US dollars")
     if value < 0:
         raise plain_error("Enter a value of $0 or more")
+    if value > MAX_VALUE_CENTS:
+        raise plain_error("Enter a value of $1,000,000,000 or less")
     if value % 100 != 0:
         raise plain_error("Enter the value in whole US dollars")
     return value

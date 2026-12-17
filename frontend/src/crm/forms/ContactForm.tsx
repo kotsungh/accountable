@@ -79,7 +79,7 @@ function ContactForm({ contact, defaults, onDone, onSaved }: Omit<Props, 'open' 
       onDone();
       onSaved?.(saved.id);
     } catch (error) {
-      if (!(error instanceof ApiError && applyServerErrors(error.fieldErrors, setError))) notify.failed(error);
+      if (!(error instanceof ApiError && applyServerErrors(error.fieldErrors, setError, ['name', 'email', 'organization_id']))) notify.failed(error);
     }
   });
 

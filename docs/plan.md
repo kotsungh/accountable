@@ -23,7 +23,7 @@ Almost every file is new. Generated files, such as `package-lock.json` and `uv.l
 
 | File | What it holds |
 |---|---|
-| `package.json` | New. The `frontend` npm workspace and the scripts: `dev`, `test`, `seed`, `test:frontend`, `test:backend` and `test:e2e`. `test` runs the three test scripts in turn and stops at the first that fails. `seed` runs `uv run python -m backend.seed`, so `npm run seed -- --yes` passes `--yes` through. Its one dev dependency is `@playwright/test` |
+| `package.json` | New. The `frontend` npm workspace and the scripts: `dev`, `test`, `seed`, `test:frontend`, `test:backend` and `test:e2e`. `test` runs `scripts/test.mjs`, which runs all three test scripts even when one fails, prints a PASS/FAIL summary and exits non-zero if any failed. `seed` runs `uv run python -m backend.seed`, so `npm run seed -- --yes` passes `--yes` through. Its one dev dependency is `@playwright/test` |
 | `package-lock.json` | New, generated |
 | `pyproject.toml` | New:<br>• Dependencies: FastAPI, Uvicorn, SQLAlchemy, Alembic and Pydantic.<br>• A dev group: pytest and httpx.<br>• `[tool.uv] package = false`, because the backend runs from the repo and isn't installed.<br>• `[tool.alembic]` with `script_location = "backend/migrations"`.<br>• pytest: `pythonpath = ["."]` and `testpaths = ["backend/tests"]` |
 | `uv.lock` | New, generated |
@@ -213,7 +213,7 @@ This is the riskiest phase (see Risks).
 2. **Driving drag and drop from tests.** Playwright's `dragTo` moves too fast for dnd-kit's 5-pixel start distance.
    *Mitigation:* the `helpers.ts` drag moves the mouse in steps and waits for the drop to settle. Test the keyboard moves too, which are steadier.
 3. **The Lost reason and the moment of the move.** The spec says the server hears of a move at the drop. A drop on Lost is the exception in this plan: the request waits for the reason dialog, so the reason is part of the single "Moved to Lost" entry, which can't be edited later. If the page is closed with the dialog still open, the move is lost.
-   *Mitigation:* the dialog is modal and needs a choice. Escape counts as Skip, which sends the move. Record this exception in the spec if the student agrees.
+   *Mitigation:* the dialog is modal and needs a choice. Escape counts as Skip, which sends the move. The exception is recorded in the spec's Pipeline section.
 4. **`npm run dev` on Windows, Mac and Linux.** Starting `uv` and Vite from Node differs between systems, and Ctrl+C can leave a server running on Windows.
    *Mitigation:* spawn through the shell, and stop each child's whole process tree on exit. On Windows that means `taskkill /T`. It's checked by hand on this Windows computer in Phase 1. Mac and Linux aren't available here, so that risk remains and goes in `docs/STATUS.md`.
 5. **Migrations and tables drifting apart.** `crm/tables.py` and the migrations describe the same tables twice. A column added to one and not the other breaks the app or the next migration.

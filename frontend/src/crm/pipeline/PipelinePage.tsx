@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -7,7 +8,7 @@ import { Button } from '../../components/Button';
 import { PageHeader } from '../../components/PageHeader';
 import { todayIso } from '../../lib/format';
 import { useDocumentTitle } from '../../lib/useDocumentTitle';
-import { useMoveDeal, usePipeline } from '../api';
+import { keys, useMoveDeal, usePipeline } from '../api';
 import { LostReasonDialog } from '../components/LostReasonDialog';
 import { QueryState } from '../components/QueryState';
 import { DealFormDialog } from '../forms/DealForm';
@@ -19,7 +20,7 @@ import { cardElementId } from './DealCard';
 import type { MoveChoice } from './MoveMenu';
 import { SummaryBand } from './SummaryBand';
 
-type PendingLost = { deal: Deal; index: number; before: Pipeline };
+type PendingLost = { deal: Deal; index: number };
 
 function focusCardSoon(dealId: number) {
   requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById(cardElementId(dealId))?.focus()));
@@ -28,8 +29,9 @@ function focusCardSoon(dealId: number) {
 export function PipelinePage() {
   useDocumentTitle('Pipeline');
   const navigate = useNavigate();
+  const client = useQueryClient();
   const query = usePipeline();
-  const move = useMoveDeal();
+  const { mutateAsync: moveDeal } = useMoveDeal();
   const [board, setBoard] = useState<Pipeline | null>(null);
   const [lost, setLost] = useState<PendingLost | null>(null);
   const [adding, setAdding] = useState<Stage | null>(null);
@@ -45,23 +47,28 @@ export function PipelinePage() {
     if (query.data && busy.current === 0 && !asking.current) setBoard(query.data);
   }, [query.data]);
 
+  /** Once no move is being saved or asked about, the board takes the server's latest version. */
+  const takeServerBoard = useCallback(() => {
+    if (busy.current !== 0 || asking.current) return;
+    const latest = client.getQueryData<Pipeline>(keys.pipeline);
+    if (latest) setBoard(latest);
+  }, [client]);
+
   const send = useCallback(
-    (deal: Deal, stage: Stage, index: number, before: Pipeline, lostReason: string | null = null) => {
+    async (deal: Deal, stage: Stage, index: number, lostReason: string | null = null) => {
       busy.current += 1;
-      move.mutate(
-        { id: deal.id, stage, index, lost_reason: lostReason },
-        {
-          onError: (error) => {
-            setBoard(before);
-            toast.error(`${deal.name} couldn't be moved. ${errorMessage(error)}`);
-          },
-          onSettled: () => {
-            busy.current -= 1;
-          },
-        },
-      );
+      try {
+        // Each call has its own promise, so overlapping moves are each counted down. The pipeline
+        // has been fetched again by the time it settles, so a refused move goes back with it.
+        await moveDeal({ id: deal.id, stage, index, lost_reason: lostReason });
+      } catch (error) {
+        toast.error(`${deal.name} couldn't be moved. ${errorMessage(error)}`);
+      } finally {
+        busy.current -= 1;
+        takeServerBoard();
+      }
     },
-    [move],
+    [moveDeal, takeServerBoard],
   );
 
   /** Move a card: the board and every total change at once, then the server hears of it. */
@@ -84,10 +91,10 @@ export function PipelinePage() {
         // A drop on Lost waits for the reason, so the reason is part of the one "Moved to Lost" entry.
         asking.current = true;
         lostCardId.current = deal.id;
-        setLost({ deal, index: place.index, before: board });
+        setLost({ deal, index: place.index });
         return;
       }
-      send(deal, stage, place.index, board);
+      void send(deal, stage, place.index);
     },
     [board, send],
   );
@@ -131,7 +138,7 @@ export function PipelinePage() {
           if (!lost) return;
           asking.current = false;
           if (reason) setBoard((b) => b && { ...b, columns: b.columns.map((c) => ({ ...c, deals: c.deals.map((d) => (d.id === lost.deal.id ? { ...d, lost_reason: reason } : d)) })) });
-          send(lost.deal, 'lost', lost.index, lost.before, reason);
+          void send(lost.deal, 'lost', lost.index, reason);
           setLost(null);
         }}
       />

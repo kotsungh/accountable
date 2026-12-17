@@ -109,3 +109,16 @@ def test_counts_of_zero(api):
 def test_missing_records_get_404(client, kind):
     assert client.get(f"/api/{kind}/999/delete-impact").status_code == 404
     assert client.delete(f"/api/{kind}/999").status_code == 404
+
+
+def test_deleting_an_organization_closes_up_the_columns_its_deals_leave(api, client):
+    kept = api.org("Kestrel Pharmacies")
+    gone = api.org("Harbour Logistics")
+    api.deal(kept["id"], name="Bottom")
+    api.deal(gone["id"], name="Middle")
+    api.deal(kept["id"], name="Top")
+    assert api.column("new") == ["Top", "Middle", "Bottom"]
+    assert client.delete(f"/api/organizations/{gone['id']}").status_code == 204
+    board = api.get("/pipeline")
+    cards = next(c["deals"] for c in board["columns"] if c["stage"] == "new")
+    assert [(d["name"], d["position"]) for d in cards] == [("Top", 0), ("Bottom", 1)]

@@ -49,16 +49,23 @@ export function fieldAria(id: string, error?: string, hint?: string, required?: 
   } as const;
 }
 
-/** Copy the server's field errors onto the form. Returns true if any field matched. */
+/**
+ * Copy the server's field errors onto the fields the form shows errors for. Returns true only if
+ * there were errors and every one of them landed on a shown field. Otherwise the caller should
+ * also say what went wrong, so an error is never set on a field that can't display it.
+ */
 export function applyServerErrors(
   fieldErrors: Record<string, string>,
   setError: (field: never, error: { type: string; message: string }) => void,
+  shown: readonly string[],
   rename: Record<string, string> = {},
 ): boolean {
-  let matched = false;
-  for (const [field, message] of Object.entries(fieldErrors)) {
-    setError((rename[field] ?? field) as never, { type: 'server', message });
-    matched = true;
+  const entries = Object.entries(fieldErrors);
+  let allShown = entries.length > 0;
+  for (const [field, message] of entries) {
+    const name = rename[field] ?? field;
+    if (shown.includes(name)) setError(name as never, { type: 'server', message });
+    else allShown = false;
   }
-  return matched;
+  return allShown;
 }

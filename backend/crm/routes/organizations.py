@@ -1,10 +1,10 @@
 from fastapi import APIRouter, HTTPException, Response
-from sqlalchemy import delete, insert, update
+from sqlalchemy import delete, insert, select, update
 
 from backend import clock
-from backend.crm import queries
+from backend.crm import queries, rules
 from backend.crm.schemas import DeleteImpact, OrganizationCreate, OrganizationDetail, OrganizationRow, OrganizationUpdate
-from backend.crm.tables import organizations
+from backend.crm.tables import deals, organizations
 from backend.db import Conn
 
 router = APIRouter(prefix="/organizations", tags=["organizations"])
@@ -64,7 +64,13 @@ def organization_delete_impact(org_id: int, conn: Conn):
 
 @router.delete("/{org_id}", status_code=204)
 def delete_organization(org_id: int, conn: Conn):
-    """Deletes its deals and their activities. Its contacts stay, with no organization."""
+    """Deletes its deals and their activities. Its contacts stay, with no organization.
+
+    The columns its deals leave close up, as they do when one deal is deleted.
+    """
+    stages = conn.execute(select(deals.c.stage).where(deals.c.organization_id == org_id).distinct()).scalars().all()
     if conn.execute(delete(organizations).where(organizations.c.id == org_id)).rowcount == 0:
         raise HTTPException(404, NOT_FOUND)
+    for stage in stages:
+        rules.close_up(conn, stage)
     return Response(status_code=204)

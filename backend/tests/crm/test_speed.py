@@ -83,3 +83,52 @@ def _timed(client, path: str) -> float:
     elapsed = time.perf_counter() - start
     assert response.status_code == 200, response.text
     return elapsed
+
+
+def _timed_write(client, method: str, path: str, body: dict | None = None) -> float:
+    start = time.perf_counter()
+    response = client.request(method, path, json=body)
+    elapsed = time.perf_counter() - start
+    assert response.status_code in (200, 201), response.text
+    return elapsed
+
+
+def test_every_save_answers_in_time(large):
+    """Moves, edits and adds, including a move into Won, the biggest column, all answer in under 300 ms."""
+    with db.get_engine().connect() as conn:
+        open_ids = conn.execute(select(deals.c.id).where(deals.c.stage == "proposal").order_by(deals.c.id).limit(3)).scalars().all()
+        org_id = conn.execute(select(organizations.c.id).limit(1)).scalar_one()
+    large.get("/api/health")  # warm up
+    timings = {
+        "move to won": _timed_write(large, "POST", f"/api/deals/{open_ids[0]}/move", {"stage": "won"}),
+        "move within a column": _timed_write(large, "POST", f"/api/deals/{open_ids[1]}/move", {"stage": "proposal", "index": 40}),
+        "edit a deal": _timed_write(large, "PATCH", f"/api/deals/{open_ids[2]}", {"stage": "negotiation", "notes": "Sent the contract"}),
+        "add a deal": _timed_write(large, "POST", "/api/deals", {"name": "Speed check", "organization_id": org_id, "value_cents": 1_000_000}),
+        "add a contact": _timed_write(large, "POST", "/api/contacts", {"name": "Speedy Check", "organization_id": org_id}),
+        "log an activity": _timed_write(large, "POST", "/api/activities", {"kind": "call", "description": "Checked in", "deal_id": open_ids[2]}),
+    }
+    slow = {name: round(t, 3) for name, t in timings.items() if t >= LIMIT_SECONDS}
+    assert slow == {}
+
+
+def test_the_large_set_keeps_the_same_rules(large):
+    """It is written in bulk for speed, so check it ends up as the move rules would leave it."""
+    from backend.crm import rules
+
+    with db.get_engine().connect() as conn:
+        rows = conn.execute(select(deals.c.id, deals.c.stage, deals.c.position, deals.c.probability, deals.c.furthest_stage, deals.c.contact_id)).all()
+        for stage in rules.STAGES:
+            positions = sorted(r.position for r in rows if r.stage == stage)
+            assert positions == list(range(len(positions))), stage
+        for r in rows:
+            if r.stage in rules.CLOSED_STAGES:
+                assert r.probability == rules.USUAL_PROBABILITY[r.stage]
+            assert r.furthest_stage != "lost"
+            if r.stage in rules.OPEN_STAGES:
+                assert rules.STAGES.index(r.furthest_stage) >= rules.STAGES.index(r.stage)
+        won_contacts = {r.contact_id for r in rows if r.stage == "won" and r.contact_id}
+        statuses = dict(conn.execute(select(contacts.c.id, contacts.c.status).where(contacts.c.id.in_(won_contacts))).all())
+        assert set(statuses.values()) == {"customer"}
+        closed = {r.id for r in rows if r.stage in rules.CLOSED_STAGES}
+        moved = set(conn.execute(select(activities.c.deal_id).where(activities.c.kind == "stage_change")).scalars())
+        assert closed <= moved

@@ -71,6 +71,16 @@ def test_win_rate_over_the_last_12_months(api, board):
     assert api.get("/dashboard")["win_rate"] == {"won": 3, "closed": 5, "percent": 60}
 
 
+def test_the_win_rate_rounds_halves_up(api, client):
+    org = api.org()
+    deals = [api.deal(org["id"], name=f"Deal {i}") for i in range(8)]
+    api.move(deals[0]["id"], "won")
+    for deal in deals[1:]:
+        api.move(deal["id"], "lost")
+    # 1 of 8 is 12.5%, shown as 13%, as expected revenue rounds halves up.
+    assert api.get("/dashboard")["win_rate"] == {"won": 1, "closed": 8, "percent": 13}
+
+
 def test_revenue_and_won_and_lost_counts_for_each_of_12_months(api, board):
     months = api.get("/dashboard")["months"]
     assert [m["month"] for m in months] == [

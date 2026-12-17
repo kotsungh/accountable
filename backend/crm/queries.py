@@ -251,12 +251,33 @@ def deal_delete_impact(conn: Connection, deal_id: int) -> dict | None:
 # Pipeline ---------------------------------------------------------------------------------
 
 
-def _column_figures(cards: list[dict]) -> dict:
-    return {
-        "count": len(cards),
-        "value_cents": sum(d["value_cents"] for d in cards),
-        "expected_revenue_cents": sum(d["expected_revenue_cents"] for d in cards),
-    }
+def _pipeline_figures(conn: Connection, shown, today: date) -> dict[str, dict]:
+    """Each column's count, value, expected revenue and late count, worked out by the database."""
+    rows = conn.execute(
+        select(
+            deals.c.stage,
+            func.count().label("count"),
+            func.coalesce(func.sum(deals.c.value_cents), 0).label("value"),
+            func.coalesce(func.sum(deals.c.value_cents * deals.c.probability), 0).label("weighted"),
+            func.coalesce(
+                func.sum(case((and_(deals.c.stage.in_(rules.OPEN_STAGES), deals.c.close_date < today), 1), else_=0)), 0
+            ).label("late"),
+        )
+        .where(shown)
+        .group_by(deals.c.stage)
+    ).all()
+    found = {r.stage: r for r in rows}
+    figures = {}
+    for stage in rules.STAGES:
+        r = found.get(stage)
+        figures[stage] = {
+            "count": r.count if r else 0,
+            "value_cents": int(r.value) if r else 0,
+            # Values are whole dollars, so value times probability is whole cents: no rounding is lost.
+            "expected_revenue_cents": (int(r.weighted) + 50) // 100 if r else 0,
+            "late": int(r.late) if r else 0,
+        }
+    return figures
 
 
 def pipeline(conn: Connection) -> dict:
@@ -267,18 +288,27 @@ def pipeline(conn: Connection) -> dict:
         and_(deals.c.stage.in_(rules.CLOSED_STAGES), deals.c.close_date >= rules.closed_column_start(today)),
     )
     cards = list_deals(conn, shown, order_by=(deals.c.position, deals.c.id))
+    figures = _pipeline_figures(conn, shown, today)
     columns = []
     for stage in rules.STAGES:
-        in_column = [d for d in cards if d["stage"] == stage]
-        columns.append({"stage": stage, "deals": in_column, **_column_figures(in_column)})
-    open_cards = [d for d in cards if rules.is_open(d["stage"])]
+        f = figures[stage]
+        columns.append(
+            {
+                "stage": stage,
+                "deals": [d for d in cards if d["stage"] == stage],
+                "count": f["count"],
+                "value_cents": f["value_cents"],
+                "expected_revenue_cents": f["expected_revenue_cents"],
+            }
+        )
+    open_figures = [figures[stage] for stage in rules.OPEN_STAGES]
     return {
         "columns": columns,
         "totals": {
-            "open_count": len(open_cards),
-            "open_value_cents": sum(d["value_cents"] for d in open_cards),
-            "expected_revenue_cents": sum(d["expected_revenue_cents"] for d in open_cards),
-            "late_count": sum(1 for d in open_cards if d["is_late"]),
+            "open_count": sum(f["count"] for f in open_figures),
+            "open_value_cents": sum(f["value_cents"] for f in open_figures),
+            "expected_revenue_cents": sum(f["expected_revenue_cents"] for f in open_figures),
+            "late_count": sum(f["late"] for f in open_figures),
         },
         "closed_since": rules.closed_column_start(today),
     }
@@ -410,7 +440,8 @@ def dashboard(conn: Connection) -> dict:
         "win_rate": {
             "won": won_total,
             "closed": closed_total,
-            "percent": round(100 * won_total / closed_total) if closed_total else None,
+            # Rounded half up, as expected revenue is: 1 won of 8 closed is 13%, not 12%.
+            "percent": (200 * won_total + closed_total) // (2 * closed_total) if closed_total else None,
         },
         "months": by_month,
         "by_stage": by_stage,

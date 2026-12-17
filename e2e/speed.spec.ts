@@ -1,5 +1,13 @@
 import type { Page } from '@playwright/test';
+import { api } from './crm';
 import { expect, resetData, test } from './helpers';
+
+/** The id that appears most often. */
+function busiest(ids: (number | null)[]): number {
+  const counts = new Map<number, number>();
+  for (const id of ids) if (id !== null) counts.set(id, (counts.get(id) ?? 0) + 1);
+  return [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0];
+}
 
 // With 3,000 of each record, every page shows its content and every search answers in under a second.
 const LIMIT_MS = 1_000;
@@ -14,7 +22,7 @@ const pages = [
 
 test.describe.configure({ timeout: 120_000 });
 
-test('with the large data set, every page shows its content and every search answers in under a second', async ({ page, request }) => {
+test('with the large data set, every page, record pages included, shows its content and every search answers in under a second', async ({ page, request }) => {
   await resetData(request, 'large');
   // Visit each page once first: the development server compiles each module on its first use.
   for (const target of pages) {
@@ -37,6 +45,28 @@ test('with the large data set, every page shows its content and every search ans
     await page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: target.name }).click();
     await expect(target.ready(page)).toBeVisible();
     timings[`go to ${target.name}`] = Date.now() - start;
+  }
+
+  // Each kind of record's page, for the record with the most linked records.
+  const deals = await api<{ id: number; name: string; organization_id: number; contact_id: number | null }[]>(request, '/deals');
+  const orgId = busiest(deals.map((d) => d.organization_id));
+  const contactId = busiest(deals.map((d) => d.contact_id));
+  const deal = deals.find((d) => d.contact_id === contactId)!;
+  const records = [
+    { name: 'organization', path: `/organizations/${orgId}`, title: (await api<{ name: string }>(request, `/organizations/${orgId}`)).name, timeline: false },
+    { name: 'contact', path: `/contacts/${contactId}`, title: (await api<{ name: string }>(request, `/contacts/${contactId}`)).name, timeline: true },
+    { name: 'deal', path: `/deals/${deal.id}`, title: deal.name, timeline: true },
+  ];
+  for (const record of records) {
+    await page.goto(record.path);
+    await expect(page.locator('#page-heading')).toHaveText(record.title, { timeout: 30_000 });
+  }
+  for (const record of records) {
+    const start = Date.now();
+    await page.goto(record.path);
+    await expect(page.locator('#page-heading')).toHaveText(record.title);
+    if (record.timeline) await expect(page.getByRole('list', { name: 'Timeline' }).getByRole('listitem').first()).toBeVisible();
+    timings[`open the ${record.name} page`] = Date.now() - start;
   }
 
   for (const [path, noun, term] of [

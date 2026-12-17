@@ -39,8 +39,8 @@ The intent leaves these points open. Change any you disagree with.
 - A contact's timeline follows each deal's current main contact. If a deal's main contact changes, the deal's entries move to the new contact's timeline.
 - A deal's main contact can be any contact. The picker lists the contacts at the deal's organization first.
 - A new deal goes to the top of its column. So does a deal moved without a chosen place, from the edit form, the Move menu or the stage bar.
-- Every deal has a close date. A new deal's close date starts at 30 days from today.
-- Money is stored as a whole number of US cents, so later work such as invoices can use cents. Deal values are entered and shown in whole US dollars.
+- Every deal has a close date. A new open deal's close date starts at 30 days from today. A deal added at Won or Lost, or changed to one of them in the form, starts at today.
+- Money is stored as a whole number of US cents, so later work such as invoices can use cents. Deal values are entered and shown in whole US dollars, from $0 to $1,000,000,000.
 - "Today" is the computer's own date. A follow-up due today counts as upcoming. "The next 7 days" means today and the 7 days after it.
 - The funnel counts each deal at the furthest stage it has reached. A deal lost at Proposal still counts at New, Qualified and Proposal.
 - Sample data dates are set relative to the day the data is created. The same data is created every time.
@@ -146,7 +146,7 @@ Indexes: `contacts(organization_id)`, `contacts(status)`, `deals(organization_id
 
 The server does all of this in one transaction, whichever way the move was made:
 
-1. The stage changes and the probability becomes the new stage's usual one.
+1. The stage changes and the probability becomes the new stage's usual one. The edit form is the one exception: it fills in the new stage's usual probability as the stage is chosen, and a probability changed in the form before saving is kept if the deal stays open.
 2. The deal goes to the chosen place in the new column, or to the top if none was chosen. The positions of the other cards in both columns close up or make room.
 3. `furthest_stage` moves forward if the new stage is further along. Lost never counts as further.
 4. When the deal moves to Won or Lost, its close date becomes today.
@@ -217,7 +217,7 @@ The dashboard shows how sales are going at a glance, and what needs doing next. 
 3. **Deals won and lost**, a bar chart by month over the same 12 months, with won and lost bars side by side.
 4. **Open pipeline by stage**, the pipeline visual: one bar split into the four open stages, each part's length showing its share of the open value, with 2 pixels between parts. Under the bar, a small table lists each stage with its color dot, number of deals, value and expected revenue, then the totals. Clicking a stage opens the pipeline.
 5. **Sales funnel**, for deals created in the last 12 months: New, Qualified, Proposal, Negotiation and Won. Each stage has a bar from the left, its length showing the value that reached it, labeled with the value in short form, such as "$1.52M", and its share of New. The stage name and number of deals sit to the left.
-6. **Follow-ups**: overdue ones first, then those due in the next 7 days, each in date order. Each row has a round "Mark done" checkbox, the type's icon, the description, and the contact or deal it's on, as a link. On the right is a calendar icon and when it's due, such as "3 days overdue" in Raspberry text or "Due tomorrow" in Cerulean text. A done row leaves the list. When there are none, it says "No follow-ups due this week."
+6. **Follow-ups**: overdue ones first, then those due in the next 7 days, each in date order. Each row has a round "Mark done" checkbox, the type's icon, the description, and the contact or deal it's on, as a link, followed by its organization's name, or "no organization". On the right is a calendar icon and when it's due, such as "3 days overdue" in Raspberry text or "Due tomorrow" in Cerulean text. A done row leaves the list. When there are none, it says "No follow-ups due this week."
 7. **Recent activity**: the 10 latest entries, logged or written by Accountable, that have already happened. They're shown as a timeline, with each entry's icon joined to the next by a line. Each entry shows the text, the record and the time, such as "2 hours ago". An entry Accountable wrote has its icon in the color of the stage the deal moved to, and its text in muted ink.
 
 The arrangement, as in mockup B:
@@ -254,7 +254,8 @@ The contacts table has a status filter above it: All, Leads, Qualified and Custo
 - The header holds the name, industry and website, with Edit and Delete buttons.
 - Notes.
 - Its contacts in a table, with an "Add contact" button that starts the form with this organization filled in.
-- Its deals in a table, with the open pipeline value and expected revenue above it, and an "Add deal" button that starts the form with this organization filled in.
+- An "Open pipeline" panel with its open value, expected revenue, number of open deals and number of contacts.
+- Its deals in a table, with an "Add deal" button that starts the form with this organization filled in.
 
 ### Contact page
 
@@ -273,7 +274,7 @@ The contacts table has a status filter above it: All, Leads, Qualified and Custo
 ### Log activity form and timeline
 
 - **The form:** type (Note, Call, Email or Meeting), description, when it happened (starts as now), and an optional follow-up date. Then "Save".
-- **Timeline entries:** each shows an icon for its type, the description, the date and time, and on a contact's timeline the deal it's on. If an entry has a follow-up, it shows the date with a badge: "Overdue" (Raspberry), "Upcoming" (Cerulean) or "Done".
+- **Timeline entries:** each shows an icon for its type, the description, the date and time, and on a contact's timeline the deal it's on. If an entry has a follow-up, it shows the date with a badge: "Overdue" (Raspberry), "Upcoming" (Cerulean, for any date from today on) or "Done".
 - **Logged entries** also have "Mark done" (when there's a follow-up), Edit and Delete.
 - **Entries Accountable wrote** have a distinct icon, a lighter style and no actions.
 
@@ -293,7 +294,8 @@ The contacts table has a status filter above it: All, Leads, Qualified and Custo
   - A lost deal's card shows its reason.
   - Clicking a card opens the deal.
 - **Dragging:** a card can be dragged to any place in any column, with dnd-kit. A drag starts after the pointer moves 5 pixels, so a click still opens the deal. A space opens where the card will land.
-- **Updates:** the totals change the moment a card is dropped, and the server is told at the same time. If the server refuses the move, the card goes back and a message says why.
+- **Updates:** the totals change the moment a card is dropped, and the server is told at the same time. If the server refuses the move, the card goes back and a message says why. Moves made before an earlier one is saved are each saved, and once none is waiting the board shows the server's version.
+- **A drop on Lost** is the one exception to telling the server at once: the server is told when the reason dialog closes, so the reason is part of the single "Moved to Lost" entry, which can't be edited later. Escape counts as Skip, which sends the move.
 - **Lost:** dropping a card on Lost leaves it there and opens a dialog: "Why was this deal lost?" It has a text box and two buttons, "Save reason" and "Skip". Escape means Skip. Either way the deal is Lost.
 - **Empty columns:** a column with no cards says "No deals" and still takes drops.
 
@@ -475,6 +477,7 @@ JSON under `/api`. Bad input gets a 422 with a message for each field. A missing
 | `GET /api/organizations/{id}` | One organization, with its contacts and deals |
 | `PATCH`, `DELETE /api/organizations/{id}` | Edits or deletes one |
 | `GET /api/organizations/{id}/delete-impact` | The counts for the confirm dialog |
+| `GET /api/organizations/industries` | The industries already used, for the form's suggestions |
 | `GET /api/contacts` | Every contact, with their organization's name |
 | `POST`, `GET`, `PATCH`, `DELETE /api/contacts[/{id}]` and `GET .../delete-impact` | As for organizations |
 | `GET /api/contacts/{id}/timeline` | The contact's timeline, including their deals' entries |
@@ -483,7 +486,7 @@ JSON under `/api`. Bad input gets a 422 with a message for each field. A missing
 | `POST /api/deals/{id}/move` | Body: `stage`, `index` (its place in the column, optional) and `lost_reason` (optional). Follows the move rules |
 | `GET /api/deals/{id}/timeline` | The deal's timeline |
 | `GET /api/pipeline` | The board: open deals and the last 90 days of won and lost deals, in order, with the totals |
-| `POST /api/activities` | Logs an activity on one contact or deal |
+| `POST /api/activities` | Logs an activity on one contact or deal. Activities carry the name of their record's organization: the deal's, or else the contact's |
 | `PATCH`, `DELETE /api/activities/{id}` | Edits it, including marking its follow-up done, or deletes it. Logged activities only |
 | `GET /api/dashboard` | Every dashboard figure, worked out in SQL |
 
@@ -511,7 +514,7 @@ The sample data is a small company selling business software and services: softw
   - Every contact and deal page shows at least one entry, and most show several.
 - Names are invented. Websites and emails use the `.example` domain, such as `harbourlogistics.example`.
 
-The tests also use a large data set, 3,000 of each kind of record, made by the same code, to check the speed target.
+The tests also use a large data set, 3,000 of each kind of record, to check the speed target. Moving 3,000 deals one at a time would take minutes, so it's written in bulk, and a test checks that it ends up as the move rules would leave it: positions numbered from 0 in each column, closed deals at their fixed probability, won deals' contacts as customers, and a "Moved" entry for every closed deal.
 
 ## 9. Testing
 

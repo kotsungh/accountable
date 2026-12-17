@@ -85,12 +85,10 @@ function DealView({ id }: { id: number }) {
                       <dt>Probability</dt>
                       <dd className="num">{formatPercent(deal.probability)}</dd>
                     </div>
-                    {isOpenStage(deal.stage) && (
-                      <div>
-                        <dt>Expected revenue</dt>
-                        <dd className="num">{formatMoney(deal.expected_revenue_cents)}</dd>
-                      </div>
-                    )}
+                    <div>
+                      <dt>Expected revenue</dt>
+                      <dd className="num">{formatMoney(deal.expected_revenue_cents)}</dd>
+                    </div>
                     <div>
                       <dt>{isOpenStage(deal.stage) ? 'Expected close date' : 'Close date'}</dt>
                       <dd className={deal.is_late ? 'num late-text' : 'num'}>{formatDate(deal.close_date)}</dd>

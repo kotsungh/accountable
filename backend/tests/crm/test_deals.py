@@ -57,6 +57,14 @@ def test_the_value_is_zero_or_more_whole_dollars(client, org, value, message):
 def test_a_value_of_zero_and_large_values_are_fine(api, org):
     assert api.deal(org["id"], name="Free", value_cents=0)["value_cents"] == 0
     assert api.deal(org["id"], name="Big", value_cents=15_000_000_000)["value_cents"] == 15_000_000_000
+    assert api.deal(org["id"], name="Biggest", value_cents=100_000_000_000)["value_cents"] == 100_000_000_000
+
+
+@pytest.mark.parametrize("value", [100_000_000_100, 10**20, 1e30])
+def test_a_value_over_1_billion_dollars_is_a_field_error_not_a_crash(client, org, value):
+    response = client.post("/api/deals", json={"name": "X", "organization_id": org["id"], "value_cents": value})
+    assert response.status_code == 422
+    assert response.json()["errors"]["value_cents"] == "Enter a value of $1,000,000,000 or less"
 
 
 @pytest.mark.parametrize("probability", [-1, 101, 50.5, "high"])

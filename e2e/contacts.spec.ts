@@ -1,4 +1,4 @@
-import { api, dialog, idOf, row } from './crm';
+import { api, dialog, expectFirstRow, expectRows, idOf, row } from './crm';
 import { expect, heading, test } from './helpers';
 
 test('the status filter, and its address', async ({ page }) => {
@@ -75,4 +75,37 @@ test("a contact's timeline includes their deals' entries", async ({ page }) => {
   await expect(entry).toBeVisible();
   await expect(entry.getByRole('link', { name: 'Store rollout' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Deals' }).getByRole('link', { name: 'Store rollout' })).toBeVisible();
+});
+
+test('contacts: a search finds them by any of its columns, and the columns sort', async ({ page, request }) => {
+  type Row = { name: string; organization_name: string | null; job_title: string | null; email: string | null; phone: string | null };
+  const contacts = await api<Row[]>(request, '/contacts');
+  const matching = (needle: string) =>
+    contacts
+      .filter((c) => [c.name, c.organization_name, c.job_title, c.email, c.phone].some((v) => v?.toLowerCase().includes(needle)))
+      .map((c) => c.name)
+      .sort((a, b) => a.localeCompare(b));
+
+  await page.goto('/contacts');
+  const table = page.getByRole('table');
+  const search = page.getByRole('searchbox', { name: 'Search contacts' });
+  // By name, ignoring case.
+  const one = contacts[7].name;
+  await search.fill(one.toUpperCase());
+  await expectRows(table, matching(one.toLowerCase()));
+  // By organization.
+  await search.fill('kestrel');
+  const atKestrel = matching('kestrel');
+  expect(atKestrel.length).toBeGreaterThan(1);
+  await expectRows(table, atKestrel);
+  await search.fill('');
+
+  // Sort by name, both ways.
+  const nameHeading = table.getByRole('columnheader', { name: /Name/ });
+  const byName = contacts.map((c) => c.name).sort((a, b) => a.localeCompare(b));
+  await expect(nameHeading).toHaveAttribute('aria-sort', 'ascending');
+  await expectFirstRow(table, byName[0]);
+  await nameHeading.getByRole('button').click();
+  await expect(nameHeading).toHaveAttribute('aria-sort', 'descending');
+  await expectFirstRow(table, byName[byName.length - 1]);
 });

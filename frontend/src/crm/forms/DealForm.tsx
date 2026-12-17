@@ -1,5 +1,5 @@
 import { addDays, format } from 'date-fns';
-import { useId, useMemo } from 'react';
+import { useId, useMemo, useRef } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { ApiError } from '../../api/client';
 import { Button } from '../../components/Button';
@@ -12,8 +12,11 @@ import { useContacts, useOrganizations, useSaveDeal, type DealInput } from '../a
 import { isOpenStage, STAGES, usualProbability } from '../stages';
 import type { Deal, Stage } from '../types';
 
-/** A new deal's close date starts 30 days from today. */
+/** A new open deal's close date starts 30 days from today. A won or lost deal's is today. */
 export const NEW_DEAL_CLOSE_DAYS = 30;
+
+/** The fields the form shows an error under. A server error on any other field is shown as a message. */
+const SHOWN_ERRORS = ['name', 'organization_id', 'contact_id', 'value', 'probability', 'close_date'] as const;
 
 type Values = {
   name: string;
@@ -39,6 +42,9 @@ type FormProps = {
   today?: Date;
 };
 
+/** The largest deal value, as the server allows. */
+const MAX_DEAL_DOLLARS = 1_000_000_000;
+
 const blank = (value: string) => (value.trim() ? value.trim() : null);
 
 function wholeDollars(value: string): true | string {
@@ -46,6 +52,7 @@ function wholeDollars(value: string): true | string {
   const number = Number(value);
   if (!Number.isFinite(number)) return 'Enter the value in whole US dollars';
   if (number < 0) return 'Enter a value of $0 or more';
+  if (number > MAX_DEAL_DOLLARS) return 'Enter a value of $1,000,000,000 or less';
   if (!Number.isInteger(number)) return 'Enter the value in whole US dollars';
   return true;
 }
@@ -58,7 +65,10 @@ function probabilityCheck(value: string): true | string {
 /** The deal form. Values are entered in whole dollars and sent as cents. */
 export function DealForm({ deal, defaults, organizations, contacts, onSubmit, onCancel, today = new Date() }: FormProps) {
   const id = useId();
+  const notify = useNotify();
   const startStage = deal?.stage ?? defaults?.stage ?? 'new';
+  const todayDate = format(today, 'yyyy-MM-dd');
+  const openCloseDate = format(addDays(today, NEW_DEAL_CLOSE_DAYS), 'yyyy-MM-dd');
   const {
     register,
     control,
@@ -75,13 +85,14 @@ export function DealForm({ deal, defaults, organizations, contacts, onSubmit, on
       stage: startStage,
       value: deal ? String(centsToDollars(deal.value_cents)) : '',
       probability: String(deal?.probability ?? usualProbability(startStage)),
-      close_date: deal?.close_date ?? format(addDays(today, NEW_DEAL_CLOSE_DAYS), 'yyyy-MM-dd'),
+      close_date: deal?.close_date ?? (isOpenStage(startStage) ? openCloseDate : todayDate),
       lost_reason: deal?.lost_reason ?? '',
       notes: deal?.notes ?? '',
     },
   });
 
   const stage = watch('stage');
+  const previousStage = useRef<Stage>(startStage);
   const organizationId = watch('organization_id');
   const open = isOpenStage(stage);
 
@@ -112,8 +123,8 @@ export function DealForm({ deal, defaults, organizations, contacts, onSubmit, on
     try {
       await onSubmit(body);
     } catch (error) {
-      const handled = error instanceof ApiError && applyServerErrors(error.fieldErrors, setError, { value_cents: 'value' });
-      if (!handled) throw error;
+      const handled = error instanceof ApiError && applyServerErrors(error.fieldErrors, setError, SHOWN_ERRORS, { value_cents: 'value' });
+      if (!handled) notify.failed(error);
     }
   });
 
@@ -148,7 +159,7 @@ export function DealForm({ deal, defaults, organizations, contacts, onSubmit, on
             )}
           />
         </Field>
-        <Field id={`${id}-contact`} label="Main contact">
+        <Field id={`${id}-contact`} label="Main contact" error={errors.contact_id?.message}>
           <Controller
             control={control}
             name="contact_id"
@@ -161,6 +172,8 @@ export function DealForm({ deal, defaults, organizations, contacts, onSubmit, on
                 placeholder="Choose a contact"
                 emptyLabel="No main contact"
                 searchLabel="Search contacts"
+                invalid={!!errors.contact_id}
+                describedBy={errors.contact_id ? `${id}-contact-error` : undefined}
               />
             )}
           />
@@ -169,7 +182,15 @@ export function DealForm({ deal, defaults, organizations, contacts, onSubmit, on
           <select
             id={`${id}-stage`}
             {...register('stage', {
-              onChange: (event) => setValue('probability', String(usualProbability(event.target.value as Stage))),
+              onChange: (event) => {
+                const next = event.target.value as Stage;
+                setValue('probability', String(usualProbability(next)));
+                // A deal that becomes won or lost closes today, as the server will record. A new
+                // deal taken back to an open stage gets the usual 30 days again.
+                if (!isOpenStage(next) && isOpenStage(previousStage.current)) setValue('close_date', todayDate);
+                else if (isOpenStage(next) && !isOpenStage(previousStage.current) && !deal) setValue('close_date', openCloseDate);
+                previousStage.current = next;
+              },
             })}
           >
             {STAGES.map((s) => (

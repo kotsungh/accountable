@@ -1,5 +1,5 @@
 import * as Popover from '@radix-ui/react-popover';
-import { Command } from 'cmdk';
+import { Command, defaultFilter } from 'cmdk';
 import { Check, ChevronsUpDown } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
@@ -20,6 +20,15 @@ type Props = {
 };
 
 /** A searchable picker: cmdk inside a Radix popover. */
+/**
+ * Search an option's name and hint only. Each item's value is its record id, which cmdk would
+ * otherwise search too, so typing "2" would list every record whose id contains a 2.
+ */
+function matchKeywords(_value: string, search: string, keywords: string[] = []): number {
+  const [label = '', ...rest] = keywords;
+  return defaultFilter(label, search, rest);
+}
+
 export function RecordPicker({ id, value, onChange, options, placeholder, emptyLabel, searchLabel, invalid, describedBy, onBlur }: Props) {
   const [open, setOpen] = useState(false);
   const selected = options.find((o) => o.id === value) ?? null;
@@ -61,7 +70,7 @@ export function RecordPicker({ id, value, onChange, options, placeholder, emptyL
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content className="picker__content" align="start" sideOffset={4}>
-          <Command label={searchLabel}>
+          <Command label={searchLabel} filter={matchKeywords}>
             <Command.Input placeholder={placeholder.replace(/^Choose/, 'Search for')} aria-label={searchLabel} />
             <Command.List>
               <Command.Empty>Nothing matches.</Command.Empty>

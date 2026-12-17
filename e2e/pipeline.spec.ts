@@ -157,3 +157,53 @@ test('late cards stand out', async ({ page }) => {
   await expect(page.locator('.board').getByText('Late', { exact: true })).toHaveCount(3);
   await expect(page.getByTestId('board-late-count')).toHaveText('3');
 });
+
+test('two moves made before the first is saved are both kept, and the board still shows new deals', async ({ page }) => {
+  // Hold each move at the server for a while, so the second drop comes before the first is saved.
+  await page.route('**/api/deals/*/move', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1_500));
+    await route.continue();
+  });
+  let saved = 0;
+  page.on('response', (r) => {
+    if (r.url().includes('/move') && r.request().method() === 'POST' && r.ok()) saved += 1;
+  });
+  await page.goto('/pipeline');
+  await drag(page, card(page, 'qualified', 'Inventory licences'), card(page, 'proposal', 'Annual licences'), 'top');
+  await drag(page, card(page, 'new', 'POS onboarding'), card(page, 'qualified', 'Support renewal'), 'top');
+  await expect.poll(() => saved, { timeout: 10_000 }).toBe(2);
+  await page.unroute('**/api/deals/*/move');
+
+  await expect(card(page, 'proposal', 'Inventory licences')).toBeVisible();
+  await expect(card(page, 'qualified', 'POS onboarding')).toBeVisible();
+  // The board still takes in what the server sends: a deal added now appears.
+  await page.getByRole('button', { name: 'Add deal at Negotiation' }).click();
+  await dialog(page).getByLabel('Name', { exact: true }).fill('Dispatch app licences');
+  await dialog(page).getByLabel('Organization', { exact: true }).click();
+  await page.getByRole('combobox').last().fill('Northgate');
+  await page.getByRole('option', { name: /^Northgate Freight/ }).click();
+  await dialog(page).getByLabel('Value in US dollars').fill('25000');
+  await dialog(page).getByRole('button', { name: 'Save' }).click();
+  await expect(names(page, 'negotiation').first()).toHaveText('Dispatch app licences');
+
+  await page.reload();
+  await expect(card(page, 'proposal', 'Inventory licences')).toBeVisible();
+  await expect(card(page, 'qualified', 'POS onboarding')).toBeVisible();
+});
+
+test('a move the server refuses goes back, with a message saying why', async ({ page, consoleErrors }) => {
+  await page.route('**/api/deals/*/move', (route) =>
+    route.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ detail: 'That deal was changed elsewhere.' }) }),
+  );
+  await page.goto('/pipeline');
+  const total = await page.getByTestId('board-expected').innerText();
+  await drag(page, card(page, 'qualified', 'Inventory licences'), card(page, 'proposal', 'Annual licences'), 'top');
+  await expect(page.getByText("Inventory licences couldn't be moved. That deal was changed elsewhere.")).toBeVisible();
+  await expect(card(page, 'qualified', 'Inventory licences')).toBeVisible();
+  await expect(card(page, 'proposal', 'Inventory licences')).toHaveCount(0);
+  await expect(page.getByTestId('board-expected')).toHaveText(total);
+  // Chrome logs the refused request itself. That one line is expected here; any other still fails.
+  const refused = consoleErrors.filter((e) => /status of 409 .*\/api\/deals\/\d+\/move/.test(e));
+  expect(refused).toHaveLength(1);
+  consoleErrors.splice(consoleErrors.indexOf(refused[0]), 1);
+});

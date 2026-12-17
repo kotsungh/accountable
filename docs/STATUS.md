@@ -73,7 +73,7 @@ Library versions: the plan's libraries are pinned to the major versions the code
 - `crm/queries.py` builds every list from grouped queries, and the dashboard's months from date ranges worked out in Python. The only SQL functions used are `count`, `sum`, `coalesce` and `lower`, which Postgres has too.
 - `crm/schemas.py` returns errors in plain words, such as "Enter a name" and "Choose an organization". `backend/errors.py` turns them into `{"errors": {"name": "Enter a name"}}` with a 422.
 - Every route in spec section 7, plus `GET /api/organizations/industries` for the form's suggestions.
-- Decision: when an edit changes a deal's stage and also gives a probability, the probability given is kept if the deal stays open. The form fills it in from the stage, so this matches what's on screen.
+- Decision: when an edit changes a deal's stage and also gives a probability, the probability given is kept if the deal stays open. The form fills it in from the stage, so this matches what's on screen. The spec records this as the edit form's exception to move rule 1.
 
 ### Phase 3, sample data and the seed command: done
 
@@ -138,6 +138,52 @@ The running app was compared with `docs/mockups/b-midnight.png` using Playwright
 - **Pipeline cards:** a long organization name wraps instead of being cut off.
 
 "Last 90 days · All in Deals" on the Won and Lost columns is kept, since the spec's concern 2 asks for the link. The screenshots are in `tmp/compare/`: `before-*.png` and `after-*.png`.
+
+## Review against `main`: done, every finding fixed
+
+The branch was reviewed against `main` with `docs/REVIEW.md`, in three passes: bugs, security, and spec and plan. `npm test` passed before the review. There were no security findings. Every finding below is fixed, and `npm test` passes in full afterwards: 63 Vitest tests, 154 pytest tests and 57 Playwright tests.
+
+**Important**
+
+1. **Two quick moves on the pipeline could freeze the board.** `PipelinePage.tsx` counted moves in flight with per-call `onSettled` callbacks on one shared `useMutation`. TanStack Query v5 fires those only for the latest call, so after two overlapping moves the count never went back to 0. From then on the board ignored the server: new deals didn't appear, and a failed move wasn't rolled back. Even a single move never took the server's version afterwards.
+   *Fixed:* each move awaits its own `mutateAsync` promise. Once no move is waiting and no lost reason is being asked for, the board takes the server's latest pipeline, which is how a refused move goes back.
+   *Tests:* two new Playwright tests, one where two moves overlap (the server is held for 1.5 seconds) and one where a move is refused. The first test fails on the old code: the new deal never appears.
+2. **A deal added at Won or Lost got a close date 30 days ahead,** so a deal added from the Won column's "+" missed "Won this month."
+   *Fixed:* the deal form starts a won or lost deal's close date at today. Changing the stage to Won or Lost in the form sets today, and taking a new deal back to an open stage sets 30 days out again.
+   *Tests:* Vitest, plus a Playwright test that adds a deal at Won and checks "Won this month."
+
+**Bugs**
+
+3. **A huge deal value gave a 500.**
+   *Fixed:* values are capped at $1,000,000,000, with the field error "Enter a value of $1,000,000,000 or less" from both the server and the form. Totals of many deals stay exact. The cap is added to spec section 2.
+4. **A server error on a deal's main contact was swallowed.**
+   *Fixed:* the Main contact field now shows its error. `applyServerErrors` takes the list of fields each form shows errors for. Any other field's error becomes a message, so an error never lands on a field that can't show it.
+
+**Spec and plan**
+
+5. **Probability on a stage change in the edit form:** kept as built and recorded in the spec as the edit form's exception to move rule 1. The form fills in the stage's usual probability, and a probability changed before saving is kept if the deal stays open.
+6. **A drop on Lost waits for the reason:** recorded in the spec's Pipeline section, as plan risk 3 asked. The spec also says that overlapping moves are each saved.
+7. **New end-to-end tests:**
+   - Searches that find contacts (by name and organization) and deals (by organization and main contact).
+   - Sorting contacts by name and deals by value, both ways.
+   - Deleting a deal, with its count message, still gone after a refresh.
+   - `speed.spec.ts` now times the organization, contact and deal pages. `test_speed.py` times six saves, including a move into Won, the biggest column.
+8. **Smaller differences:**
+   - The pipeline's column figures and totals now come from one grouped query.
+   - The deal page shows expected revenue for every deal.
+   - Timelines show "Upcoming" for any follow-up from today on, so the "Later" badge is gone.
+   - The large data set is still written in bulk for speed. The spec now says so, and a new pytest checks that it ends up as the move rules would leave it.
+9. **Extras not in the spec:**
+   - Now in the spec: the organization page's "Open pipeline" panel, `GET /api/organizations/industries`, and the organization name on follow-ups and activities.
+   - Recorded here, since they're development tooling rather than the app: `.claude/settings.json` (allows `npm test`, denies reading `.env`, asks before `git push`), `.mcp.json` (the Playwright MCP server), and `docs/BRAND.md` moved to `.claude/skills/brand/SKILL.md`, which is why `AGENTS.md` no longer lists it.
+
+**Nits**
+
+- **Win rate:** rounds halves up, as expected revenue does, so 1 of 8 is 13%.
+- **Organization delete:** the columns its deals leave now close up, as when one deal is deleted.
+- **Record picker:** searches names and hints only, not record ids.
+- **`docs/plan.md`:** now describes `scripts/test.mjs`, and risk 3 points to where the spec records the exception.
+- **Deal form close date:** follows the stage, as in item 2.
 
 ## Next
 
