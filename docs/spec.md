@@ -1,32 +1,72 @@
-# Spec: the Accountable MVP
+# Spec: Accountable
 
-This spec turns `docs/intent.md` into requirements and a design for the build. It follows the brand skill (`.claude/skills/brand/`), which takes priority over general design guidance. If this spec and the intent disagree, fix one of them before building.
+This spec describes Accountable as it stands today: the problem it solves, what it does, its data and rules, its screens, its look and feel, and how it's built. It is the authority on what the product does. A change updates this spec on its own branch, so once the change merges, the spec describes the product as it then is. Each change's intent and plan are in `docs/changes/<branch name>/`.
 
-## Concerns, answered
+The look follows the brand skill (`.claude/skills/brand/`), which takes priority over general design guidance. The stack is in `docs/TECH_STACK.md`.
 
-The student answered each concern raised when this spec was first written.
+## The problem
 
-1. **Browsers.** The intent named Chrome, Edge, Firefox and Safari, but the stack tests only in Chrome, and Safari doesn't run on Windows.
-   **Answer:** Chrome only for now. Accountable supports the current Google Chrome, and the end-to-end tests run in it. `docs/intent.md` and `docs/TECH_STACK.md` now say so. Other browsers come later.
+A small business keeps track of its customers and sales in spreadsheets, inboxes and people's heads. Nobody can see at a glance which companies we deal with, who our contacts are, what's in the sales pipeline, what happened last with a customer or what needs doing next.
 
-2. **The Won and Lost columns grow without limit.** With a few thousand deals, most are won or lost, and showing them all would be slow and hard to use.
-   **Answer:** the Won and Lost columns show deals closed in the last 90 days, say so in their headings, and link to the deals table for the rest. Their totals cover the same 90 days. The four open columns show every open deal.
+## The product
 
-3. **Two brand pairings are hard to read as small text.** White text on Cerulean has a contrast of 3.96 to 1, and on Raspberry 3.62 to 1. Small text needs 4.5 to 1 (WCAG AA).
-   **Answer:** the solid brand colors are used for chart marks, color dots and large figures. Small text, such as badges, uses a pale tint of the color with a darker shade of it for the text (see "Colors" below). The Delete button uses a darker Raspberry, `#CD123F`, with white text.
+Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it's a complete sales CRM for one person, running on their own computer: a private Salesforce that does the everyday CRM essentials really well. It feels sharp, modern and professional, and is a pleasure to use.
 
-4. **There are six stages and five brand colors.**
-   **Answer:** the four open stages take the brand's order: New Sea Green, Qualified Marigold, Proposal Coral and Negotiation Cerulean. Won is Midnight, the brand's ink, and Lost is Raspberry. The same colors are used on the board, in the funnel and in the charts.
+**Who uses it:** one salesperson at a small company that sells business software and services to other businesses, using Accountable on their own computer every day. The rest of the sales team joins later. No other systems are involved.
 
-5. **The one command needs Node and uv installed first.** The first run also downloads the app's packages.
-   **Answer:** setup is installing Node.js and uv once, as `docs/TECH_STACK.md` says, and `docs/STATUS.md` will say once there's an app. `npm run dev` installs the app's packages itself the first time, which needs an internet connection that once. After that, it works offline, fonts included.
+**What it always does:**
 
-6. **An accidental move to Won can't be fully undone.** The deal's main contact becomes a customer and stays one if the card is dragged back.
-   **Answer:** accepted for the MVP. The contact's status can be changed back by hand on their page, and the timeline shows what happened. An undo button can come in a later change.
+- It starts with one documented command that works on Mac, Linux and Windows. Setup is installing Node.js and uv once. The first start downloads the app's packages, which needs an internet connection that once. After that it works offline, fonts included (section 7, Commands).
+- The first time it starts, it has realistic sample data, so every screen looks alive (section 8).
+- Every change is kept: it's still there after a browser refresh, and every time the app starts it shows every change made before.
+- One documented command resets the data to the sample data. It asks first, warning that every change will be lost, and waits for "yes".
+- It works in the current version of Google Chrome, and the end-to-end tests run in it. Other browsers come later.
+- It's light mode, designed for a laptop or desktop screen, from a 1280-pixel-wide window to a 1920-pixel-wide one.
+- Every action works with the keyboard as well as the mouse, including moving a deal on the pipeline (section 6).
+- It stays quick in real use: with a few thousand of each kind of record, pages open and searches answer in under a second (section 7, Speed).
 
-## Decisions this spec makes
+## 1. Scope
 
-The intent leaves these points open. Change any you disagree with.
+Accountable has five sections:
+
+- **Dashboard**, the landing page: how sales are going at a glance, and the follow-ups that need doing.
+- **Organizations**: the companies we do business with. Open one to see its contacts and deals.
+- **Contacts**: the people we deal with, including leads and customers, with a filter by status. Open one to see their organization and a timeline of everything that has happened with them.
+- **Deals**: the potential sales, with each one's stage, value and close date. Open one to see its details and its timeline.
+- **Pipeline**: the deals as cards on a board, one column per stage, moved by dragging or by keyboard.
+
+Every kind of record (organization, contact and deal) can be added, found, sorted, edited and deleted. Activities and follow-ups can be logged on contacts and deals. A lead is a contact with the lead status, so there's no separate list of leads.
+
+**Not in Accountable yet:**
+
+- Sign-in, user accounts, several people sharing the same data, or a record of who did what.
+- Making Accountable available beyond the computer it runs on.
+- A dark mode or a layout for phones.
+- Browsers other than Chrome.
+- AI features.
+- Email, calendar or phone integrations.
+- Currencies other than US dollars.
+- Reports beyond the dashboard.
+- Tags or custom fields.
+- Changing the pipeline stages.
+- Importing or exporting data.
+
+## Chosen design: mockup B, Midnight
+
+Three mockups of the dashboard and pipeline were made on the same sample data, in `docs/mockups/`. Mockup B, Midnight, was chosen (`docs/mockups/b-midnight.html`, screenshot `b-midnight.png`). The app matches it, and sections 4 and 5 describe it.
+
+What the app takes from mockup B:
+
+- A Midnight band across the top of every page, holding the wordmark and the five sections.
+- On the dashboard, a large Midnight panel holding the four headline figures and the revenue chart. Under it, three panels in a row: deals won and lost, open pipeline by stage, and the sales funnel. Under those, follow-ups and recent activity side by side.
+- On the pipeline, a Midnight summary panel with the board's figures and a bar showing the open value by stage. Each column has a colored stage badge, its figures, and its cards on a gray-blue panel. Each open deal's card shows a probability bar.
+- The Move menu on each card, as the mockup shows it open on "Store rollout".
+
+The mockup is a guide to the look, not a pixel-exact target. Its data, its fixed date of December 16, 2026, and its captions are mockup only.
+
+## Decisions
+
+The sections below rely on these.
 
 - Tables show 50 rows per page. Search, sort and paging happen in the browser, so they answer instantly.
 - Every way of changing a deal's stage follows the same rules: dragging, the keyboard, the card's Move menu, the stage bar on the deal's page and the edit form.
@@ -34,7 +74,7 @@ The intent leaves these points open. Change any you disagree with.
 - Won and Lost deals have a fixed probability, 100% and 0%. Probability can be edited only on open deals.
 - A lost reason belongs to the deal only while it's Lost. It's cleared if the deal moves to another stage, and the timeline keeps the reason given at the time.
 - Changing a contact's status by hand writes no timeline entry. Only the automatic change from a won deal does.
-- A contact stays a customer if their won deal later moves to another stage.
+- A contact stays a customer if their won deal later moves to another stage. So a move to Won can't be fully undone: the contact's status can be changed back by hand on their page, and the timeline shows what happened. There's no undo button.
 - An activity belongs to exactly one contact or one deal.
 - A contact's timeline follows each deal's current main contact. If a deal's main contact changes, the deal's entries move to the new contact's timeline.
 - A deal's main contact can be any contact. The picker lists the contacts at the deal's organization first.
@@ -47,23 +87,6 @@ The intent leaves these points open. Change any you disagree with.
 - The sample companies and people are invented. Their websites and emails use the reserved `.example` domain, so no real business is named.
 - Fonts come with the app, from the `@fontsource` npm packages, instead of from Google's servers, so the app works offline.
 - `npm run seed -- --yes` skips the question, for tests and scripts. Without a terminal to ask in and without `--yes`, `npm run seed` stops and changes nothing.
-
-## Chosen design: mockup B, Midnight
-
-Three mockups of the dashboard and pipeline were made from this spec, on the same sample data, in `docs/mockups/`. The student chose **mockup B, Midnight** (`docs/mockups/b-midnight.html`, screenshot `b-midnight.png`). The build matches it, and sections 4 and 5 describe it.
-
-What the build takes from mockup B:
-
-- A Midnight band across the top of every page, holding the wordmark and the five sections.
-- On the dashboard, a large Midnight panel holding the four headline figures and the revenue chart. Under it, three panels in a row: deals won and lost, open pipeline by stage, and the sales funnel. Under those, follow-ups and recent activity side by side.
-- On the pipeline, a Midnight summary panel with the board's figures and a bar showing the open value by stage. Each column has a colored stage badge, its figures, and its cards on a gray-blue panel. Each open deal's card shows a probability bar.
-- The Move menu on each card, as the mockup shows it open on "Store rollout".
-
-The mockup is a guide to the look, not a pixel-exact target. Its data, its fixed date of December 16, 2026, and its captions are mockup only.
-
-## 1. Scope
-
-The MVP is a complete sales CRM for one salesperson at a small company that sells business software and services. It runs on their own computer and has five sections: Dashboard, Organizations, Contacts, Deals and Pipeline. Every record type can be added, found, sorted, edited and deleted. Activities and follow-ups can be logged on contacts and deals. The intent's list of what's out of scope stands: no sign-in, dark mode, phone layout, browsers other than Chrome, AI, integrations, other currencies, extra reports, tags, custom fields, custom stages, import or export.
 
 ## 2. Data
 
@@ -286,7 +309,8 @@ The contacts table has a status filter above it: All, Leads, Qualified and Custo
   - the number of deals;
   - a "+" button that opens the form with that stage chosen, labeled "Add deal at Negotiation" and so on for screen readers;
   - the total value;
-  - the expected revenue, or "Last 90 days" for Won and Lost (see concern 2).
+  - the expected revenue, or "Last 90 days" for Won and Lost.
+- **Won and Lost columns:** with a few thousand deals, most are won or lost, and showing them all would be slow and hard to use. So the Won and Lost columns show deals closed in the last 90 days, say so in their headings, and link to the deals table for the rest. Their totals cover the same 90 days. The four open columns show every open deal.
 - **Column panels:** each column's cards sit on a rounded gray-blue panel, `#E3EAEC`.
 - **Cards:** white, each showing the deal name (up to two lines), the organization, the main contact, the value and the close date.
   - A late deal's card has a Raspberry "Late" badge, and its close date is in Raspberry text.
@@ -337,7 +361,9 @@ In the code, colors are named by their role, not by their color: `--surface` for
 | Late, overdue | Raspberry |
 | Upcoming | Cerulean |
 
-Colors for stages and statuses:
+Colors for stages and statuses. There are six stages and five brand colors, so the four open stages take the brand's order: New Sea Green, Qualified Marigold, Proposal Coral and Negotiation Cerulean. Won is Midnight, the brand's ink, and Lost is Raspberry. The same colors are used on the board, in the funnel and in the charts.
+
+White text on Cerulean has a contrast of 3.96 to 1, and on Raspberry 3.62 to 1, but small text needs 4.5 to 1 (WCAG AA). So the solid colors are used for chart marks, color dots and large figures, and small text, such as badges, uses a pale tint of the color with a darker shade of it for the text. The Delete button uses a darker Raspberry, `#CD123F`, with white text.
 
 | Meaning | Solid color (dots, chart marks, large figures) | Badge: tint and text |
 |---|---|---|
@@ -416,7 +442,7 @@ On Midnight (the top band, the dashboard's panel and the pipeline's summary):
 
 ### Folders
 
-Code is grouped by area of the product. Code that any area can use sits at the top level. The MVP has one area, the CRM.
+Code is grouped by area of the product. Code that any area can use sits at the top level. Today there's one area, the CRM.
 
 - **`frontend/`:** the React app (npm workspace).
   - Shared code sits at the top of `frontend/src/`: the page frame, the list of sections, the UI components, formatting, messages, the API client and the brand's colors.
@@ -447,7 +473,7 @@ Accountable will gain dark mode, sign-in and teammates, Supabase and Render, and
 - **Sections:** the top bar, the routes and the layout test all read one list of sections, so a new section is one entry.
 - **Ports:** the dev and test ports come from settings, with the defaults below, so two copies of the repo can run their tests at once.
 
-Left for their own intents, because the structure above makes them additions:
+Left for later changes, because the structure above makes them additions:
 
 - a user or owner on each record
 - changeable stages
@@ -457,7 +483,8 @@ Left for their own intents, because the structure above makes them additions:
 ### Commands
 
 - **`npm run dev`:**
-  - Installs the npm packages and runs `uv sync` if they're missing, using only Node's built-in modules for this step.
+  - Needs Node.js and uv, installed once, as `docs/TECH_STACK.md` says.
+  - Installs the npm packages and runs `uv sync` if they're missing, using only Node's built-in modules for this step. That needs an internet connection the first time only.
   - Starts the backend at `http://127.0.0.1:8000` and the frontend at `http://localhost:5173`, or the ports in `ACCOUNTABLE_API_PORT` and `ACCOUNTABLE_WEB_PORT`. The frontend passes `/api` requests to the backend. The backend brings the database up to date with the migrations as it starts.
   - Opens the browser at the dashboard.
   - Ctrl+C stops both.
@@ -533,7 +560,7 @@ The tests also use a large data set, 3,000 of each kind of record, to check the 
   - The sample data counts, and that it's the same every time.
   - The seed command refuses without "yes".
   - The speed target with 3,000 of each record.
-- **Playwright (end to end, in Chrome):** each success criterion in the intent, as a salesperson would do it:
+- **Playwright (end to end, in Chrome):** each everyday task, as a salesperson would do it:
   - Start, land on the dashboard and see sample data.
   - Add, search, sort, edit and delete on each table, then refresh.
   - Filter contacts by status.
@@ -546,17 +573,4 @@ The tests also use a large data set, 3,000 of each kind of record, to check the 
   - Every page at 1280 and 1920 pixels wide, with screenshots saved for checking by eye.
   - No errors in the browser's console on any page.
 
-## 10. Success criteria, mapped
-
-| Intent criterion | Where this spec covers it |
-|---|---|
-| 1. One command, lands on the dashboard with sample data | 7 Commands, 8, concern 5 |
-| 2. Add, search, sort, edit, delete, kept after refresh and restart, reset | 2, 3 Deleting, 4 Tables, 7 Commands |
-| 3. Status filter, linked records, required links | 2, 4 record pages |
-| 4. Pipeline moves, probability, close dates, lost reason, order kept, totals, late deals | 3 Moving, 4 Pipeline |
-| 5. Timelines and follow-ups | 3 Timelines, 4 Log activity, 4 Dashboard |
-| 6. Dashboard figures, won makes a customer | 3 Figures, 3 Moving, 4 Dashboard |
-| 7. Brand, 1280 and 1920 pixels, stunning dashboard | Chosen design, 4 Layout, 4 Dashboard, 5 |
-| 8. Keyboard only | 6 |
-| 9. Chrome and speed | 7 Speed, 9, concerns 1 and 2 |
-| 10. Used end to end by hand, no console errors | 9, then by hand at Test |
+Passing tests is necessary, but it isn't enough. Before a change is called done, someone uses it end to end in Chrome, the way a salesperson would, checking each screen it touches by eye at 1280 and 1920 pixels wide, with no errors in the browser's console.

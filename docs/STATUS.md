@@ -24,11 +24,11 @@ The first time, it installs the app's packages, which needs an internet connecti
 
 ## Plan: done
 
-`docs/intent.md` was updated after an interview with the student. It now covers which links are required, what deleting does to linked records, each stage's usual probability, close dates for won and lost deals, follow-ups due in the next 7 days, contact timelines that include their deals, and the sample business: a small company selling B2B software and services. It also adds four things: a meeting activity type, a won deal making its contact a customer, an optional lost reason, and notes on contacts and deals. The reset command now asks first. Done also means keyboard use, the current Google Chrome (other browsers come later), speed with a few thousand records, and checks at 1280 and 1920 pixels wide.
+`docs/changes/mvp/intent.md` was updated after an interview with the student. It now covers which links are required, what deleting does to linked records, each stage's usual probability, close dates for won and lost deals, follow-ups due in the next 7 days, contact timelines that include their deals, and the sample business: a small company selling B2B software and services. It also adds four things: a meeting activity type, a won deal making its contact a customer, an optional lost reason, and notes on contacts and deals. The reset command now asks first. Done also means keyboard use, the current Google Chrome (other browsers come later), speed with a few thousand records, and checks at 1280 and 1920 pixels wide.
 
 ## Design: done
 
-`docs/spec.md` is written: the data, rules, screens, look and feel, keyboard use, how it's built, sample data and tests. The student answered its six concerns: Chrome only for now, Won and Lost columns showing the last 90 days, readable badge colors, stage colors, one-time setup of Node.js and uv, and no undo for a move to Won. `docs/TECH_STACK.md` and `docs/intent.md` were updated to match.
+`docs/spec.md` is written: the data, rules, screens, look and feel, keyboard use, how it's built, sample data and tests. The student answered its six concerns: Chrome only for now, Won and Lost columns showing the last 90 days, readable badge colors, stage colors, one-time setup of Node.js and uv, and no undo for a move to Won. `docs/TECH_STACK.md` and `docs/changes/mvp/intent.md` were updated to match.
 
 Three mockups of the dashboard and pipeline are in `docs/mockups/`, each an HTML file with a full-page Playwright screenshot beside it, taken at 1280 pixels wide. All three use the same sample data, from `docs/mockups/shared.js`:
 
@@ -40,7 +40,7 @@ The student chose mockup B, Midnight. `docs/spec.md` records the choice, and its
 
 ## Build: plan written
 
-`docs/plan.md` lists the files that change, the order of work in eight phases, the risks and the proof: the Vitest, pytest and Playwright tests, and the checks by hand.
+`docs/changes/mvp/plan.md` lists the files that change, the order of work in eight phases, the risks and the proof: the Vitest, pytest and Playwright tests, and the checks by hand.
 
 After the student asked whether the structure would suit later work, the spec and plan gained "Built to grow" rules:
 - Code is grouped by area, with the CRM in `crm/` folders.
@@ -54,7 +54,7 @@ After the student asked whether the structure would suit later work, the spec an
 
 ## Build: done
 
-`docs/plan.md` was built phase by phase on the `mvp` branch.
+`docs/changes/mvp/plan.md` was built phase by phase on the `mvp` branch.
 
 ### Phase 1, the skeleton: done
 
@@ -182,8 +182,16 @@ The branch was reviewed against `main` with `docs/REVIEW.md`, in three passes: b
 - **Win rate:** rounds halves up, as expected revenue does, so 1 of 8 is 13%.
 - **Organization delete:** the columns its deals leave now close up, as when one deal is deleted.
 - **Record picker:** searches names and hints only, not record ids.
-- **`docs/plan.md`:** now describes `scripts/test.mjs`, and risk 3 points to where the spec records the exception.
+- **`docs/changes/mvp/plan.md`:** now describes `scripts/test.mjs`, and risk 3 points to where the spec records the exception.
 - **Deal form close date:** follows the stage, as in item 2.
+
+## Docs reorganized for future changes: done
+
+- `docs/intent.md` and `docs/plan.md` moved to `docs/changes/mvp/`. From now on, each change has its own folder, `docs/changes/<branch name>/`, with its `intent.md` and `plan.md`.
+- `docs/spec.md` now describes the whole product as it stands today and is the authority on what it does. It brings in the problem statement, who uses Accountable and its standing promises, such as the one command, offline use, Chrome, the keyboard and speed. It also lists what's not in it yet. The six answered concerns are now part of the sections they belong to. The intent's success criteria table is gone, and the spec's testing section ends with the check by hand.
+- `AGENTS.md` says to read `docs/spec.md` first, and to read only the current branch's folder in `docs/changes/`.
+- `docs/REVIEW.md` flags code that `docs/spec.md` doesn't describe, and points to the change's own `plan.md`.
+- No code changed.
 
 ## Next
 

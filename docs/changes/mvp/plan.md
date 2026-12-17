@@ -1,6 +1,6 @@
 # Plan: building the Accountable MVP
 
-This plan builds what `docs/intent.md` asks for, in the design that `docs/spec.md` describes, with the stack in `docs/TECH_STACK.md`. Read all three before starting. Mockup B, `docs/mockups/b-midnight.html` and its screenshot, is the guide to the look.
+This plan builds what `docs/changes/mvp/intent.md` asks for, in the design that `docs/spec.md` describes, with the stack in `docs/TECH_STACK.md`. Read all three before starting. Mockup B, `docs/mockups/b-midnight.html` and its screenshot, is the guide to the look.
 
 The structure follows "Built to grow" in spec section 7:
 
