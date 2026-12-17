@@ -48,6 +48,19 @@ The intent leaves these points open. Change any you disagree with.
 - Fonts come with the app, from the `@fontsource` npm packages, instead of from Google's servers, so the app works offline.
 - `npm run seed -- --yes` skips the question, for tests and scripts. Without a terminal to ask in and without `--yes`, `npm run seed` stops and changes nothing.
 
+## Chosen design: mockup B, Midnight
+
+Three mockups of the dashboard and pipeline were made from this spec, on the same sample data, in `docs/mockups/`. The student chose **mockup B, Midnight** (`docs/mockups/b-midnight.html`, screenshot `b-midnight.png`). The build matches it, and sections 4 and 5 describe it.
+
+What the build takes from mockup B:
+
+- A Midnight band across the top of every page, holding the wordmark and the five sections.
+- On the dashboard, a large Midnight panel holding the four headline figures and the revenue chart. Under it, three panels in a row: deals won and lost, open pipeline by stage, and the sales funnel. Under those, follow-ups and recent activity side by side.
+- On the pipeline, a Midnight summary panel with the board's figures and a bar showing the open value by stage. Each column has a colored stage badge, its figures, and its cards on a gray-blue panel. Each open deal's card shows a probability bar.
+- The Move menu on each card, as the mockup shows it open on "Store rollout".
+
+The mockup is a guide to the look, not a pixel-exact target. Its data, its fixed date of December 16, 2026, and its captions are mockup only.
+
 ## 1. Scope
 
 The MVP is a complete sales CRM for one salesperson at a small company that sells business software and services. It runs on their own computer and has five sections: Dashboard, Organizations, Contacts, Deals and Pipeline. Every record type can be added, found, sorted, edited and deleted. Activities and follow-ups can be logged on contacts and deals. The intent's list of what's out of scope stands: no sign-in, dark mode, phone layout, browsers other than Chrome, AI, integrations, other currencies, extra reports, tags, custom fields, custom stages, import or export.
@@ -170,7 +183,7 @@ Parts with a count of zero are left out. The contact message says "them" and "th
 
 ### Layout
 
-- A top bar holds the Accountable wordmark on the left and the five sections: Dashboard, Organizations, Contacts, Deals and Pipeline. The current section is marked. A top bar leaves the full width for the pipeline's six columns.
+- A Midnight band, 64 pixels tall, runs across the top of every page. It holds the Accountable wordmark on the left, then the five sections: Dashboard, Organizations, Contacts, Deals and Pipeline. Section names are Sea Mist. The current section is white, on a pale pill. Today's date sits on the right. A top bar leaves the full width for the pipeline's six columns.
 - Below it is the page heading, with the page's main action on the right, such as "New deal".
 - Pages fill the window from 1280 to 1920 pixels wide, with 32 pixels of padding on each side. At 1280 pixels, the six pipeline columns are each about 190 pixels wide, with no sideways scrolling.
 - Adding and editing happen in a dialog over the page, so the table or record stays in view behind it.
@@ -198,12 +211,18 @@ The dashboard shows how sales are going at a glance, and what needs doing next. 
    - Win rate: over the last 12 months.
 2. **Revenue won**, a line chart covering the last 12 months, including this one. Hovering or focusing a month shows its revenue and number of deals won.
 3. **Deals won and lost**, a bar chart by month over the same 12 months, with won and lost bars side by side.
-4. **Open pipeline by stage**, the pipeline visual: one horizontal bar per open stage, its length showing value. Each bar is labeled with its number of deals, value and expected revenue. Clicking it opens the pipeline.
-5. **Sales funnel**, for deals created in the last 12 months: New, Qualified, Proposal, Negotiation and Won, each narrower than the last. Each stage shows the value that reached it and its share of New.
-6. **Follow-ups**: overdue ones first, then those due in the next 7 days, each in date order. Each row shows the type, the description, the contact or deal it's on, as a link, and when it's due, such as "3 days overdue" or "Due tomorrow". Each row also has a "Mark done" checkbox, and a done row leaves the list. When there are none, it says "No follow-ups due this week."
-7. **Recent activity**: the 10 latest entries, logged or written by Accountable, that have already happened. Each shows the type, text, record and time, such as "2 hours ago".
+4. **Open pipeline by stage**, the pipeline visual: one bar split into the four open stages, each part's length showing its share of the open value, with 2 pixels between parts. Under the bar, a small table lists each stage with its color dot, number of deals, value and expected revenue, then the totals. Clicking a stage opens the pipeline.
+5. **Sales funnel**, for deals created in the last 12 months: New, Qualified, Proposal, Negotiation and Won. Each stage has a bar from the left, its length showing the value that reached it, labeled with the value in short form, such as "$1.52M", and its share of New. The stage name and number of deals sit to the left.
+6. **Follow-ups**: overdue ones first, then those due in the next 7 days, each in date order. Each row has a round "Mark done" checkbox, the type's icon, the description, and the contact or deal it's on, as a link. On the right is a calendar icon and when it's due, such as "3 days overdue" in Raspberry text or "Due tomorrow" in Cerulean text. A done row leaves the list. When there are none, it says "No follow-ups due this week."
+7. **Recent activity**: the 10 latest entries, logged or written by Accountable, that have already happened. They're shown as a timeline, with each entry's icon joined to the next by a line. Each entry shows the text, the record and the time, such as "2 hours ago". An entry Accountable wrote has its icon in the color of the stage the deal moved to, and its text in muted ink.
 
-At 1280 pixels, the headline figures sit in one row of four. The line and bar charts share a row, two-thirds and one-third. The pipeline visual and the funnel share a row. Follow-ups and recent activity share the last row. At 1920 pixels, follow-ups move into a column on the right, beside the charts. The mockups can try other arrangements, as long as all seven parts are shown.
+The arrangement, as in mockup B:
+
+- **The Midnight panel**, full width, with rounded corners. It holds the four headline figures in a row, and under them the revenue chart, also full width. The figures are white, their labels Sea Mist and their notes `#9FB6BD`.
+- **A row of three white panels:** deals won and lost, open pipeline by stage, and the sales funnel.
+- **A row of two white panels:** follow-ups and recent activity.
+
+At 1920 pixels the arrangement stays the same, and the panels and charts grow wider.
 
 Charts use Recharts with its keyboard layer turned on, so a month can be reached with the arrow keys. Each chart has a short text summary for screen readers, such as "Revenue won, last 12 months: highest in October, $182,000".
 
@@ -256,9 +275,19 @@ The contacts table has a status filter above it: All, Leads, Qualified and Custo
 
 ### Pipeline
 
-- The board header shows the open pipeline's total value and expected revenue. A "New deal" button adds a deal at New.
-- **Columns:** one per stage, in order. Each column heading shows the stage name with its color dot, the number of deals, the total value and the expected revenue. The Won and Lost headings say "Last 90 days" (see concern 2). Each column has "Add deal", which opens the form with that stage chosen.
-- **Cards:** each shows the deal name (up to two lines), the organization, the main contact, the value and the close date. A late deal's card has a Raspberry "Late" badge, and its close date is in Raspberry text. Clicking a card opens the deal.
+- Under the page heading, with its "New deal" button that adds a deal at New, is a Midnight summary panel. It holds four figures: the open pipeline's total value, its expected revenue, the number of open deals, and the number running late, marked with a Raspberry dot. Beside them, a bar splits the open value by stage, with each stage's name and short value under it.
+- **Columns:** one per stage, in order. Each column heading shows:
+  - the stage name in a badge in the stage's tint, with Won in Midnight with white text;
+  - the number of deals;
+  - a "+" button that opens the form with that stage chosen, labeled "Add deal at Negotiation" and so on for screen readers;
+  - the total value;
+  - the expected revenue, or "Last 90 days" for Won and Lost (see concern 2).
+- **Column panels:** each column's cards sit on a rounded gray-blue panel, `#E3EAEC`.
+- **Cards:** white, each showing the deal name (up to two lines), the organization, the main contact, the value and the close date.
+  - A late deal's card has a Raspberry "Late" badge, and its close date is in Raspberry text.
+  - An open deal's card ends with a thin bar in the stage's color, showing its probability of close.
+  - A lost deal's card shows its reason.
+  - Clicking a card opens the deal.
 - **Dragging:** a card can be dragged to any place in any column, with dnd-kit. A drag starts after the pointer moves 5 pixels, so a click still opens the deal. A space opens where the card will land.
 - **Updates:** the totals change the moment a card is dropped, and the server is told at the same time. If the server refuses the move, the card goes back and a message says why.
 - **Lost:** dropping a card on Lost leaves it there and opens a dialog: "Why was this deal lost?" It has a text box and two buttons, "Save reason" and "Skip". Escape means Skip. Either way the deal is Lost.
@@ -315,6 +344,22 @@ Colors for stages and statuses:
 | Customer | Sea Green | As New |
 
 Every text color in these tables passes 4.5 to 1 on white, on the page background and on its tint.
+
+On Midnight (the top band, the dashboard's panel and the pipeline's summary):
+
+| Use | Color |
+|---|---|
+| Figures and headings | White (12.1 to 1) |
+| Labels | Sea Mist `#CDD8DB` (8.3 to 1) |
+| Notes and chart axis labels | `#9FB6BD` (5.7 to 1) |
+| Chart grid lines | `#1D4C5C` |
+| The revenue line | Sea Mist. Won's color is the brand's ink, and Sea Mist is the ink on dark backgrounds |
+
+### Charts
+
+- The brand's colors fail some standard chart checks. Marigold and Coral are close to each other, and Sea Green, Marigold and Coral are faint on white. So every chart names its stages or series in text: direct labels, a legend, or a table beside it. Color is never the only way to tell them apart.
+- Parts of a split bar, and bars side by side, have 2 pixels of space between them.
+- Bars have rounded ends of 4 pixels at the value end only.
 
 ### Rules from the brand
 
@@ -468,7 +513,7 @@ The tests also use a large data set, 3,000 of each kind of record, made by the s
 | 4. Pipeline moves, probability, close dates, lost reason, order kept, totals, late deals | 3 Moving, 4 Pipeline |
 | 5. Timelines and follow-ups | 3 Timelines, 4 Log activity, 4 Dashboard |
 | 6. Dashboard figures, won makes a customer | 3 Figures, 3 Moving, 4 Dashboard |
-| 7. Brand, 1280 and 1920 pixels, stunning dashboard | 4 Layout, 4 Dashboard, 5 |
+| 7. Brand, 1280 and 1920 pixels, stunning dashboard | Chosen design, 4 Layout, 4 Dashboard, 5 |
 | 8. Keyboard only | 6 |
 | 9. Chrome and speed | 7 Speed, 9, concerns 1 and 2 |
 | 10. Used end to end by hand, no console errors | 9, then by hand at Test |
