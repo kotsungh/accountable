@@ -40,7 +40,7 @@ The intent leaves these points open. Change any you disagree with.
 - A deal's main contact can be any contact. The picker lists the contacts at the deal's organization first.
 - A new deal goes to the top of its column. So does a deal moved without a chosen place, from the edit form, the Move menu or the stage bar.
 - Every deal has a close date. A new deal's close date starts at 30 days from today.
-- Deal values are whole US dollars.
+- Money is stored as a whole number of US cents, so later work such as invoices can use cents. Deal values are entered and shown in whole US dollars.
 - "Today" is the computer's own date. A follow-up due today counts as upcoming. "The next 7 days" means today and the 7 days after it.
 - The funnel counts each deal at the furthest stage it has reached. A deal lost at Proposal still counts at New, Qualified and Proposal.
 - Sample data dates are set relative to the day the data is created. The same data is created every time.
@@ -67,7 +67,11 @@ The MVP is a complete sales CRM for one salesperson at a small company that sell
 
 ## 2. Data
 
-The backend keeps the data in one SQLite file through SQLAlchemy Core, with no raw SQL. SQLite enforces the foreign keys: `PRAGMA foreign_keys = ON` is set on every connection, so deletes cascade in the database itself. The tables are created on start if they don't exist, and the sample data is loaded when the database is new.
+The backend keeps the data through SQLAlchemy Core, with no raw SQL. For now the database is one SQLite file. Later it's Supabase's Postgres, so the code uses nothing that only SQLite understands (see "Built to grow" in section 7).
+
+The database enforces the foreign keys, so deletes cascade in the database itself. On SQLite that takes `PRAGMA foreign_keys = ON` on every connection.
+
+The tables are made by numbered Alembic migrations, starting with `0001`. The backend runs any that are missing when it starts, and loads the sample data when the database is new.
 
 Every table has `id` (integer primary key), `created_at` and `updated_at`, which the server sets.
 
@@ -100,7 +104,7 @@ Every table has `id` (integer primary key), `created_at` and `updated_at`, which
 | organization_id | integer | Required, links to organizations. Deleted with the organization |
 | contact_id | integer | Optional main contact, links to contacts. Set to empty when the contact is deleted |
 | stage | text | `new`, `qualified`, `proposal`, `negotiation`, `won` or `lost` |
-| value | integer | Whole US dollars, 0 or more |
+| value_cents | integer | The value in US cents, 0 or more. Entered and shown in whole dollars, so for a deal it's always a multiple of 100 |
 | probability | integer | 0 to 100 |
 | close_date | date | Required. Expected for open deals, actual for won and lost ones |
 | lost_reason | text | Optional, only while the stage is `lost` |
@@ -316,6 +320,8 @@ The contacts table has a status filter above it: All, Leads, Qualified and Custo
 
 ### Colors
 
+In the code, colors are named by their role, not by their color: `--surface` for the page, `--panel`, `--ink`, `--ink-muted`, `--inverse` for Midnight surfaces such as the top band, `--accent` for the main button, and so on. The brand's colors appear only where those roles are defined. A dark mode can then change the values without touching the screens.
+
 | Use | Color |
 |---|---|
 | Page background | `#F0F4F5` |
@@ -404,24 +410,58 @@ On Midnight (the top band, the dashboard's panel and the pipeline's summary):
 | Messages | Sonner |
 | Dates | date-fns |
 | Icons | Lucide |
-| Backend | FastAPI, Pydantic, SQLAlchemy Core, Uvicorn |
+| Backend | FastAPI, Pydantic, SQLAlchemy Core, Alembic for migrations, Uvicorn |
 
 ### Folders
 
-- `frontend/`: the React app (npm workspace).
-- `backend/`: the FastAPI app, with the database tables, the rules, the API and the sample data.
-- `e2e/`: the Playwright tests.
-- `scripts/`: the Node scripts behind the npm commands.
-- `data/accountable.db`: the database file, ignored by git. The `ACCOUNTABLE_DB_PATH` setting points elsewhere, which is how the tests get a database of their own.
+Code is grouped by area of the product. Code that any area can use sits at the top level. The MVP has one area, the CRM.
+
+- **`frontend/`:** the React app (npm workspace).
+  - Shared code sits at the top of `frontend/src/`: the page frame, the list of sections, the UI components, formatting, messages, the API client and the brand's colors.
+  - The CRM is in `frontend/src/crm/`.
+- **`backend/`:** the FastAPI app.
+  - Shared code sits at its top level: settings, the clock, the database connection, the migrations and the seed command.
+  - The CRM is in `backend/crm/`: its tables, rules, queries, routes and sample data.
+- **`e2e/`:** the Playwright tests.
+- **`scripts/`:** the Node scripts behind the npm commands.
+- **`data/accountable.db`:** the database file, ignored by git. The `DATABASE_URL` setting can point elsewhere. That's how the tests get a database of their own, and later how the app reaches Supabase.
+
+### Built to grow
+
+Accountable will gain dark mode, sign-in and teammates, Supabase and Render, and new areas such as products, quotes, invoices and bills, often built by several people or agents at once. These rules keep those changes as additions rather than rewrites:
+
+- **Areas:**
+  - A new area gets its own folders, next to `crm/`.
+  - Anything two areas need moves to the shared top level.
+- **Migrations:** every change to the tables is a new numbered migration. Migrations already merged are never edited.
+- **Money:** amounts are stored as integer cents, in columns ending `_cents`, and never as floating-point numbers.
+- **A portable database:**
+  - The database is chosen by `DATABASE_URL`, and SQLite-only setup lives in one place in `backend/db.py`.
+  - Queries use no SQLite-only functions. For example, figures by month use date ranges worked out in Python, not `strftime`.
+  - Constraints are named by one naming rule, so migrations work the same on Postgres.
+  - Times are stored in UTC and shown in the computer's time zone. Dates such as close dates and follow-up dates are plain dates.
+- **Routes:** every route gets its database connection from one FastAPI dependency. Sign-in will add "the current user" the same way, in one place.
+- **Colors** are named by role (section 5).
+- **Sections:** the top bar, the routes and the layout test all read one list of sections, so a new section is one entry.
+- **Ports:** the dev and test ports come from settings, with the defaults below, so two copies of the repo can run their tests at once.
+
+Left for their own intents, because the structure above makes them additions:
+
+- a user or owner on each record
+- changeable stages
+- search on the server
+- other currencies
 
 ### Commands
 
 - **`npm run dev`:**
   - Installs the npm packages and runs `uv sync` if they're missing, using only Node's built-in modules for this step.
-  - Starts the backend at `http://127.0.0.1:8000` and the frontend at `http://localhost:5173`. The frontend passes `/api` requests to the backend.
+  - Starts the backend at `http://127.0.0.1:8000` and the frontend at `http://localhost:5173`, or the ports in `ACCOUNTABLE_API_PORT` and `ACCOUNTABLE_WEB_PORT`. The frontend passes `/api` requests to the backend. The backend brings the database up to date with the migrations as it starts.
   - Opens the browser at the dashboard.
   - Ctrl+C stops both.
-- **`npm run seed`:** warns "This replaces all your data with the sample data. Every change you've made will be lost. Type yes to continue:" and resets the data only after "yes". With `--yes`, it doesn't ask.
+- **`npm run seed`:**
+  - Brings the database up to date with the migrations.
+  - Warns "This replaces all your data with the sample data. Every change you've made will be lost. Type yes to continue:" and resets the data only after "yes". With `--yes`, it doesn't ask.
 - **`npm test`:** runs Vitest, then pytest, then Playwright in Chrome, and fails if any of them fails.
 
 ### API

@@ -1,0 +1,94 @@
+import { test as base, expect, type APIRequestContext, type Locator, type Page } from '@playwright/test';
+
+/** Replace every record with the sample data, or the large data set. Exists only in test mode. */
+export async function resetData(request: APIRequestContext, size: 'small' | 'large' = 'small') {
+  const response = await request.post(`/api/test/reset?size=${size}`);
+  expect(response.ok(), await response.text()).toBeTruthy();
+}
+
+function isLocal(url: string): boolean {
+  if (url.startsWith('data:') || url.startsWith('blob:') || url.startsWith('about:')) return true;
+  const { hostname } = new URL(url);
+  return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]';
+}
+
+type Fixtures = {
+  /** Requests that left the computer. Every test fails if there are any. */
+  externalRequests: string[];
+  consoleErrors: string[];
+};
+
+/**
+ * Every test starts from the sample data, and fails if the browser logs a console error or
+ * makes a request that leaves the computer.
+ */
+export const test = base.extend<Fixtures>({
+  page: async ({ page, request }, use) => {
+    await resetData(request);
+    await use(page);
+  },
+  consoleErrors: [
+    async ({ page }, use) => {
+      const errors: string[] = [];
+      page.on('console', (message) => {
+        if (message.type() === 'error') errors.push(`${message.text()} (${message.location().url})`);
+      });
+      page.on('pageerror', (error) => errors.push(error.message));
+      await use(errors);
+      expect(errors, 'Console errors').toEqual([]);
+    },
+    { auto: true },
+  ],
+  externalRequests: [
+    async ({ page }, use) => {
+      const external: string[] = [];
+      page.on('request', (request) => {
+        if (!isLocal(request.url())) external.push(request.url());
+      });
+      await use(external);
+      expect(external, 'Requests that left the computer').toEqual([]);
+    },
+    { auto: true },
+  ],
+});
+
+export { expect };
+
+/** The page's main heading. */
+export function heading(page: Page): Locator {
+  return page.locator('#page-heading');
+}
+
+/**
+ * Drag with the mouse in small steps, as dnd-kit needs: it starts a drag only after the pointer
+ * moves 5 pixels, and it measures the drop target as the pointer moves.
+ */
+export async function drag(page: Page, from: Locator, to: Locator, where: 'top' | 'middle' | 'bottom' = 'middle') {
+  await from.scrollIntoViewIfNeeded();
+  const start = await from.boundingBox();
+  if (!start) throw new Error('The card to drag is not visible');
+  const startX = start.x + start.width / 2;
+  const startY = start.y + Math.min(20, start.height / 2);
+  await page.mouse.move(startX, startY);
+  await page.mouse.down();
+  // Past the 5-pixel start distance, in small steps.
+  for (let i = 1; i <= 4; i++) await page.mouse.move(startX + i * 3, startY + i * 3);
+  // Measure the target once the drag has started. A column is measured again before the drop,
+  // because dnd-kit scrolls the page when the card nears the window's edge. A card isn't: cards
+  // slide aside as the dragged card comes near, and the pointer would chase them.
+  const isColumn = ((await to.getAttribute('data-testid')) ?? '').startsWith('column-');
+  const target = async () => {
+    const box = await to.boundingBox();
+    if (!box) throw new Error('The drop target is not visible');
+    const y = where === 'top' ? box.y + 6 : where === 'bottom' ? box.y + box.height - 10 : box.y + box.height / 2;
+    return { x: box.x + box.width / 2, y };
+  };
+  await page.waitForTimeout(50);
+  let end = await target();
+  await page.mouse.move(end.x, end.y, { steps: 20 });
+  await page.waitForTimeout(100);
+  if (isColumn) end = await target();
+  await page.mouse.move(end.x, end.y + (where === 'top' ? -1 : 1), { steps: 2 });
+  await page.waitForTimeout(150);
+  await page.mouse.up();
+}

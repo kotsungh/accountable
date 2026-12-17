@@ -1,12 +1,32 @@
 # Status
 
-The MVP is being built on the `mvp` branch, one stage at a time. There's no app to run yet.
+The MVP is built on the `mvp` branch, one stage at a time. It's built and its tests pass. What's left is the student's own run-through (see "Next").
+
+## How to run Accountable
+
+**Once, to set up:** install [Node.js](https://nodejs.org) 24 or later and [uv](https://docs.astral.sh/uv/getting-started/installation/). Use Google Chrome to open the app.
+
+**To start it:** in the `accountable` folder, run
+
+```
+npm run dev
+```
+
+The first time, it installs the app's packages, which needs an internet connection, and makes the database at `data/accountable.db` with the sample data. Then it opens the dashboard at http://localhost:5173. Press Ctrl+C to stop it. After the first time it works offline, and every change is still there the next time it starts.
+
+**Other commands:**
+
+- `npm test` runs every test: Vitest, then pytest, then Playwright in Chrome. The tests use their own database and ports (8001 and 5174), so they never touch your data and can run while `npm run dev` is running.
+- `npm run seed` replaces all your data with the sample data. It asks first, and changes nothing unless you type `yes`. `npm run seed -- --yes` doesn't ask.
+- The ports can be changed with `ACCOUNTABLE_API_PORT` (8000) and `ACCOUNTABLE_WEB_PORT` (5173), and the database with `DATABASE_URL`.
+
+**Known limits:** `npm run dev` was checked on Windows only. Mac and Linux should work, since it uses only Node's own modules and stops each server's whole process group, but nobody has tried them yet.
 
 ## Plan: done
 
 `docs/intent.md` was updated after an interview with the student. It now covers which links are required, what deleting does to linked records, each stage's usual probability, close dates for won and lost deals, follow-ups due in the next 7 days, contact timelines that include their deals, and the sample business: a small company selling B2B software and services. It also adds four things: a meeting activity type, a won deal making its contact a customer, an optional lost reason, and notes on contacts and deals. The reset command now asks first. Done also means keyboard use, the current Google Chrome (other browsers come later), speed with a few thousand records, and checks at 1280 and 1920 pixels wide.
 
-## Design: in progress
+## Design: done
 
 `docs/spec.md` is written: the data, rules, screens, look and feel, keyboard use, how it's built, sample data and tests. The student answered its six concerns: Chrome only for now, Won and Lost columns showing the last 90 days, readable badge colors, stage colors, one-time setup of Node.js and uv, and no undo for a move to Won. `docs/TECH_STACK.md` and `docs/intent.md` were updated to match.
 
@@ -18,6 +38,87 @@ Three mockups of the dashboard and pipeline are in `docs/mockups/`, each an HTML
 
 The student chose mockup B, Midnight. `docs/spec.md` records the choice, and its dashboard, pipeline, colors and chart rules now describe mockup B.
 
+## Build: plan written
+
+`docs/plan.md` lists the files that change, the order of work in eight phases, the risks and the proof: the Vitest, pytest and Playwright tests, and the checks by hand.
+
+After the student asked whether the structure would suit later work, the spec and plan gained "Built to grow" rules:
+- Code is grouped by area, with the CRM in `crm/` folders.
+- The tables come from numbered Alembic migrations.
+- Money is stored as integer cents.
+- The database is chosen by `DATABASE_URL` and the code avoids SQLite-only features.
+- Every route gets its connection from one dependency.
+- Colors are named by role.
+- One list of sections drives the top bar, the routes and the tests.
+- The ports come from settings.
+
+## Build: done
+
+`docs/plan.md` was built phase by phase on the `mvp` branch.
+
+### Phase 1, the skeleton: done
+
+- Root `package.json` with the `frontend` npm workspace and the scripts `dev`, `test`, `seed`, `test:frontend`, `test:backend` and `test:e2e`. `pyproject.toml` with uv, pinned to Python 3.12 by `.python-version`.
+- The backend's shared code: `settings.py`, `clock.py`, `db.py` (engine, SQLite-only setup, `get_connection()`, `upgrade()`), Alembic set up in `backend/migrations/`, and `main.py` with `/api/health`.
+- The Vite React TypeScript app, `sections.ts` with the five sections, and `palette.css` and `tokens.css` with the role names.
+- `scripts/dev.mjs`. Checked on this Windows computer: it starts both servers, the ports follow `ACCOUNTABLE_API_PORT` and `ACCOUNTABLE_WEB_PORT`, `/api` reaches the backend through Vite, and stopping leaves nothing on either port.
+- One placeholder test in each of Vitest, pytest and Playwright, all run by `npm test`.
+
+Library versions: the plan's libraries are pinned to the major versions the code is written for (React Router 7, TanStack Table 8, Vite 7, Vitest 4, TypeScript 5), not the newest majors. The pytest client uses `httpx2`, which Starlette now asks for in place of `httpx`.
+
+### Phase 2, data and rules in the backend: done
+
+- Migration `0001` makes the four CRM tables, with named checks, foreign keys and the spec's indexes. `crm/tables.py` matches it, and a test compares the two.
+- `crm/rules.py` holds the move rules in one function, `move_deal`, which the move route, a stage change in an edit, and the sample data all call. Creating and editing deals are there too.
+- `crm/queries.py` builds every list from grouped queries, and the dashboard's months from date ranges worked out in Python. The only SQL functions used are `count`, `sum`, `coalesce` and `lower`, which Postgres has too.
+- `crm/schemas.py` returns errors in plain words, such as "Enter a name" and "Choose an organization". `backend/errors.py` turns them into `{"errors": {"name": "Enter a name"}}` with a 422.
+- Every route in spec section 7, plus `GET /api/organizations/industries` for the form's suggestions.
+- Decision: when an edit changes a deal's stage and also gives a probability, the probability given is kept if the deal stays open. The form fills it in from the stage, so this matches what's on screen.
+
+### Phase 3, sample data and the seed command: done
+
+- `crm/sample_data.py`: the 15 organizations, 45 contacts (18 leads, 12 qualified, 15 customers), 35 deals and 100 logged activities from spec section 8. Every deal starts at New and goes through `move_deal`, so its history and `furthest_stage` are right. The large data set, 3,000 of each record, is written in bulk, since moving 3,000 deals one by one would take minutes.
+- `seed.py` behind `npm run seed`, and `testing.py` with `POST /api/test/reset`, mounted only in test mode.
+- The app loads the sample data when the database is new. An existing database, even an empty one, is left alone.
+- Speed with 3,000 of each record: the slowest request, the deals list, takes about 45 ms, against a target of 300 ms.
+
+### Phase 4, the frontend frame: done
+
+- `global.css` with the `@fontsource` fonts, `components.css`, and the Midnight `TopBar`. The routes, including each record's page, come from `sections.ts`.
+- The API client turns the server's errors into field messages, and shows `ServerBanner` when the server can't be reached. `useNotify` wraps Sonner.
+- Shared components: `PageHeader`, `Panel`, `Button`, `Badge`, `Dialog` (focus returns to the element that opened it), `ConfirmDelete`, `DataTable` and `RecordPicker`.
+- `format.ts`, `search.ts`, `crm/stages.ts`, `crm/rules.ts` and `crm/deleteMessages.ts`, with their Vitest tests.
+
+### Phase 5, tables, forms and record pages: done
+
+- The organizations, contacts and deals tables, with search, sort, 50 rows a page, add, edit and delete. The contacts table's status filter is kept in the address.
+- The organization, contact and deal pages, with their linked records, the timeline, the "Log activity" form, and the deal page's stage bar. Lost asks for the reason.
+- The three forms, with React Hook Form. The deal form fills in the probability from the stage, locks it at Won and Lost, and sends whole dollars as cents.
+- Checked by eye at 1280 and 1920 pixels wide.
+
+### Phase 6, the pipeline: done
+
+- The summary band, and the board with dnd-kit: one sortable list per column, dragging between and within columns, a 5-pixel start distance, and a space that opens where the card will land.
+- A drop changes the card and every total at once, using `crm/rules.ts`, then tells the server. If the server refuses, the board goes back and a message says why. A drop on Lost waits for the reason dialog, as the plan's risk 3 describes.
+- The keyboard: Space picks a card up, the arrow keys move it within and between columns, Space drops it and Escape puts it back. Enter opens the deal. Each card also has a Move menu. Moves are announced to screen readers.
+- What it took: the collision check uses the pointer alone for the mouse, since measuring overlap made a card bounce between two columns. The keyboard sensor scrolls the page instantly, since a smooth scroll left the card where it was. Table columns are made once per page, since new cell functions on every render remounted every cell and lost focus.
+
+### Phase 7, the dashboard: done
+
+- `DashboardPage` is a frame that lays out each area's sections. For now that's `CrmDashboard`: the Midnight headline panel with the four figures and the revenue line chart, deals won and lost (a bar chart), the open pipeline by stage, the sales funnel, follow-ups with "Mark done", and recent activity as a timeline.
+- Every chart has a text summary for screen readers, and names its stages or series in text. The brand's stage colors fail some standard chart checks, as the spec expected: Marigold and Coral are close (ΔE 14.5), and Sea Green, Marigold and Coral are faint on white. So color is never the only way to tell them apart.
+- Recharts sets colors as SVG attributes, where CSS variables can't be used, so `lib/tokens.ts` reads the role tokens' values. The charts still name colors by role.
+
+### Phase 8, finish and prove: done, apart from the student's run-through
+
+- `npm test` passes in full: 57 Vitest tests, 146 pytest tests and 51 Playwright tests, in about a minute and a half.
+- `layout.spec.ts` checks every section and a record page of each kind at 1280 and 1920 pixels: no sideways scrolling, all six pipeline columns visible. It saves a screenshot of each to `tmp/layout/` for checking by eye. Each page was compared with mockup B.
+- `speed.spec.ts`, with 3,000 of each record: the slowest page, the pipeline, opens in about 0.7 seconds, and searches answer in under 0.1 seconds.
+- No request leaves the computer, fonts included, and the browser's console stays empty: every end-to-end test checks both.
+- No brand color codes appear in `frontend/src` outside `palette.css`.
+- The keyboard: every action in the keyboard test works without a mouse, including moving a card with Space and the arrow keys or its Move menu. Dialogs return focus to the button that opened them.
+
 ## Next
 
-Build: write `docs/plan.md` from `docs/intent.md` and `docs/spec.md`.
+- **The student's own run-through** (intent criterion 10): use every section and action as a salesperson would, in Chrome, with the console open, at 1280 and 1920 pixels wide. Then try `npm run dev` from a fresh clone, Ctrl+C, and `npm run seed`.
+- Then the Test stage of the course.

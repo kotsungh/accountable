@@ -1,0 +1,47 @@
+/*
+ * The brand's colors and their tints. Only tokens.css and the stage colors use these names.
+ * Screens use the role names in tokens.css.
+ */
+:root {
+  --palette-midnight: #073b4c;
+  --palette-sea-mist: #cdd8db;
+  --palette-sea-mist-dim: #9fb6bd;
+  --palette-midnight-grid: #1d4c5c;
+  --palette-midnight-raised: #0d4a5e;
+
+  --palette-sea-green: #06d6a0;
+  --palette-sea-green-tint: #d7f8f0;
+  --palette-sea-green-ink: #037d5d;
+
+  --palette-marigold: #ffc145;
+  --palette-marigold-tint: #fff5e1;
+  --palette-marigold-ink: #946200;
+
+  --palette-coral: #f78c6b;
+  --palette-coral-tint: #feede7;
+  --palette-coral-ink: #c8380b;
+
+  --palette-cerulean: #118ab2;
+  --palette-cerulean-tint: #d9ecf3;
+  --palette-cerulean-ink: #0e7191;
+
+  --palette-raspberry: #ef476f;
+  --palette-raspberry-tint: #fce2e8;
+  --palette-raspberry-ink: #cd123f;
+
+  --palette-page: #f0f4f5;
+  --palette-white: #ffffff;
+  --palette-slate: #4a6b75;
+  --palette-gray-blue: #e3eaec;
+  --palette-line: #d5dfe2;
+  --palette-faint: #8fa6ad;
+
+  /* Shades for hover, and Midnight and Sea Mist with transparency, for shadows and overlays */
+  --palette-sea-green-dark: #05c493;
+  --palette-raspberry-dark: #b00f36;
+  --palette-midnight-06: rgb(7 59 76 / 0.06);
+  --palette-midnight-12: rgb(7 59 76 / 0.12);
+  --palette-midnight-24: rgb(7 59 76 / 0.24);
+  --palette-midnight-45: rgb(7 59 76 / 0.45);
+  --palette-sea-mist-14: rgb(205 216 219 / 0.14);
+}

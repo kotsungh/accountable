@@ -1,0 +1,107 @@
+/*
+ * Colors named by their role. A dark mode changes these values, not the screens.
+ */
+:root {
+  /* Surfaces */
+  --surface: var(--palette-page);
+  --panel: var(--palette-white);
+  --panel-sunken: var(--palette-gray-blue);
+  --panel-hover: var(--palette-page);
+  --line: var(--palette-line);
+  --overlay: var(--palette-midnight-45);
+  --shadow-soft: 0 1px 2px var(--palette-midnight-06);
+  --shadow-hover: 0 2px 8px var(--palette-midnight-12);
+  --shadow-raised: 0 14px 34px var(--palette-midnight-24);
+
+  /* Ink */
+  --ink: var(--palette-midnight);
+  --ink-muted: var(--palette-slate);
+  --ink-faint: var(--palette-faint);
+  --ink-on-accent: var(--palette-midnight);
+  --ink-on-danger: var(--palette-white);
+  --link: var(--palette-cerulean-ink);
+
+  /* Midnight surfaces: the top band, the dashboard's panel, the pipeline's summary */
+  --inverse: var(--palette-midnight);
+  --inverse-ink: var(--palette-white);
+  --inverse-label: var(--palette-sea-mist);
+  --inverse-note: var(--palette-sea-mist-dim);
+  --inverse-grid: var(--palette-midnight-grid);
+  --inverse-pill: var(--palette-sea-mist-14);
+  --inverse-line: var(--palette-sea-mist);
+  --inverse-raised: var(--palette-midnight-raised);
+
+  /* Actions */
+  --accent: var(--palette-sea-green);
+  --accent-hover: var(--palette-sea-green-dark);
+  --accent-ink: var(--palette-sea-green-ink);
+  --button: var(--palette-white);
+  --button-hover: var(--palette-page);
+  --danger: var(--palette-raspberry-ink);
+  --danger-hover: var(--palette-raspberry-dark);
+  --focus: var(--palette-cerulean);
+
+  /* Meanings */
+  --late: var(--palette-raspberry);
+  --late-ink: var(--palette-raspberry-ink);
+  --late-tint: var(--palette-raspberry-tint);
+  --upcoming-ink: var(--palette-cerulean-ink);
+  --upcoming-tint: var(--palette-cerulean-tint);
+  --done-ink: var(--palette-sea-green-ink);
+  --done-tint: var(--palette-sea-green-tint);
+  --positive: var(--palette-sea-green);
+  --neutral-tint: var(--palette-gray-blue);
+
+  /* Stages: solid for marks, tint and ink for badges */
+  --stage-new: var(--palette-sea-green);
+  --stage-new-tint: var(--palette-sea-green-tint);
+  --stage-new-ink: var(--palette-sea-green-ink);
+  --stage-qualified: var(--palette-marigold);
+  --stage-qualified-tint: var(--palette-marigold-tint);
+  --stage-qualified-ink: var(--palette-marigold-ink);
+  --stage-proposal: var(--palette-coral);
+  --stage-proposal-tint: var(--palette-coral-tint);
+  --stage-proposal-ink: var(--palette-coral-ink);
+  --stage-negotiation: var(--palette-cerulean);
+  --stage-negotiation-tint: var(--palette-cerulean-tint);
+  --stage-negotiation-ink: var(--palette-cerulean-ink);
+  --stage-won: var(--palette-midnight);
+  --stage-won-tint: var(--palette-midnight);
+  --stage-won-ink: var(--palette-white);
+  --stage-lost: var(--palette-raspberry);
+  --stage-lost-tint: var(--palette-raspberry-tint);
+  --stage-lost-ink: var(--palette-raspberry-ink);
+
+  /* Chart series on light panels */
+  --series-won: var(--palette-midnight);
+  --series-lost: var(--palette-raspberry);
+  --chart-grid: var(--palette-line);
+
+  /* Shape */
+  --radius-panel: 12px;
+  --radius-hero: 16px;
+  --radius-card: 10px;
+  --radius-control: 8px;
+  --radius-pill: 999px;
+
+  /* Space */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --page-gutter: 32px;
+
+  /* Type */
+  --font-sans: 'Instrument Sans', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --text-page: 28px;
+  --text-panel: 16px;
+  --text-body: 14px;
+  --text-small: 13px;
+  --text-label: 12px;
+  --text-figure: 32px;
+}

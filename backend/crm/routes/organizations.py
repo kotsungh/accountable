@@ -1,0 +1,70 @@
+from fastapi import APIRouter, HTTPException, Response
+from sqlalchemy import delete, insert, update
+
+from backend import clock
+from backend.crm import queries
+from backend.crm.schemas import DeleteImpact, OrganizationCreate, OrganizationDetail, OrganizationRow, OrganizationUpdate
+from backend.crm.tables import organizations
+from backend.db import Conn
+
+router = APIRouter(prefix="/organizations", tags=["organizations"])
+
+NOT_FOUND = "That organization doesn't exist. It may have been deleted."
+
+
+def _found(conn, org_id: int) -> dict:
+    org = queries.get_organization(conn, org_id)
+    if org is None:
+        raise HTTPException(404, NOT_FOUND)
+    return org
+
+
+@router.get("", response_model=list[OrganizationRow])
+def list_organizations(conn: Conn):
+    return queries.list_organizations(conn)
+
+
+@router.get("/industries", response_model=list[str])
+def list_industries(conn: Conn):
+    return queries.industries(conn)
+
+
+@router.post("", status_code=201, response_model=OrganizationDetail)
+def create_organization(body: OrganizationCreate, conn: Conn):
+    now = clock.utc_now()
+    org_id = conn.execute(
+        insert(organizations).values(**body.model_dump(), created_at=now, updated_at=now)
+    ).inserted_primary_key[0]
+    return _found(conn, org_id)
+
+
+@router.get("/{org_id}", response_model=OrganizationDetail)
+def get_organization(org_id: int, conn: Conn):
+    return _found(conn, org_id)
+
+
+@router.patch("/{org_id}", response_model=OrganizationDetail)
+def update_organization(org_id: int, body: OrganizationUpdate, conn: Conn):
+    _found(conn, org_id)
+    changes = body.changes()
+    if changes:
+        conn.execute(
+            update(organizations).where(organizations.c.id == org_id).values(**changes, updated_at=clock.utc_now())
+        )
+    return _found(conn, org_id)
+
+
+@router.get("/{org_id}/delete-impact", response_model=DeleteImpact)
+def organization_delete_impact(org_id: int, conn: Conn):
+    impact = queries.organization_delete_impact(conn, org_id)
+    if impact is None:
+        raise HTTPException(404, NOT_FOUND)
+    return impact
+
+
+@router.delete("/{org_id}", status_code=204)
+def delete_organization(org_id: int, conn: Conn):
+    """Deletes its deals and their activities. Its contacts stay, with no organization."""
+    if conn.execute(delete(organizations).where(organizations.c.id == org_id)).rowcount == 0:
+        raise HTTPException(404, NOT_FOUND)
+    return Response(status_code=204)

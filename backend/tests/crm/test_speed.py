@@ -1,0 +1,85 @@
+"""With 3,000 of each record, every list, timeline, pipeline and dashboard request answers in under 300 ms."""
+
+import time
+
+import pytest
+from sqlalchemy import func, select
+
+from backend import db, seed
+from backend.crm.tables import activities, contacts, deals, organizations
+
+LIMIT_SECONDS = 0.3
+
+
+@pytest.fixture(scope="module")
+def large_db(tmp_path_factory, template_db):
+    """The large data set, made once for this file, then copied for each test like any other database."""
+    import shutil
+
+    path = tmp_path_factory.mktemp("large") / "large.db"
+    shutil.copy(template_db, path)
+    mp = pytest.MonkeyPatch()
+    mp.setenv("DATABASE_URL", f"sqlite:///{path.as_posix()}")
+    db.dispose_engine()
+    with db.get_engine().begin() as conn:
+        seed.reset_data(conn, "large")
+    db.dispose_engine()
+    mp.undo()
+    return path
+
+
+@pytest.fixture
+def large(large_db, database, monkeypatch, client):
+    import shutil
+
+    db.dispose_engine()
+    shutil.copy(large_db, database.removeprefix("sqlite:///"))
+    return client
+
+
+def _busiest(column):
+    """The id that appears most often in a column, for the slowest timeline."""
+    with db.get_engine().connect() as conn:
+        return conn.execute(select(column).where(column.is_not(None)).group_by(column).order_by(func.count().desc()).limit(1)).scalar_one()
+
+
+def test_the_large_set_has_3000_of_each(large):
+    with db.get_engine().connect() as conn:
+        for table in (organizations, contacts, deals):
+            assert conn.execute(select(func.count()).select_from(table)).scalar_one() == 3_000
+        logged = conn.execute(select(func.count()).select_from(activities).where(activities.c.kind.in_(["note", "call", "email", "meeting"]))).scalar_one()
+        assert logged == 3_000
+
+
+def test_every_request_answers_in_time(large):
+    contact_id = _busiest(deals.c.contact_id)
+    deal_id = _busiest(activities.c.deal_id)
+    org_id = _busiest(deals.c.organization_id)
+    paths = [
+        "/api/organizations",
+        "/api/contacts",
+        "/api/deals",
+        "/api/pipeline",
+        "/api/dashboard",
+        f"/api/organizations/{org_id}",
+        f"/api/contacts/{contact_id}",
+        f"/api/contacts/{contact_id}/timeline",
+        f"/api/deals/{deal_id}",
+        f"/api/deals/{deal_id}/timeline",
+        f"/api/organizations/{org_id}/delete-impact",
+    ]
+    large.get("/api/health")  # warm up
+    slow = {}
+    for path in paths:
+        best = min(_timed(large, path) for _ in range(3))
+        if best >= LIMIT_SECONDS:
+            slow[path] = round(best, 3)
+    assert slow == {}
+
+
+def _timed(client, path: str) -> float:
+    start = time.perf_counter()
+    response = client.get(path)
+    elapsed = time.perf_counter() - start
+    assert response.status_code == 200, response.text
+    return elapsed
