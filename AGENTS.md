@@ -11,9 +11,12 @@ Read `docs/spec.md` first. It describes the whole product as it stands today: th
 - `docs/STANDARDS.md`: how code is written in this repo. Follow it in every change
 - `docs/STATUS.md`: what's done so far, and how to run the app
 - `docs/REVIEW.md`: the review policy
+- `docs/IMPROVE.md`: how to improve the harness after each change
 - `docs/changes/<branch name>/`: one folder per change
 
 Update `docs/STATUS.md` when you finish a piece of work
+
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.
 
 ## Changes
 
