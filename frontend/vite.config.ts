@@ -21,6 +21,9 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
     css: false,
+    // From Node 25, Node's own localStorage is on by default, and without a file it's undefined.
+    // It would hide jsdom's, so the tests use the browser's storage as the app does.
+    execArgv: ['--no-experimental-webstorage'],
     // A stray `.only` fails the run, so `npm test` never quietly skips tests.
     allowOnly: false,
     coverage: {

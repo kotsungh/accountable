@@ -252,6 +252,7 @@ On the `dark-mode` branch (`docs/changes/dark-mode/`). `npm run check` passes in
   - `ThemeToggle` has a `data-icon` attribute only for its unit test.
   - `e2e/theme.spec.ts` matches the Won bar's color exactly as `palette.css` spells it.
   - Another open tab doesn't follow a switch until it reloads. The spec doesn't ask for this.
+- **Caught by CI:** every Vitest test failed on CI, which runs Node 26, while all passed locally on Node 24. From Node 25, Node's own `localStorage` is on by default, and without `--localstorage-file` it's undefined. It hid jsdom's, so `localStorage.clear()` in `src/test/setup.ts` threw after every test. `vite.config.ts` now starts the test workers with `--no-experimental-webstorage`. All 297 tests pass on Node 24 and Node 26, and `npm run check` passes in full.
 - **Harness improved (`docs/IMPROVE.md`):**
   - Seen twice: behavior that changed during a build, recorded in `docs/STATUS.md` but not in the spec (in the MVP's review, items 5, 6 and 9, and the message colors here). `AGENTS.md` now says to ask the person first and to write the decision into the spec. `docs/REVIEW.md` now checks the change against its `intent.md` constraints.
   - Seen twice in this change: tests tied to how the code is written instead of what a person sees. It's suggested to the student as a `docs/STANDARDS.md` change.
