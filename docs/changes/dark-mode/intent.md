@@ -20,7 +20,7 @@ A dark mode with a toggle on every page, across every section.
 ## Decisions
 
 - **Where the choice is kept:** in this browser's local storage, with no server, database or migration change. The saved mode is applied before the page draws, so a reload in dark mode doesn't flash light first.
-- **The toggle:** a moon/sun icon button at the right of the Midnight top band, beside today's date. Screen readers hear "Switch to dark mode" or "Switch to light mode", and it reports its state with `aria-pressed`. It works with the keyboard like every other action.
+- **The toggle:** a moon/sun icon button at the right of the Midnight top band, beside today's date. Its name for screen readers is always "Dark mode", and it reports whether dark mode is on with `aria-pressed`. A tooltip says "Switch to dark mode" or "Switch to light mode". It works with the keyboard like every other action.
 - **The dark palette:** as the brand skill says, the page is `#04232E` with black panels and cards. The Midnight surfaces (the top band, the dashboard's panel and the pipeline's summary) stay Midnight `#073B4C`, a little lighter than the page, so they still stand out, and their white, Sea Mist and `#9FB6BD` text is unchanged. Badges switch to dark tints with light text, so they keep 4.5 to 1.
 
 ## Not in this change
