@@ -1,5 +1,5 @@
 /*
- * Colors named by their role. A dark mode changes these values, not the screens.
+ * Colors named by their role. Dark mode, at the end, changes these values, not the screens.
  */
 :root {
   /* Surfaces */
@@ -7,6 +7,8 @@
   --panel: var(--palette-white);
   --panel-sunken: var(--palette-gray-blue);
   --panel-hover: var(--palette-page);
+  /* Menus, pickers and chart tooltips, which float over panels */
+  --panel-raised: var(--palette-white);
   --line: var(--palette-line);
   --overlay: var(--palette-midnight-45);
   --shadow-soft: 0 1px 2px var(--palette-midnight-06);
@@ -104,4 +106,64 @@
   --text-small: 13px;
   --text-label: 12px;
   --text-figure: 32px;
+}
+
+/*
+ * Dark mode: the same roles from the dark palette. Midnight surfaces, shapes, space and type are
+ * the same in both modes, so they aren't repeated here.
+ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --surface: var(--palette-deep-page);
+  --panel: var(--palette-black);
+  --panel-sunken: var(--palette-deep-sunken);
+  --panel-hover: var(--palette-deep-page);
+  --panel-raised: var(--palette-midnight);
+  --line: var(--palette-deep-line);
+  --overlay: var(--palette-black-60);
+  --shadow-soft: 0 1px 2px var(--palette-black-40);
+  --shadow-hover: 0 2px 8px var(--palette-black-60);
+  --shadow-raised: 0 14px 34px var(--palette-black-60);
+
+  /* Ink */
+  --ink: var(--palette-sea-mist);
+  --ink-muted: var(--palette-sea-mist-dim);
+  --ink-faint: var(--palette-deep-faint);
+  --link: var(--palette-cerulean-light);
+
+  /* Actions */
+  --accent-ink: var(--palette-sea-green-light);
+  --button: var(--palette-midnight);
+  --button-hover: var(--palette-midnight-raised);
+  --focus: var(--palette-cerulean-light);
+
+  /* Meanings */
+  --late-ink: var(--palette-raspberry-light);
+  --late-tint: var(--palette-raspberry-deep-tint);
+  --upcoming-ink: var(--palette-cerulean-light);
+  --upcoming-tint: var(--palette-cerulean-deep-tint);
+  --done-ink: var(--palette-sea-green-light);
+  --done-tint: var(--palette-sea-green-deep-tint);
+  --neutral-tint: var(--palette-deep-sunken);
+
+  /* Stages: dark tints with light text for badges. Won, the brand's ink, becomes Sea Mist. */
+  --stage-new-tint: var(--palette-sea-green-deep-tint);
+  --stage-new-ink: var(--palette-sea-green-light);
+  --stage-qualified-tint: var(--palette-marigold-deep-tint);
+  --stage-qualified-ink: var(--palette-marigold-light);
+  --stage-proposal-tint: var(--palette-coral-deep-tint);
+  --stage-proposal-ink: var(--palette-coral-light);
+  --stage-negotiation-tint: var(--palette-cerulean-deep-tint);
+  --stage-negotiation-ink: var(--palette-cerulean-light);
+  --stage-won: var(--palette-sea-mist);
+  --stage-won-tint: var(--palette-sea-mist);
+  --stage-won-ink: var(--palette-midnight);
+  --stage-lost-tint: var(--palette-raspberry-deep-tint);
+  --stage-lost-ink: var(--palette-raspberry-light);
+
+  /* Chart series on dark panels */
+  --series-won: var(--palette-sea-mist);
+  --chart-grid: var(--palette-midnight-grid);
 }

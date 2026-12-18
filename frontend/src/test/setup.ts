@@ -8,6 +8,9 @@ afterEach(() => {
   vi.unstubAllGlobals();
   // Messages live in one store for the whole run: clear them so none shows in the next test.
   toast.dismiss();
+  // So a test that switched to dark mode doesn't leave it on for the next.
+  localStorage.clear();
+  delete document.documentElement.dataset.theme;
 });
 
 // jsdom lacks these, and Radix UI and Recharts use them.

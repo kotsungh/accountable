@@ -235,6 +235,18 @@ The branch was reviewed against `main` with `docs/REVIEW.md`, in three passes: b
 - On the `pipeline-speed` branch (`docs/changes/pipeline-speed/`), merged into `harness`. Each pipeline column shows its first 25 cards, with a "Show 25 more of N" button for the rest. A card moved further down stays in sight. Pipeline now opens in about 290 ms locally, down from about 680 ms, the same as the other pages. The speed test's limit is unchanged.
 - Building each Move menu only when it's opened was tried and dropped: it would have stopped Enter on the menu button from focusing the first item, and it wasn't needed.
 
+## Dark mode: built, not yet reviewed
+
+On the `dark-mode` branch (`docs/changes/dark-mode/`). `npm run check` passes in full: 297 Vitest tests, 154 pytest tests and 63 Playwright tests.
+
+- **Colors:** `palette.css` has the dark palette, and `tokens.css` sets every role again under `:root[data-theme='dark']`, with `color-scheme: dark` for date fields and scrollbars. The light block is unchanged. `styles/contrast.test.ts` reads both files, works out each role in each mode, and checks spec section 5's pairs: every text color at 4.5 to 1 on black, the page, the column panels, Midnight and its own tint, and the focus ring at 3 to 1. It also pins all 84 light role values.
+- **Switching:** `lib/theme.ts` reads and saves the choice under `accountable.theme` (light if local storage fails), sets `data-theme` on the root element, and offers `useTheme()`. A few lines in `index.html` apply the saved mode before the page first draws. `ThemeToggle` (moon/sun, named "Dark mode", `aria-pressed`, a "Switch to…" tooltip) sits after today's date in the top band.
+- **Everything follows:** the two Recharts charts call `useTheme()` so they redraw with the new colors. Sonner's messages take `--panel`, `--line` and `--ink`, so in light mode their text is now Midnight rather than Sonner's near-black.
+- **Found by checking every screen in dark mode:** the Move menu, the record picker and the won and lost chart's tooltip were black over black cards and panels, so their edges disappeared. They now use a new role, `--panel-raised`: white in light mode, Midnight in dark. The spec's dark mode table now lists it. The picker's search field had no background of its own and now has a transparent one.
+- **Light mode unchanged:** every `layout.spec.ts` screenshot was compared pixel by pixel with one taken before the change. Below the top band they're identical, apart from the current time in the "When it happened" field.
+- **Proof:** `e2e/theme.spec.ts` checks the default, the switch, the reload (and that `data-theme` is already set when the HTML is parsed, which fails without the script in `index.html`), another section, a dialog, the chart's Won bars, and switching back. It saves the four screenshots that are in `docs/changes/dark-mode/`.
+- **Open question:** dialogs are black, as the spec says. Over a black panel under the backdrop they stand out less than in light mode.
+
 ## Next
 
 - **The student's own run-through** (intent criterion 10): use every section and action as a salesperson would, in Chrome, with the console open, at 1280 and 1920 pixels wide. Then try `npm run dev` from a fresh clone, Ctrl+C, and `npm run seed`.

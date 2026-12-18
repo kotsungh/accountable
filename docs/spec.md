@@ -409,6 +409,7 @@ Dark mode follows the brand's dark surfaces: a `#04232E` page with black panels 
 |---|---|
 | Page background | `#04232E` |
 | Panels, cards, dialogs and messages | Black `#000000`, with the same rounding and no outline |
+| Menus, pickers and chart tooltips | Midnight `#073B4C`, so they stand out from the black panels and cards they open over. White in light mode, like panels |
 | Pipeline column panels | `#0A3140` |
 | Field borders and table lines | `#2A5666` |
 | Text | Sea Mist `#CDD8DB` (14.4 to 1 on black, 11.2 on the page) |

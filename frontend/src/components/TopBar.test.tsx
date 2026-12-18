@@ -38,4 +38,12 @@ describe('TopBar', () => {
     renderAt('/');
     expect(screen.getByRole('banner')).toHaveTextContent('Wed, Dec 16, 2026');
   });
+
+  it("has the dark mode toggle, after today's date", () => {
+    renderAt('/');
+    const band = screen.getByRole('banner');
+    const toggle = within(band).getByRole('button', { name: 'Dark mode' });
+    const date = within(band).getByText('Wed, Dec 16, 2026');
+    expect(date.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
 });

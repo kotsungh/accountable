@@ -10,6 +10,7 @@ import {
   YAxis,
 } from 'recharts';
 import { formatCount, formatMoney, formatMoneyShort } from '../../lib/format';
+import { useTheme } from '../../lib/theme';
 import { token } from '../../lib/tokens';
 import type { Dashboard } from '../types';
 
@@ -54,6 +55,8 @@ export function HeadlinePanel({ data }: { data: Dashboard }) {
   const thisMonth = format(parseISO(data.today), 'MMMM');
   const winRate = data.win_rate;
 
+  // Recharts takes colors as values, so read them again when the mode changes.
+  useTheme();
   const line = token('--inverse-line');
   const note = token('--inverse-note');
   const grid = token('--inverse-grid');

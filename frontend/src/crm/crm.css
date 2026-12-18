@@ -643,7 +643,7 @@
 .menu {
   z-index: 50;
   min-width: 206px;
-  background: var(--panel);
+  background: var(--panel-raised);
   border-radius: var(--radius-card);
   padding: 6px;
   box-shadow: var(--shadow-raised);
@@ -767,7 +767,7 @@
 }
 
 .chart-tooltip--light {
-  background: var(--panel);
+  background: var(--panel-raised);
   color: var(--ink);
 }
 
