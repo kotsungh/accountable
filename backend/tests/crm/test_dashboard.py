@@ -84,10 +84,23 @@ def test_the_win_rate_rounds_halves_up(api, client):
 def test_revenue_and_won_and_lost_counts_for_each_of_12_months(api, board):
     months = api.get("/dashboard")["months"]
     assert [m["month"] for m in months] == [
-        "2025-07-01", "2025-08-01", "2025-09-01", "2025-10-01", "2025-11-01", "2025-12-01",
-        "2026-01-01", "2026-02-01", "2026-03-01", "2026-04-01", "2026-05-01", "2026-06-01",
+        "2025-07-01",
+        "2025-08-01",
+        "2025-09-01",
+        "2025-10-01",
+        "2025-11-01",
+        "2025-12-01",
+        "2026-01-01",
+        "2026-02-01",
+        "2026-03-01",
+        "2026-04-01",
+        "2026-05-01",
+        "2026-06-01",
     ]
-    by_month = {m["month"]: (m["won_count"], m["won_value_cents"] // DOLLARS, m["lost_count"]) for m in months}
+    by_month = {
+        m["month"]: (m["won_count"], m["won_value_cents"] // DOLLARS, m["lost_count"])
+        for m in months
+    }
     assert by_month["2025-08-01"] == (1, 10_000, 0)
     assert by_month["2026-01-01"] == (0, 0, 1)
     assert by_month["2026-03-01"] == (0, 0, 1)
@@ -98,7 +111,14 @@ def test_revenue_and_won_and_lost_counts_for_each_of_12_months(api, board):
 
 
 def test_open_pipeline_by_stage(api, board):
-    by_stage = {s["stage"]: (s["count"], s["value_cents"] // DOLLARS, s["expected_revenue_cents"] // DOLLARS) for s in api.get("/dashboard")["by_stage"]}
+    by_stage = {
+        s["stage"]: (
+            s["count"],
+            s["value_cents"] // DOLLARS,
+            s["expected_revenue_cents"] // DOLLARS,
+        )
+        for s in api.get("/dashboard")["by_stage"]
+    }
     assert by_stage == {
         "new": (1, 40_000, 4_000),
         "qualified": (0, 0, 0),
@@ -108,7 +128,10 @@ def test_open_pipeline_by_stage(api, board):
 
 
 def test_the_funnel_counts_each_deal_at_every_stage_it_reached(api, board):
-    funnel = [(s["stage"], s["count"], s["value_cents"] // DOLLARS) for s in api.get("/dashboard")["funnel"]]
+    funnel = [
+        (s["stage"], s["count"], s["value_cents"] // DOLLARS)
+        for s in api.get("/dashboard")["funnel"]
+    ]
     assert funnel == [
         ("new", 8, 230_000),
         ("qualified", 7, 190_000),
@@ -120,7 +143,12 @@ def test_the_funnel_counts_each_deal_at_every_stage_it_reached(api, board):
 
 def test_with_no_deals_the_figures_are_zero(api):
     figures = api.get("/dashboard")
-    assert figures["open"] == {"count": 0, "value_cents": 0, "expected_revenue_cents": 0, "late_count": 0}
+    assert figures["open"] == {
+        "count": 0,
+        "value_cents": 0,
+        "expected_revenue_cents": 0,
+        "late_count": 0,
+    }
     assert figures["win_rate"] == {"won": 0, "closed": 0, "percent": None}
     assert len(figures["months"]) == 12 and all(m["won_count"] == 0 for m in figures["months"])
     assert [s["count"] for s in figures["funnel"]] == [0, 0, 0, 0, 0]
@@ -134,7 +162,9 @@ def test_follow_ups_due(api, client, fixed_clock):
     today = fixed_clock.today()
 
     def follow_up(description: str, days: int, **record) -> dict:
-        return api.activity(description, follow_up_date=(today + timedelta(days=days)).isoformat(), **record)
+        return api.activity(
+            description, follow_up_date=(today + timedelta(days=days)).isoformat(), **record
+        )
 
     follow_up("Week later", 7, deal_id=deal["id"])
     follow_up("Eight days", 8, contact_id=contact["id"])
@@ -160,11 +190,22 @@ def test_the_10_latest_entries_with_future_ones_left_out(api, fixed_clock):
     deal = api.deal(org["id"])
     now = fixed_clock.now()
     for i in range(12):
-        api.activity(f"Entry {i}", contact_id=contact["id"], occurred_at=(now - timedelta(hours=12 - i)).isoformat())
-    api.activity("Tomorrow's meeting", kind="meeting", contact_id=contact["id"], occurred_at=(now + timedelta(days=1)).isoformat())
+        api.activity(
+            f"Entry {i}",
+            contact_id=contact["id"],
+            occurred_at=(now - timedelta(hours=12 - i)).isoformat(),
+        )
+    api.activity(
+        "Tomorrow's meeting",
+        kind="meeting",
+        contact_id=contact["id"],
+        occurred_at=(now + timedelta(days=1)).isoformat(),
+    )
     api.move(deal["id"], "proposal")  # written now, so it's the newest
 
     recent = api.get("/dashboard")["recent"]
-    assert [r["description"] for r in recent] == ["Moved from New to Proposal"] + [f"Entry {i}" for i in range(11, 2, -1)]
+    assert [r["description"] for r in recent] == ["Moved from New to Proposal"] + [
+        f"Entry {i}" for i in range(11, 2, -1)
+    ]
     assert recent[0]["is_system"] is True and recent[0]["to_value"] == "proposal"
     assert recent[0]["deal_name"] == "Support renewal"

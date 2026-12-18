@@ -42,31 +42,52 @@ describe('DataTable', () => {
   it('starts sorted by name, A to Z', () => {
     renderTable();
     expect(firstCells()[0]).toBe('Person 001');
-    expect(screen.getByRole('columnheader', { name: /Name/ })).toHaveAttribute('aria-sort', 'ascending');
-    expect(screen.getByRole('columnheader', { name: /Job title/ })).toHaveAttribute('aria-sort', 'none');
+    expect(screen.getByRole('columnheader', { name: /Name/ })).toHaveAttribute(
+      'aria-sort',
+      'ascending',
+    );
+    expect(screen.getByRole('columnheader', { name: /Job title/ })).toHaveAttribute(
+      'aria-sort',
+      'none',
+    );
   });
 
   it('sorts when a heading is clicked, and reverses on the next click', async () => {
     const user = renderTable();
     await user.click(screen.getByRole('button', { name: /Name/ }));
     expect(firstCells()[0]).toBe('Person 120');
-    expect(screen.getByRole('columnheader', { name: /Name/ })).toHaveAttribute('aria-sort', 'descending');
+    expect(screen.getByRole('columnheader', { name: /Name/ })).toHaveAttribute(
+      'aria-sort',
+      'descending',
+    );
 
     await user.click(screen.getByRole('button', { name: /Deals/ }));
-    expect(screen.getByRole('columnheader', { name: /Deals/ })).toHaveAttribute('aria-sort', 'ascending');
+    expect(screen.getByRole('columnheader', { name: /Deals/ })).toHaveAttribute(
+      'aria-sort',
+      'ascending',
+    );
     expect(screen.getByRole('columnheader', { name: /Name/ })).toHaveAttribute('aria-sort', 'none');
-    const deals = within(screen.getByRole('table')).getAllByRole('row').slice(1).map((r) => Number(within(r).getAllByRole('cell')[2].textContent));
+    const deals = within(screen.getByRole('table'))
+      .getAllByRole('row')
+      .slice(1)
+      .map((r) => Number(within(r).getAllByRole('cell')[2].textContent));
     expect(deals).toEqual([...deals].sort((a, b) => a - b));
 
     await user.click(screen.getByRole('button', { name: /Deals/ }));
-    expect(screen.getByRole('columnheader', { name: /Deals/ })).toHaveAttribute('aria-sort', 'descending');
+    expect(screen.getByRole('columnheader', { name: /Deals/ })).toHaveAttribute(
+      'aria-sort',
+      'descending',
+    );
   });
 
   it('sorts from the keyboard', async () => {
     const user = renderTable();
     screen.getByRole('button', { name: /Name/ }).focus();
     await user.keyboard('{Enter}');
-    expect(screen.getByRole('columnheader', { name: /Name/ })).toHaveAttribute('aria-sort', 'descending');
+    expect(screen.getByRole('columnheader', { name: /Name/ })).toHaveAttribute(
+      'aria-sort',
+      'descending',
+    );
   });
 
   it('shows 50 rows a page, with Next and Previous', async () => {

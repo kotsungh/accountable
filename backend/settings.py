@@ -15,7 +15,7 @@ def database_url() -> str:
     url = os.environ.get("DATABASE_URL", DEFAULT_DATABASE_URL)
     prefix = "sqlite:///"
     if url.startswith(prefix) and url != "sqlite:///:memory:":
-        path = Path(url[len(prefix):])
+        path = Path(url[len(prefix) :])
         if not path.is_absolute():
             path = ROOT / path
         return prefix + path.as_posix()
@@ -27,7 +27,7 @@ def sqlite_path() -> Path | None:
     url = database_url()
     prefix = "sqlite:///"
     if url.startswith(prefix) and url != "sqlite:///:memory:":
-        return Path(url[len(prefix):])
+        return Path(url[len(prefix) :])
     return None
 
 

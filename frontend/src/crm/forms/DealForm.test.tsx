@@ -73,7 +73,9 @@ describe('DealForm', () => {
     await user.type(screen.getByLabelText(/Value in US dollars/), '5000');
     await user.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('Enter a name')).toBeInTheDocument();
-    expect(screen.getByText('Choose an organization', { selector: '.field__error' })).toBeInTheDocument();
+    expect(
+      screen.getByText('Choose an organization', { selector: '.field__error' }),
+    ).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
     expect(screen.getByLabelText(/^Name/)).toHaveAttribute('aria-invalid', 'true');
   });
@@ -125,14 +127,23 @@ describe('DealForm', () => {
     await user.type(screen.getByLabelText(/Value in US dollars/), '9000');
     await user.type(screen.getByLabelText('Lost reason'), 'Chose a cheaper supplier');
     await user.click(screen.getByRole('button', { name: 'Save' }));
-    expect(onSubmit.mock.calls[0][0]).toMatchObject({ stage: 'lost', probability: null, lost_reason: 'Chose a cheaper supplier', value_cents: 900_000 });
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({
+      stage: 'lost',
+      probability: null,
+      lost_reason: 'Chose a cheaper supplier',
+      value_cents: 900_000,
+    });
   });
 
   it('lists the contacts at the chosen organization first', async () => {
     const { user } = renderForm({ defaults: { organization_id: 2 } });
     await user.click(screen.getByLabelText('Main contact'));
     const options = within(await screen.findByRole('listbox')).getAllByRole('option');
-    expect(options.map((o) => o.textContent)).toEqual(['No main contact', 'Aisha KarimCOO', 'Maria LopezHead of procurement']);
+    expect(options.map((o) => o.textContent)).toEqual([
+      'No main contact',
+      'Aisha KarimCOO',
+      'Maria LopezHead of procurement',
+    ]);
   });
 
   it('starts a deal added at Won or Lost with today as its close date', () => {
@@ -153,9 +164,24 @@ describe('DealForm', () => {
 
   it("shows today as the close date when an open deal's stage is changed to Won", async () => {
     const deal = {
-      id: 5, name: 'Fleet licences', organization_id: 1, organization_name: 'Harbour Logistics', contact_id: null, contact_name: null,
-      stage: 'proposal', value_cents: 100_000, probability: 50, expected_revenue_cents: 50_000, close_date: '2027-03-01',
-      lost_reason: null, notes: null, position: 0, furthest_stage: 'proposal', is_late: false, created_at: '', updated_at: '',
+      id: 5,
+      name: 'Fleet licences',
+      organization_id: 1,
+      organization_name: 'Harbour Logistics',
+      contact_id: null,
+      contact_name: null,
+      stage: 'proposal',
+      value_cents: 100_000,
+      probability: 50,
+      expected_revenue_cents: 50_000,
+      close_date: '2027-03-01',
+      lost_reason: null,
+      notes: null,
+      position: 0,
+      furthest_stage: 'proposal',
+      is_late: false,
+      created_at: '',
+      updated_at: '',
     } as unknown as Parameters<typeof DealForm>[0]['deal'];
     const { user } = renderForm({ deal });
     expect(closeDate()).toHaveValue('2027-03-01');
@@ -163,7 +189,7 @@ describe('DealForm', () => {
     expect(closeDate()).toHaveValue('2026-12-16');
   });
 
-  it("refuses a value over $1 billion", async () => {
+  it('refuses a value over $1 billion', async () => {
     const { user, onSubmit } = renderForm({ defaults: { organization_id: 1 } });
     await user.type(screen.getByLabelText(/^Name/), 'Pilot');
     await user.type(screen.getByLabelText(/Value in US dollars/), '1000000001');
@@ -174,7 +200,9 @@ describe('DealForm', () => {
 
   it("shows the server's error on the main contact under that field", async () => {
     const onSubmit = vi.fn<(values: DealInput) => Promise<void>>().mockRejectedValue(
-      new ApiError(422, 'Check the highlighted fields', { contact_id: 'Choose a contact from the list' }),
+      new ApiError(422, 'Check the highlighted fields', {
+        contact_id: 'Choose a contact from the list',
+      }),
     );
     const { user } = renderForm({ defaults: { organization_id: 1 }, onSubmit });
     await user.type(screen.getByLabelText(/^Name/), 'Pilot');
@@ -191,6 +219,10 @@ describe('DealForm', () => {
     expect(await screen.findByText('Nothing matches.')).toBeInTheDocument();
     await user.clear(screen.getByRole('combobox', { name: 'Search organizations' }));
     await user.type(screen.getByRole('combobox', { name: 'Search organizations' }), 'kes');
-    expect(within(screen.getByRole('listbox')).getAllByRole('option').map((o) => o.textContent)).toEqual(['Kestrel Pharmacies']);
+    expect(
+      within(screen.getByRole('listbox'))
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['Kestrel Pharmacies']);
   });
 });

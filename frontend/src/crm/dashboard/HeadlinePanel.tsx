@@ -1,10 +1,26 @@
 import { format, parseISO } from 'date-fns';
-import { Area, AreaChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  LabelList,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 import { formatCount, formatMoney, formatMoneyShort } from '../../lib/format';
 import { token } from '../../lib/tokens';
 import type { Dashboard } from '../types';
 
-type Point = { label: string; month: string; value: number; count: number; isPeak: boolean; isLast: boolean };
+type Point = {
+  label: string;
+  month: string;
+  value: number;
+  count: number;
+  isPeak: boolean;
+  isLast: boolean;
+};
 
 function RevenueTooltip({ active, payload }: { active?: boolean; payload?: { payload: Point }[] }) {
   if (!active || !payload?.length) return null;
@@ -88,14 +104,28 @@ export function HeadlinePanel({ data }: { data: Dashboard }) {
         </div>
         <p className="num headline__total">{formatMoney(total)} in 12 months</p>
       </div>
-      <figure className="headline__chart" aria-labelledby="revenue-heading" aria-describedby="revenue-summary">
+      <figure
+        className="headline__chart"
+        aria-labelledby="revenue-heading"
+        aria-describedby="revenue-summary"
+      >
         <p id="revenue-summary" className="visually-hidden">
           {summary}
         </p>
         <ResponsiveContainer width="100%" height={240}>
-          <AreaChart data={points} margin={{ top: 28, right: 20, bottom: 0, left: 0 }} accessibilityLayer>
+          <AreaChart
+            data={points}
+            margin={{ top: 28, right: 20, bottom: 0, left: 0 }}
+            accessibilityLayer
+          >
             <CartesianGrid vertical={false} stroke={grid} />
-            <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: note, fontSize: 11, fontFamily: 'JetBrains Mono' }} dy={8} />
+            <XAxis
+              dataKey="label"
+              tickLine={false}
+              axisLine={false}
+              tick={{ fill: note, fontSize: 11, fontFamily: 'JetBrains Mono' }}
+              dy={8}
+            />
             <YAxis
               tickLine={false}
               axisLine={false}
@@ -105,7 +135,10 @@ export function HeadlinePanel({ data }: { data: Dashboard }) {
               allowDecimals={false}
               tickCount={4}
             />
-            <Tooltip content={<RevenueTooltip />} cursor={{ stroke: note, strokeDasharray: '3 3' }} />
+            <Tooltip
+              content={<RevenueTooltip />}
+              cursor={{ stroke: note, strokeDasharray: '3 3' }}
+            />
             <Area
               type="linear"
               dataKey="value"

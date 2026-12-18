@@ -18,7 +18,11 @@ import { OrganizationFormDialog } from '../forms/OrganizationForm';
 import type { Organization } from '../types';
 import { useDocumentTitle } from '../../lib/useDocumentTitle';
 
-const searchFields: SearchField<Organization>[] = [(o) => o.name, (o) => o.industry, (o) => o.website];
+const searchFields: SearchField<Organization>[] = [
+  (o) => o.name,
+  (o) => o.industry,
+  (o) => o.website,
+];
 
 export function OrganizationsPage() {
   useDocumentTitle('Organizations');
@@ -31,41 +35,61 @@ export function OrganizationsPage() {
   // Made once: new cell functions on every render would remount every cell, and focus with them.
   const columns = useMemo<ColumnDef<Organization>[]>(
     () => [
-    {
-      id: 'name',
-      accessorKey: 'name',
-      header: 'Name',
-      meta: { isName: true },
-      cell: ({ row }) => <Link to={`/organizations/${row.original.id}`}>{row.original.name}</Link>,
-    },
-    { id: 'industry', accessorFn: (o) => o.industry ?? '', header: 'Industry' },
-    {
-      id: 'website',
-      accessorFn: (o) => o.website ?? '',
-      header: 'Website',
-      cell: ({ row }) =>
-        row.original.website ? (
-          <a href={websiteHref(row.original.website)} target="_blank" rel="noreferrer">
-            {row.original.website}
-          </a>
-        ) : null,
-    },
-    { id: 'contacts', accessorKey: 'contact_count', header: 'Contacts', meta: { numeric: true }, cell: ({ getValue }) => <span className="num">{getValue<number>()}</span> },
-    { id: 'open_deals', accessorKey: 'open_deal_count', header: 'Open deals', meta: { numeric: true }, cell: ({ getValue }) => <span className="num">{getValue<number>()}</span> },
-    {
-      id: 'open_value',
-      accessorKey: 'open_value_cents',
-      header: 'Open value',
-      meta: { numeric: true },
-      cell: ({ getValue }) => <span className="num">{formatMoney(getValue<number>())}</span>,
-    },
-    {
-      id: 'actions',
-      header: () => <span className="visually-hidden">Actions</span>,
-      enableSorting: false,
-      meta: { width: '80px' },
-      cell: ({ row }) => <RowActions name={row.original.name} onEdit={() => setEditing(row.original)} onDelete={() => setDeleting(row.original)} />,
-    },
+      {
+        id: 'name',
+        accessorKey: 'name',
+        header: 'Name',
+        meta: { isName: true },
+        cell: ({ row }) => (
+          <Link to={`/organizations/${row.original.id}`}>{row.original.name}</Link>
+        ),
+      },
+      { id: 'industry', accessorFn: (o) => o.industry ?? '', header: 'Industry' },
+      {
+        id: 'website',
+        accessorFn: (o) => o.website ?? '',
+        header: 'Website',
+        cell: ({ row }) =>
+          row.original.website ? (
+            <a href={websiteHref(row.original.website)} target="_blank" rel="noreferrer">
+              {row.original.website}
+            </a>
+          ) : null,
+      },
+      {
+        id: 'contacts',
+        accessorKey: 'contact_count',
+        header: 'Contacts',
+        meta: { numeric: true },
+        cell: ({ getValue }) => <span className="num">{getValue<number>()}</span>,
+      },
+      {
+        id: 'open_deals',
+        accessorKey: 'open_deal_count',
+        header: 'Open deals',
+        meta: { numeric: true },
+        cell: ({ getValue }) => <span className="num">{getValue<number>()}</span>,
+      },
+      {
+        id: 'open_value',
+        accessorKey: 'open_value_cents',
+        header: 'Open value',
+        meta: { numeric: true },
+        cell: ({ getValue }) => <span className="num">{formatMoney(getValue<number>())}</span>,
+      },
+      {
+        id: 'actions',
+        header: () => <span className="visually-hidden">Actions</span>,
+        enableSorting: false,
+        meta: { width: '80px' },
+        cell: ({ row }) => (
+          <RowActions
+            name={row.original.name}
+            onEdit={() => setEditing(row.original)}
+            onDelete={() => setDeleting(row.original)}
+          />
+        ),
+      },
     ],
     [],
   );
@@ -76,7 +100,11 @@ export function OrganizationsPage() {
         title="Organizations"
         subtitle="The companies you do business with"
         actions={
-          <Button variant="primary" icon={<Plus size={16} aria-hidden="true" />} onClick={() => setEditing('new')}>
+          <Button
+            variant="primary"
+            icon={<Plus size={16} aria-hidden="true" />}
+            onClick={() => setEditing('new')}
+          >
             New organization
           </Button>
         }
@@ -104,7 +132,9 @@ export function OrganizationsPage() {
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}
         noun="organization"
-        loadMessage={async () => organizationDeleteMessage(await fetchDeleteImpact('organizations', deleting!.id))}
+        loadMessage={async () =>
+          organizationDeleteMessage(await fetchDeleteImpact('organizations', deleting!.id))
+        }
         onConfirm={async () => {
           await remove.mutateAsync(deleting!.id);
           notify.saved('Organization deleted');

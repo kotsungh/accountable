@@ -70,7 +70,12 @@ deals = Table(
     metadata,
     Column("id", Integer, primary_key=True),
     Column("name", String(NAME_LENGTH), nullable=False),
-    Column("organization_id", Integer, ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False),
+    Column(
+        "organization_id",
+        Integer,
+        ForeignKey("organizations.id", ondelete="CASCADE"),
+        nullable=False,
+    ),
     Column("contact_id", Integer, ForeignKey("contacts.id", ondelete="SET NULL")),
     Column("stage", String(20), nullable=False),
     Column("value_cents", BigInteger, nullable=False),

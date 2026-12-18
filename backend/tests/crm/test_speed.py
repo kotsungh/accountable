@@ -40,14 +40,24 @@ def large(large_db, database, monkeypatch, client):
 def _busiest(column):
     """The id that appears most often in a column, for the slowest timeline."""
     with db.get_engine().connect() as conn:
-        return conn.execute(select(column).where(column.is_not(None)).group_by(column).order_by(func.count().desc()).limit(1)).scalar_one()
+        return conn.execute(
+            select(column)
+            .where(column.is_not(None))
+            .group_by(column)
+            .order_by(func.count().desc())
+            .limit(1)
+        ).scalar_one()
 
 
 def test_the_large_set_has_3000_of_each(large):
     with db.get_engine().connect() as conn:
         for table in (organizations, contacts, deals):
             assert conn.execute(select(func.count()).select_from(table)).scalar_one() == 3_000
-        logged = conn.execute(select(func.count()).select_from(activities).where(activities.c.kind.in_(["note", "call", "email", "meeting"]))).scalar_one()
+        logged = conn.execute(
+            select(func.count())
+            .select_from(activities)
+            .where(activities.c.kind.in_(["note", "call", "email", "meeting"]))
+        ).scalar_one()
         assert logged == 3_000
 
 
@@ -96,16 +106,43 @@ def _timed_write(client, method: str, path: str, body: dict | None = None) -> fl
 def test_every_save_answers_in_time(large):
     """Moves, edits and adds, including a move into Won, the biggest column, all answer in under 300 ms."""
     with db.get_engine().connect() as conn:
-        open_ids = conn.execute(select(deals.c.id).where(deals.c.stage == "proposal").order_by(deals.c.id).limit(3)).scalars().all()
+        open_ids = (
+            conn.execute(
+                select(deals.c.id).where(deals.c.stage == "proposal").order_by(deals.c.id).limit(3)
+            )
+            .scalars()
+            .all()
+        )
         org_id = conn.execute(select(organizations.c.id).limit(1)).scalar_one()
     large.get("/api/health")  # warm up
     timings = {
-        "move to won": _timed_write(large, "POST", f"/api/deals/{open_ids[0]}/move", {"stage": "won"}),
-        "move within a column": _timed_write(large, "POST", f"/api/deals/{open_ids[1]}/move", {"stage": "proposal", "index": 40}),
-        "edit a deal": _timed_write(large, "PATCH", f"/api/deals/{open_ids[2]}", {"stage": "negotiation", "notes": "Sent the contract"}),
-        "add a deal": _timed_write(large, "POST", "/api/deals", {"name": "Speed check", "organization_id": org_id, "value_cents": 1_000_000}),
-        "add a contact": _timed_write(large, "POST", "/api/contacts", {"name": "Speedy Check", "organization_id": org_id}),
-        "log an activity": _timed_write(large, "POST", "/api/activities", {"kind": "call", "description": "Checked in", "deal_id": open_ids[2]}),
+        "move to won": _timed_write(
+            large, "POST", f"/api/deals/{open_ids[0]}/move", {"stage": "won"}
+        ),
+        "move within a column": _timed_write(
+            large, "POST", f"/api/deals/{open_ids[1]}/move", {"stage": "proposal", "index": 40}
+        ),
+        "edit a deal": _timed_write(
+            large,
+            "PATCH",
+            f"/api/deals/{open_ids[2]}",
+            {"stage": "negotiation", "notes": "Sent the contract"},
+        ),
+        "add a deal": _timed_write(
+            large,
+            "POST",
+            "/api/deals",
+            {"name": "Speed check", "organization_id": org_id, "value_cents": 1_000_000},
+        ),
+        "add a contact": _timed_write(
+            large, "POST", "/api/contacts", {"name": "Speedy Check", "organization_id": org_id}
+        ),
+        "log an activity": _timed_write(
+            large,
+            "POST",
+            "/api/activities",
+            {"kind": "call", "description": "Checked in", "deal_id": open_ids[2]},
+        ),
     }
     slow = {name: round(t, 3) for name, t in timings.items() if t >= LIMIT_SECONDS}
     assert slow == {}
@@ -116,7 +153,16 @@ def test_the_large_set_keeps_the_same_rules(large):
     from backend.crm import rules
 
     with db.get_engine().connect() as conn:
-        rows = conn.execute(select(deals.c.id, deals.c.stage, deals.c.position, deals.c.probability, deals.c.furthest_stage, deals.c.contact_id)).all()
+        rows = conn.execute(
+            select(
+                deals.c.id,
+                deals.c.stage,
+                deals.c.position,
+                deals.c.probability,
+                deals.c.furthest_stage,
+                deals.c.contact_id,
+            )
+        ).all()
         for stage in rules.STAGES:
             positions = sorted(r.position for r in rows if r.stage == stage)
             assert positions == list(range(len(positions))), stage
@@ -127,8 +173,16 @@ def test_the_large_set_keeps_the_same_rules(large):
             if r.stage in rules.OPEN_STAGES:
                 assert rules.STAGES.index(r.furthest_stage) >= rules.STAGES.index(r.stage)
         won_contacts = {r.contact_id for r in rows if r.stage == "won" and r.contact_id}
-        statuses = dict(conn.execute(select(contacts.c.id, contacts.c.status).where(contacts.c.id.in_(won_contacts))).all())
+        statuses = dict(
+            conn.execute(
+                select(contacts.c.id, contacts.c.status).where(contacts.c.id.in_(won_contacts))
+            ).all()
+        )
         assert set(statuses.values()) == {"customer"}
         closed = {r.id for r in rows if r.stage in rules.CLOSED_STAGES}
-        moved = set(conn.execute(select(activities.c.deal_id).where(activities.c.kind == "stage_change")).scalars())
+        moved = set(
+            conn.execute(
+                select(activities.c.deal_id).where(activities.c.kind == "stage_change")
+            ).scalars()
+        )
         assert closed <= moved

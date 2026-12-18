@@ -28,7 +28,9 @@ export function organizationDeleteMessage(impact: DeleteImpact): string {
 export function contactDeleteMessage(impact: DeleteImpact): string {
   const parts = [`Delete ${impact.name}?`];
   if (impact.activity_count > 0) {
-    parts.push(`This also deletes the ${count(impact.activity_count, 'activity', 'activities')} logged on them.`);
+    parts.push(
+      `This also deletes the ${count(impact.activity_count, 'activity', 'activities')} logged on them.`,
+    );
   }
   const deals = impact.deal_count ?? 0;
   if (deals > 0) {
@@ -41,7 +43,9 @@ export function contactDeleteMessage(impact: DeleteImpact): string {
 export function dealDeleteMessage(impact: DeleteImpact): string {
   const parts = [`Delete ${impact.name}?`];
   if (impact.activity_count > 0) {
-    parts.push(`This also deletes its ${count(impact.activity_count, 'activity', 'activities')}, including its changes of stage.`);
+    parts.push(
+      `This also deletes its ${count(impact.activity_count, 'activity', 'activities')}, including its changes of stage.`,
+    );
   }
   return parts.join(' ');
 }

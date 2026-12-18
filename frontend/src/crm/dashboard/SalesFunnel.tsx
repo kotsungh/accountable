@@ -19,7 +19,13 @@ export function SalesFunnel({ data }: { data: Dashboard }) {
                 <small>{formatCount(step.count, 'deal')}</small>
               </dt>
               <dd className="funnel__bar">
-                <i style={{ width: `${top > 0 ? Math.max(1.5, (72 * step.value_cents) / top) : 0}%`, background: info.colors.solid }} aria-hidden="true" />
+                <i
+                  style={{
+                    width: `${top > 0 ? Math.max(1.5, (72 * step.value_cents) / top) : 0}%`,
+                    background: info.colors.solid,
+                  }}
+                  aria-hidden="true"
+                />
                 <span className="num" title={formatMoney(step.value_cents)}>
                   {formatMoneyShort(step.value_cents)}
                   <em>{share}%</em>

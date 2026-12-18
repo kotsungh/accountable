@@ -12,7 +12,10 @@ type Props = {
 export function Panel({ title, subtitle, actions, className, children }: Props) {
   const headingId = useId();
   return (
-    <section className={['panel', className].filter(Boolean).join(' ')} aria-labelledby={title ? headingId : undefined}>
+    <section
+      className={['panel', className].filter(Boolean).join(' ')}
+      aria-labelledby={title ? headingId : undefined}
+    >
       {(title || actions) && (
         <div className="panel__head">
           <div>

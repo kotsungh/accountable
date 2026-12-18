@@ -417,7 +417,7 @@ On Midnight (the top band, the dashboard's panel and the pipeline's summary):
   - Tab reaches each card.
   - Space picks a card up, the arrow keys move it between columns and up and down within one, Space drops it, and Escape puts it back. This uses dnd-kit's keyboard support.
   - Each card also has a "Move" menu button, with "Move to New", "Move to Qualified" and the other stages, plus "Move up" and "Move down".
-  - Each move is announced to screen readers, such as "Moved Harbour support renewal to Negotiation, position 2 of 5".
+  - Each move is announced to screen readers, such as "Moved Harbour support renewal to Negotiation, position 2 of 5". So is picking a card up, and putting it back with Escape.
 - Messages, such as "Deal saved", are announced through a live region.
 - Form fields have visible labels, and their errors are linked to them.
 
@@ -491,7 +491,10 @@ Left for later changes, because the structure above makes them additions:
 - **`npm run seed`:**
   - Brings the database up to date with the migrations.
   - Warns "This replaces all your data with the sample data. Every change you've made will be lost. Type yes to continue:" and resets the data only after "yes". With `--yes`, it doesn't ask.
-- **`npm test`:** runs Vitest, then pytest, then Playwright in Chrome, and fails if any of them fails.
+- **`npm test`:** runs Vitest, then pytest, then Playwright in Chrome, and fails if any of them fails, or if the unit tests cover less than 80% of the frontend's or the backend's code.
+- **`npm run check`:** runs every check, and fails if any of them fails: Prettier and ESLint for the frontend, ruff format and ruff check for the backend, at most 15 paths through any function, tsc and ty, gitleaks for secrets in the repo and its history (the git-ignored `.env` is allowed), then `npm test`. Needs gitleaks, installed once.
+- **`npm run check:quick`:** the same checks without the end-to-end tests.
+- **`npm run format`:** fixes the formatting, with Prettier and ruff format.
 
 ### API
 
@@ -545,11 +548,15 @@ The tests also use a large data set, 3,000 of each kind of record, to check the 
 
 ## 9. Testing
 
-- **Vitest (frontend):**
+- **Vitest (frontend):** each page and component as a person uses it, with the server's answers stood in for at the network, so the tests don't depend on how the code is written:
   - Formatting money, dates and "3 days overdue".
   - The late, overdue and upcoming rules.
   - The pipeline totals after a move.
   - The client-side search.
+  - Each page's lists, forms, field errors, deletes and messages, and what each sends to the server.
+  - The pipeline's Move menu, the lost reason, a refused move going back, and the keyboard announcements.
+  - The board's order rules for a drop and for the arrow keys.
+- **Coverage:** the Vitest and pytest tests each cover at least 80% of their code's lines, statements, functions and branches.
 - **pytest (backend):**
   - Adding, editing and deleting each kind of record, and the checks on each field. A deal needs an organization. A contact doesn't, and neither does a deal without a main contact.
   - The delete counts, and that deleting does exactly what they say.

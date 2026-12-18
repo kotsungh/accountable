@@ -3,7 +3,11 @@ import { differenceInCalendarDays, format, isSameDay, isValid, parseISO, subDays
 /** A date stored as YYYY-MM-DD, such as a close date. Read as a local date, never UTC. */
 export type PlainDate = string;
 
-const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+const money = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  maximumFractionDigits: 0,
+});
 const moneyShort = new Intl.NumberFormat('en-US', {
   style: 'currency',
   currency: 'USD',
@@ -78,7 +82,9 @@ export function formatRelative(value: Date | string, now: Date = new Date()): st
     return hours === 1 ? '1 hour ago' : `${hours} hours ago`;
   }
   if (isSameDay(date, subDays(now, 1))) return 'Yesterday';
-  return date.getFullYear() === now.getFullYear() ? format(date, 'MMM d') : format(date, 'MMM d, yyyy');
+  return date.getFullYear() === now.getFullYear()
+    ? format(date, 'MMM d')
+    : format(date, 'MMM d, yyyy');
 }
 
 /** When a follow-up is due: "3 days overdue", "Due today", "Due tomorrow", "Due Fri, Dec 18". */
@@ -88,7 +94,9 @@ export function formatDue(due: PlainDate, today: Date = new Date()): string {
   if (days === 0) return 'Due today';
   if (days === 1) return 'Due tomorrow';
   const date = parseISO(due);
-  return date.getFullYear() === today.getFullYear() ? `Due ${format(date, 'EEE, MMM d')}` : `Due ${format(date, 'EEE, MMM d, yyyy')}`;
+  return date.getFullYear() === today.getFullYear()
+    ? `Due ${format(date, 'EEE, MMM d')}`
+    : `Due ${format(date, 'EEE, MMM d, yyyy')}`;
 }
 
 /** Today's date as YYYY-MM-DD, from the computer's clock. */

@@ -12,7 +12,11 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const isWindows = process.platform === 'win32';
 const apiPort = Number(process.env.ACCOUNTABLE_API_PORT ?? 8000);
 const webPort = Number(process.env.ACCOUNTABLE_WEB_PORT ?? 5173);
-const env = { ...process.env, ACCOUNTABLE_API_PORT: String(apiPort), ACCOUNTABLE_WEB_PORT: String(webPort) };
+const env = {
+  ...process.env,
+  ACCOUNTABLE_API_PORT: String(apiPort),
+  ACCOUNTABLE_WEB_PORT: String(webPort),
+};
 
 function say(message) {
   console.log(`[accountable] ${message}`);
@@ -27,15 +31,23 @@ function runOnce(command, why) {
   }
 }
 
-if (!existsSync(join(root, 'node_modules'))) runOnce('npm install', 'Installing the app\'s npm packages (first run only)...');
-if (!existsSync(join(root, '.venv'))) runOnce('uv sync', 'Installing the app\'s Python packages (first run only)...');
+if (!existsSync(join(root, 'node_modules')))
+  runOnce('npm install', "Installing the app's npm packages (first run only)...");
+if (!existsSync(join(root, '.venv')))
+  runOnce('uv sync', "Installing the app's Python packages (first run only)...");
 
 const children = [];
 let stopping = false;
 
 function start(name, command) {
   // On Mac and Linux each child leads its own process group, so the whole group can be stopped.
-  const child = spawn(command, { cwd: root, env, stdio: 'inherit', shell: true, detached: !isWindows });
+  const child = spawn(command, {
+    cwd: root,
+    env,
+    stdio: 'inherit',
+    shell: true,
+    detached: !isWindows,
+  });
   child.on('exit', (code) => {
     if (!stopping) {
       say(`The ${name} stopped (exit code ${code}). Stopping everything.`);
@@ -97,11 +109,17 @@ async function waitFor(url, seconds) {
 
 function openBrowser(url) {
   if (process.env.ACCOUNTABLE_NO_BROWSER === '1') return;
-  const command = isWindows ? `start "" "${url}"` : process.platform === 'darwin' ? `open "${url}"` : `xdg-open "${url}"`;
+  const command = isWindows
+    ? `start "" "${url}"`
+    : process.platform === 'darwin'
+      ? `open "${url}"`
+      : `xdg-open "${url}"`;
   spawn(command, { shell: true, stdio: 'ignore', detached: true }).unref();
 }
 
-say(`Starting the backend on http://127.0.0.1:${apiPort} and the app on http://localhost:${webPort}`);
+say(
+  `Starting the backend on http://127.0.0.1:${apiPort} and the app on http://localhost:${webPort}`,
+);
 start('backend', `uv run uvicorn backend.main:app --host 127.0.0.1 --port ${apiPort}`);
 start('frontend', 'npm run dev --workspace frontend');
 
@@ -112,6 +130,6 @@ if (webReady) {
   say(`Accountable is running at ${dashboard}  Press Ctrl+C to stop.`);
   openBrowser(dashboard);
 } else if (!stopping) {
-  say('The servers didn\'t start in time. Stopping.');
+  say("The servers didn't start in time. Stopping.");
   stopAll(1);
 }

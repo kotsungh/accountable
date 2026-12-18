@@ -1,4 +1,10 @@
-import { test as base, expect, type APIRequestContext, type Locator, type Page } from '@playwright/test';
+import {
+  test as base,
+  expect,
+  type APIRequestContext,
+  type Locator,
+  type Page,
+} from '@playwright/test';
 
 /** Replace every record with the sample data, or the large data set. Exists only in test mode. */
 export async function resetData(request: APIRequestContext, size: 'small' | 'large' = 'small') {
@@ -31,7 +37,8 @@ export const test = base.extend<Fixtures>({
     async ({ page }, use) => {
       const errors: string[] = [];
       page.on('console', (message) => {
-        if (message.type() === 'error') errors.push(`${message.text()} (${message.location().url})`);
+        if (message.type() === 'error')
+          errors.push(`${message.text()} (${message.location().url})`);
       });
       page.on('pageerror', (error) => errors.push(error.message));
       await use(errors);
@@ -63,7 +70,12 @@ export function heading(page: Page): Locator {
  * Drag with the mouse in small steps, as dnd-kit needs: it starts a drag only after the pointer
  * moves 5 pixels, and it measures the drop target as the pointer moves.
  */
-export async function drag(page: Page, from: Locator, to: Locator, where: 'top' | 'middle' | 'bottom' = 'middle') {
+export async function drag(
+  page: Page,
+  from: Locator,
+  to: Locator,
+  where: 'top' | 'middle' | 'bottom' = 'middle',
+) {
   await from.scrollIntoViewIfNeeded();
   const start = await from.boundingBox();
   if (!start) throw new Error('The card to drag is not visible');
@@ -80,7 +92,12 @@ export async function drag(page: Page, from: Locator, to: Locator, where: 'top' 
   const target = async () => {
     const box = await to.boundingBox();
     if (!box) throw new Error('The drop target is not visible');
-    const y = where === 'top' ? box.y + 6 : where === 'bottom' ? box.y + box.height - 10 : box.y + box.height / 2;
+    const y =
+      where === 'top'
+        ? box.y + 6
+        : where === 'bottom'
+          ? box.y + box.height - 10
+          : box.y + box.height / 2;
     return { x: box.x + box.width / 2, y };
   };
   await page.waitForTimeout(50);

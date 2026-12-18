@@ -33,7 +33,9 @@ export function App() {
         <Routes>
           {sections.map(({ path, page: Page, recordPage: RecordPage }) => [
             <Route key={path} path={path} element={<Page />} />,
-            RecordPage && <Route key={`${path}/:id`} path={`${path}/:id`} element={<RecordPage />} />,
+            RecordPage && (
+              <Route key={`${path}/:id`} path={`${path}/:id`} element={<RecordPage />} />
+            ),
           ])}
           <Route path="*" element={<NotFoundPage />} />
         </Routes>

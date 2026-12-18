@@ -10,7 +10,10 @@ export async function choose(page: Page, label: string, option: string) {
   await dialog(page).getByLabel(label, { exact: true }).click();
   const search = page.getByRole('combobox').last();
   await search.fill(option);
-  await page.getByRole('option', { name: new RegExp(`^${option}`) }).first().click();
+  await page
+    .getByRole('option', { name: new RegExp(`^${option}`) })
+    .first()
+    .click();
 }
 
 /** The table's rows, as the text of their first cell. */
@@ -28,7 +31,11 @@ export async function api<T>(request: APIRequestContext, path: string): Promise<
   return (await response.json()) as T;
 }
 
-export async function idOf(request: APIRequestContext, kind: 'organizations' | 'contacts' | 'deals', name: string): Promise<number> {
+export async function idOf(
+  request: APIRequestContext,
+  kind: 'organizations' | 'contacts' | 'deals',
+  name: string,
+): Promise<number> {
   const rows = await api<{ id: number; name: string }[]>(request, `/${kind}`);
   const found = rows.find((r) => r.name === name);
   if (!found) throw new Error(`No ${kind} named ${name}`);
@@ -37,7 +44,11 @@ export async function idOf(request: APIRequestContext, kind: 'organizations' | '
 
 /** Today's date as the app shows it: "Dec 16, 2026". */
 export function todayLabel(): string {
-  return new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return new Date().toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
 }
 
 /** Wait until the table's first column reads exactly these names, in order. */

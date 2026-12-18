@@ -11,11 +11,21 @@ def test_every_open_deal_shows_and_only_the_last_90_days_of_closed_ones(api, cli
     org = api.org()
     today = fixed_clock.today()
     for i, stage in enumerate(rules.OPEN_STAGES):
-        api.deal(org["id"], name=f"Open {stage}", stage=stage, close_date=(today - timedelta(days=400 + i)).isoformat())
+        api.deal(
+            org["id"],
+            name=f"Open {stage}",
+            stage=stage,
+            close_date=(today - timedelta(days=400 + i)).isoformat(),
+        )
     for stage in ("won", "lost"):
         for days in (0, 90, 91):
             deal = api.deal(org["id"], name=f"{stage} {days} days ago", stage=stage)
-            api.ok(client.patch(f"/api/deals/{deal['id']}", json={"close_date": (today - timedelta(days=days)).isoformat()}))
+            api.ok(
+                client.patch(
+                    f"/api/deals/{deal['id']}",
+                    json={"close_date": (today - timedelta(days=days)).isoformat()},
+                )
+            )
     columns = _columns(api)
     assert [c for c in columns] == list(rules.STAGES)
     for stage in rules.OPEN_STAGES:
@@ -45,9 +55,21 @@ def test_each_column_and_the_board_have_the_right_totals(api, fixed_clock):
     api.deal(org["id"], name="W1", value_cents=3_000_000, stage="won")
     api.deal(org["id"], name="L1", value_cents=7_000_000, stage="lost")
     columns = _columns(api)
-    assert (columns["new"]["count"], columns["new"]["value_cents"], columns["new"]["expected_revenue_cents"]) == (2, 1_500_000, 150_000)
-    assert columns["qualified"] == {**columns["qualified"], "count": 0, "value_cents": 0, "expected_revenue_cents": 0}
-    assert (columns["proposal"]["value_cents"], columns["proposal"]["expected_revenue_cents"]) == (4_800_000, 2_400_000)
+    assert (
+        columns["new"]["count"],
+        columns["new"]["value_cents"],
+        columns["new"]["expected_revenue_cents"],
+    ) == (2, 1_500_000, 150_000)
+    assert columns["qualified"] == {
+        **columns["qualified"],
+        "count": 0,
+        "value_cents": 0,
+        "expected_revenue_cents": 0,
+    }
+    assert (columns["proposal"]["value_cents"], columns["proposal"]["expected_revenue_cents"]) == (
+        4_800_000,
+        2_400_000,
+    )
     assert columns["negotiation"]["expected_revenue_cents"] == 1_600_000
     assert (columns["won"]["count"], columns["won"]["value_cents"]) == (1, 3_000_000)
     assert (columns["lost"]["count"], columns["lost"]["value_cents"]) == (1, 7_000_000)
@@ -65,7 +87,12 @@ def test_each_column_and_the_board_have_the_right_totals(api, fixed_clock):
 def test_a_place_in_won_counts_only_the_cards_shown(api, client, fixed_clock):
     org = api.org()
     old = api.deal(org["id"], name="Old win", stage="won")
-    api.ok(client.patch(f"/api/deals/{old['id']}", json={"close_date": (fixed_clock.today() - timedelta(days=200)).isoformat()}))
+    api.ok(
+        client.patch(
+            f"/api/deals/{old['id']}",
+            json={"close_date": (fixed_clock.today() - timedelta(days=200)).isoformat()},
+        )
+    )
     api.deal(org["id"], name="Recent win", stage="won")
     mover = api.deal(org["id"], name="Mover")
     api.move(mover["id"], "won", index=1)

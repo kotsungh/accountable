@@ -33,9 +33,12 @@ type RecordKind = 'organizations' | 'contacts' | 'deals';
 /** After any change, everything the CRM shows is fetched again, except the record just deleted. */
 function refreshAfterChange(client: QueryClient, deleted?: { kind: RecordKind; id: number }) {
   if (deleted) {
-    const single = { organizations: 'organization', contacts: 'contact', deals: 'deal' }[deleted.kind];
+    const single = { organizations: 'organization', contacts: 'contact', deals: 'deal' }[
+      deleted.kind
+    ];
     client.removeQueries({ queryKey: [single, deleted.id] });
-    if (deleted.kind !== 'organizations') client.removeQueries({ queryKey: ['timeline', deleted.kind, deleted.id] });
+    if (deleted.kind !== 'organizations')
+      client.removeQueries({ queryKey: ['timeline', deleted.kind, deleted.id] });
   }
   return client.invalidateQueries();
 }
@@ -45,29 +48,56 @@ function refreshAfterChange(client: QueryClient, deleted?: { kind: RecordKind; i
 type Enabled = { enabled?: boolean };
 
 export const useOrganizations = () =>
-  useQuery({ queryKey: keys.organizations, queryFn: () => apiRequest<Organization[]>('/organizations') });
+  useQuery({
+    queryKey: keys.organizations,
+    queryFn: () => apiRequest<Organization[]>('/organizations'),
+  });
 
 export const useOrganization = (id: number, { enabled = true }: Enabled = {}) =>
-  useQuery({ queryKey: keys.organization(id), queryFn: () => apiRequest<OrganizationDetail>(`/organizations/${id}`), enabled });
+  useQuery({
+    queryKey: keys.organization(id),
+    queryFn: () => apiRequest<OrganizationDetail>(`/organizations/${id}`),
+    enabled,
+  });
 
-export const useIndustries = () => useQuery({ queryKey: keys.industries, queryFn: () => apiRequest<string[]>('/organizations/industries') });
+export const useIndustries = () =>
+  useQuery({
+    queryKey: keys.industries,
+    queryFn: () => apiRequest<string[]>('/organizations/industries'),
+  });
 
-export const useContacts = () => useQuery({ queryKey: keys.contacts, queryFn: () => apiRequest<Contact[]>('/contacts') });
+export const useContacts = () =>
+  useQuery({ queryKey: keys.contacts, queryFn: () => apiRequest<Contact[]>('/contacts') });
 
 export const useContact = (id: number, { enabled = true }: Enabled = {}) =>
-  useQuery({ queryKey: keys.contact(id), queryFn: () => apiRequest<ContactDetail>(`/contacts/${id}`), enabled });
+  useQuery({
+    queryKey: keys.contact(id),
+    queryFn: () => apiRequest<ContactDetail>(`/contacts/${id}`),
+    enabled,
+  });
 
-export const useDeals = () => useQuery({ queryKey: keys.deals, queryFn: () => apiRequest<Deal[]>('/deals') });
+export const useDeals = () =>
+  useQuery({ queryKey: keys.deals, queryFn: () => apiRequest<Deal[]>('/deals') });
 
 export const useDeal = (id: number, { enabled = true }: Enabled = {}) =>
   useQuery({ queryKey: keys.deal(id), queryFn: () => apiRequest<Deal>(`/deals/${id}`), enabled });
 
-export const useTimeline = (kind: 'contacts' | 'deals', id: number, { enabled = true }: Enabled = {}) =>
-  useQuery({ queryKey: keys.timeline(kind, id), queryFn: () => apiRequest<Activity[]>(`/${kind}/${id}/timeline`), enabled });
+export const useTimeline = (
+  kind: 'contacts' | 'deals',
+  id: number,
+  { enabled = true }: Enabled = {},
+) =>
+  useQuery({
+    queryKey: keys.timeline(kind, id),
+    queryFn: () => apiRequest<Activity[]>(`/${kind}/${id}/timeline`),
+    enabled,
+  });
 
-export const usePipeline = () => useQuery({ queryKey: keys.pipeline, queryFn: () => apiRequest<Pipeline>('/pipeline') });
+export const usePipeline = () =>
+  useQuery({ queryKey: keys.pipeline, queryFn: () => apiRequest<Pipeline>('/pipeline') });
 
-export const useDashboard = () => useQuery({ queryKey: keys.dashboard, queryFn: () => apiRequest<Dashboard>('/dashboard') });
+export const useDashboard = () =>
+  useQuery({ queryKey: keys.dashboard, queryFn: () => apiRequest<Dashboard>('/dashboard') });
 
 export function fetchDeleteImpact(kind: RecordKind, id: number): Promise<DeleteImpact> {
   return apiRequest<DeleteImpact>(`/${kind}/${id}/delete-impact`);
@@ -75,7 +105,12 @@ export function fetchDeleteImpact(kind: RecordKind, id: number): Promise<DeleteI
 
 // Changing -----------------------------------------------------------------------------------
 
-export type OrganizationInput = { name: string; website: string | null; industry: string | null; notes: string | null };
+export type OrganizationInput = {
+  name: string;
+  website: string | null;
+  industry: string | null;
+  notes: string | null;
+};
 export type ContactInput = {
   name: string;
   email: string | null;
@@ -104,7 +139,12 @@ export type ActivityInput = {
   contact_id?: number | null;
   deal_id?: number | null;
 };
-export type MoveInput = { id: number; stage: Stage; index?: number | null; lost_reason?: string | null };
+export type MoveInput = {
+  id: number;
+  stage: Stage;
+  index?: number | null;
+  lost_reason?: string | null;
+};
 
 function useSave<Input, Output>(path: string) {
   const client = useQueryClient();
@@ -125,7 +165,8 @@ function useDelete(kind: RecordKind) {
   });
 }
 
-export const useSaveOrganization = () => useSave<Partial<OrganizationInput>, OrganizationDetail>('/organizations');
+export const useSaveOrganization = () =>
+  useSave<Partial<OrganizationInput>, OrganizationDetail>('/organizations');
 export const useDeleteOrganization = () => useDelete('organizations');
 export const useSaveContact = () => useSave<Partial<ContactInput>, ContactDetail>('/contacts');
 export const useDeleteContact = () => useDelete('contacts');
@@ -137,7 +178,10 @@ export function useMoveDeal() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: ({ id, stage, index, lost_reason }: MoveInput) =>
-      apiRequest<Deal>(`/deals/${id}/move`, { method: 'POST', body: { stage, index: index ?? null, lost_reason: lost_reason ?? null } }),
+      apiRequest<Deal>(`/deals/${id}/move`, {
+        method: 'POST',
+        body: { stage, index: index ?? null, lost_reason: lost_reason ?? null },
+      }),
     onSettled: () => refreshAfterChange(client),
   });
 }
@@ -145,7 +189,8 @@ export function useMoveDeal() {
 export function useLogActivity() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (values: ActivityInput) => apiRequest<Activity>('/activities', { method: 'POST', body: values }),
+    mutationFn: (values: ActivityInput) =>
+      apiRequest<Activity>('/activities', { method: 'POST', body: values }),
     onSuccess: () => refreshAfterChange(client),
   });
 }
@@ -153,8 +198,13 @@ export function useLogActivity() {
 export function useUpdateActivity() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, values }: { id: number; values: Partial<ActivityInput> & { follow_up_done?: boolean } }) =>
-      apiRequest<Activity>(`/activities/${id}`, { method: 'PATCH', body: values }),
+    mutationFn: ({
+      id,
+      values,
+    }: {
+      id: number;
+      values: Partial<ActivityInput> & { follow_up_done?: boolean };
+    }) => apiRequest<Activity>(`/activities/${id}`, { method: 'PATCH', body: values }),
     onSuccess: () => refreshAfterChange(client),
   });
 }

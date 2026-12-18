@@ -10,7 +10,9 @@ def harbour(api):
     other = api.org("Kestrel Pharmacies")
     people = [api.contact(f"Person {i}", organization_id=org["id"]) for i in range(5)]
     outsider = api.contact("Outsider", organization_id=other["id"])
-    deals = [api.deal(org["id"], name=f"Harbour deal {i}", contact_id=people[i]["id"]) for i in range(3)]
+    deals = [
+        api.deal(org["id"], name=f"Harbour deal {i}", contact_id=people[i]["id"]) for i in range(3)
+    ]
     for deal, count in zip(deals, [6, 5, 3]):
         for i in range(count):
             api.activity(f"Note {i}", kind="note", deal_id=deal["id"])
@@ -22,7 +24,12 @@ def harbour(api):
 
 def test_organization_counts(api, harbour):
     impact = api.get(f"/organizations/{harbour['org']['id']}/delete-impact")
-    assert impact == {"name": "Harbour Logistics", "deal_count": 3, "activity_count": 14, "contact_count": 5}
+    assert impact == {
+        "name": "Harbour Logistics",
+        "deal_count": 3,
+        "activity_count": 14,
+        "contact_count": 5,
+    }
 
 
 def test_deleting_an_organization_does_what_the_counts_said(api, client, harbour):
@@ -37,7 +44,9 @@ def test_deleting_an_organization_does_what_the_counts_said(api, client, harbour
     for person in harbour["people"]:
         contact = api.get(f"/contacts/{person['id']}")
         assert contact["organization_id"] is None and contact["organization_name"] is None
-    assert [e["description"] for e in api.timeline("contacts", harbour["people"][0]["id"])] == ["On a person"]
+    assert [e["description"] for e in api.timeline("contacts", harbour["people"][0]["id"])] == [
+        "On a person"
+    ]
     # Nothing else changed.
     assert len(api.timeline("deals", harbour["other_deal"]["id"])) == 1
     assert len(api.get("/contacts")) == 6
@@ -46,7 +55,12 @@ def test_deleting_an_organization_does_what_the_counts_said(api, client, harbour
 def test_contact_counts(api, org_with_maria):
     maria = org_with_maria["maria"]
     impact = api.get(f"/contacts/{maria['id']}/delete-impact")
-    assert impact == {"name": "Maria Lopez", "activity_count": 6, "deal_count": 2, "contact_count": None}
+    assert impact == {
+        "name": "Maria Lopez",
+        "activity_count": 6,
+        "deal_count": 2,
+        "contact_count": None,
+    }
 
 
 @pytest.fixture
@@ -68,7 +82,9 @@ def test_deleting_a_contact_does_what_the_counts_said(api, client, org_with_mari
     for deal in org_with_maria["deals"]:
         now = api.deal_now(deal["id"])
         assert now["contact_id"] is None and now["contact_name"] is None
-    assert [e["description"] for e in api.timeline("deals", org_with_maria["deals"][0]["id"])] == ["On the deal"]
+    assert [e["description"] for e in api.timeline("deals", org_with_maria["deals"][0]["id"])] == [
+        "On the deal"
+    ]
     # The activities logged on them are gone.
     dashboard = api.get("/dashboard")
     assert all(e["contact_id"] != maria["id"] for e in dashboard["recent"])
@@ -79,7 +95,12 @@ def test_deal_counts_include_its_changes_of_stage(api, org_with_maria):
     api.move(deal["id"], "proposal")
     api.move(deal["id"], "negotiation")
     impact = api.get(f"/deals/{deal['id']}/delete-impact")
-    assert impact == {"name": "Maria deal 0", "activity_count": 3, "deal_count": None, "contact_count": None}
+    assert impact == {
+        "name": "Maria deal 0",
+        "activity_count": 3,
+        "deal_count": None,
+        "contact_count": None,
+    }
 
 
 def test_deleting_a_deal_does_what_the_counts_said(api, client, org_with_maria):

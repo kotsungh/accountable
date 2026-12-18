@@ -1,0 +1,24 @@
+# gitleaks: the default rules, scanning git history and the working folder.
+# The working folder scan skips what git ignores and never commits: the .env file, where
+# the student's own keys go, and installed or generated folders, whose library code
+# sets off false alarms.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Git-ignored files that are never committed"
+paths = [
+  '''^\.env$''',
+  '''(^|/)node_modules/''',
+  '''^\.venv/''',
+  '''^data/''',
+  '''^tmp/''',
+  '''(^|/)coverage/''',
+  '''(^|/)dist/''',
+  '''^test-results/''',
+  '''^playwright-report/''',
+  '''^\.playwright-mcp/''',
+  '''(^|/)__pycache__/''',
+  '''(^|/)\.(pytest|ruff)_cache/''',
+]

@@ -7,9 +7,14 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const source = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'frontend', 'src', 'sections.ts'), 'utf-8');
+const source = readFileSync(
+  join(dirname(fileURLToPath(import.meta.url)), '..', 'frontend', 'src', 'sections.ts'),
+  'utf-8',
+);
 
-export const SECTIONS: { name: string; path: string }[] = [...source.matchAll(/\{\s*name:\s*'([^']+)',\s*path:\s*'([^']+)'/g)].map((m) => ({
+export const SECTIONS: { name: string; path: string }[] = [
+  ...source.matchAll(/\{\s*name:\s*'([^']+)',\s*path:\s*'([^']+)'/g),
+].map((m) => ({
   name: m[1],
   path: m[2],
 }));

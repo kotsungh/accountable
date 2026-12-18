@@ -78,7 +78,11 @@ def test_upgrade_runs_before_anything_is_replaced(changed, monkeypatch):
     order = []
     real_upgrade, real_reset = db.upgrade, seed.reset_data
     monkeypatch.setattr(db, "upgrade", lambda: order.append("upgrade") or real_upgrade())
-    monkeypatch.setattr(seed, "reset_data", lambda conn, size="small": order.append("reset") or real_reset(conn, size))
+    monkeypatch.setattr(
+        seed,
+        "reset_data",
+        lambda conn, size="small": order.append("reset") or real_reset(conn, size),
+    )
     seed.main(["--yes"], stdin=io.StringIO(""), stdout=io.StringIO())
     assert order == ["upgrade", "reset"]
 

@@ -9,7 +9,13 @@ export type RoleColors = {
   ink: string;
 };
 
-export type StageInfo = { key: Stage; label: string; probability: number; open: boolean; colors: RoleColors };
+export type StageInfo = {
+  key: Stage;
+  label: string;
+  probability: number;
+  open: boolean;
+  colors: RoleColors;
+};
 
 const colors = (name: string): RoleColors => ({
   solid: `var(--stage-${name})`,
@@ -19,9 +25,21 @@ const colors = (name: string): RoleColors => ({
 
 export const STAGES: StageInfo[] = [
   { key: 'new', label: 'New', probability: 10, open: true, colors: colors('new') },
-  { key: 'qualified', label: 'Qualified', probability: 25, open: true, colors: colors('qualified') },
+  {
+    key: 'qualified',
+    label: 'Qualified',
+    probability: 25,
+    open: true,
+    colors: colors('qualified'),
+  },
   { key: 'proposal', label: 'Proposal', probability: 50, open: true, colors: colors('proposal') },
-  { key: 'negotiation', label: 'Negotiation', probability: 75, open: true, colors: colors('negotiation') },
+  {
+    key: 'negotiation',
+    label: 'Negotiation',
+    probability: 75,
+    open: true,
+    colors: colors('negotiation'),
+  },
   { key: 'won', label: 'Won', probability: 100, open: false, colors: colors('won') },
   { key: 'lost', label: 'Lost', probability: 0, open: false, colors: colors('lost') },
 ];
@@ -56,7 +74,10 @@ export const STATUSES: StatusInfo[] = [
   { key: 'customer', label: 'Customer', plural: 'Customers', colors: colors('new') },
 ];
 
-const statusByKey = Object.fromEntries(STATUSES.map((s) => [s.key, s])) as Record<Status, StatusInfo>;
+const statusByKey = Object.fromEntries(STATUSES.map((s) => [s.key, s])) as Record<
+  Status,
+  StatusInfo
+>;
 
 export function statusInfo(status: Status): StatusInfo {
   return statusByKey[status];

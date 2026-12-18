@@ -4,7 +4,10 @@ import { expect, heading, test } from './helpers';
 
 const column = (page: Page, stage: string) => page.getByTestId(`column-${stage}`);
 const names = (page: Page, stage: string) => column(page, stage).locator('.card__name');
-const cardButton = (page: Page, name: string) => page.locator('.card').filter({ has: page.locator('.card__name', { hasText: new RegExp(`^${name}$`) }) });
+const cardButton = (page: Page, name: string) =>
+  page
+    .locator('.card')
+    .filter({ has: page.locator('.card__name', { hasText: new RegExp(`^${name}$`) }) });
 
 /** Press keys one at a time, as a person would. dnd-kit listens for the arrow keys a moment after Space. */
 async function keys(page: Page, ...presses: string[]) {
@@ -15,7 +18,9 @@ async function keys(page: Page, ...presses: string[]) {
 }
 
 async function saved(page: Page, action: () => Promise<void>) {
-  const response = page.waitForResponse((r) => r.url().includes('/move') && r.request().method() === 'POST');
+  const response = page.waitForResponse(
+    (r) => r.url().includes('/move') && r.request().method() === 'POST',
+  );
   await action();
   expect((await response).ok()).toBeTruthy();
 }
@@ -25,7 +30,9 @@ test('moving between sections with the keyboard', async ({ page }) => {
   await page.keyboard.press('Tab'); // the skip link
   await page.keyboard.press('Tab'); // the wordmark
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Dashboard' })).toBeFocused();
+  await expect(
+    page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Dashboard' }),
+  ).toBeFocused();
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   await expect(heading(page)).toHaveText('Organizations');
@@ -34,7 +41,9 @@ test('moving between sections with the keyboard', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'New organization' })).toBeFocused();
 });
 
-test('adding, editing and deleting a record through its dialogs, with Escape returning focus', async ({ page }) => {
+test('adding, editing and deleting a record through its dialogs, with Escape returning focus', async ({
+  page,
+}) => {
   await page.goto('/organizations');
   const newButton = page.getByRole('button', { name: 'New organization' });
   await newButton.focus();
@@ -104,19 +113,37 @@ test('moving a card with Space and the arrow keys', async ({ page }) => {
   await saved(page, async () => {
     await keys(page, 'Space', 'ArrowDown', 'ArrowDown', 'Space');
   });
-  await expect(names(page, 'new')).toHaveText([before[1], before[2], before[0], before[3], before[4]]);
+  await expect(names(page, 'new')).toHaveText([
+    before[1],
+    before[2],
+    before[0],
+    before[3],
+    before[4],
+  ]);
 
   // Escape puts the card back.
   await cardButton(page, before[1]).focus();
   await keys(page, 'Space', 'ArrowRight', 'Escape');
-  await expect(names(page, 'new')).toHaveText([before[1], before[2], before[0], before[3], before[4]]);
+  await expect(names(page, 'new')).toHaveText([
+    before[1],
+    before[2],
+    before[0],
+    before[3],
+    before[4],
+  ]);
 
   await page.reload();
-  await expect(names(page, 'new')).toHaveText([before[1], before[2], before[0], before[3], before[4]]);
+  await expect(names(page, 'new')).toHaveText([
+    before[1],
+    before[2],
+    before[0],
+    before[3],
+    before[4],
+  ]);
   await expect(names(page, 'proposal')).toContainText(['Inventory licences']);
 });
 
-test("moving a card with its Move menu, and Enter opening the deal", async ({ page }) => {
+test('moving a card with its Move menu, and Enter opening the deal', async ({ page }) => {
   await page.goto('/pipeline');
   const menuButton = page.getByRole('button', { name: 'Move Store rollout' });
   await menuButton.focus();
@@ -128,9 +155,9 @@ test("moving a card with its Move menu, and Enter opening the deal", async ({ pa
   await saved(page, () => keys(page, 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter'));
   await expect(names(page, 'won').first()).toHaveText('Store rollout');
   await expect(cardButton(page, 'Store rollout')).toBeFocused();
-  await expect(page.locator('[aria-live="polite"]').filter({ hasText: 'Moved Store rollout' })).toHaveText(
-    'Moved Store rollout to Won, position 1 of 5.',
-  );
+  await expect(
+    page.locator('[aria-live="polite"]').filter({ hasText: 'Moved Store rollout' }),
+  ).toHaveText('Moved Store rollout to Won, position 1 of 5.');
 
   // Move down within Won.
   await page.getByRole('button', { name: 'Move Store rollout' }).focus();

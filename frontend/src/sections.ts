@@ -21,7 +21,12 @@ export type Section = {
 /** The one list of sections. The top bar, the routes and the layout test all read it. */
 export const sections: Section[] = [
   { name: 'Dashboard', path: '/', page: DashboardPage },
-  { name: 'Organizations', path: '/organizations', page: OrganizationsPage, recordPage: OrganizationPage },
+  {
+    name: 'Organizations',
+    path: '/organizations',
+    page: OrganizationsPage,
+    recordPage: OrganizationPage,
+  },
   { name: 'Contacts', path: '/contacts', page: ContactsPage, recordPage: ContactPage },
   { name: 'Deals', path: '/deals', page: DealsPage, recordPage: DealPage },
   { name: 'Pipeline', path: '/pipeline', page: PipelinePage },

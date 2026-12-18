@@ -20,7 +20,11 @@ export function DashboardPage() {
         title="Dashboard"
         subtitle={formatDayLong(new Date())}
         actions={
-          <Button variant="primary" icon={<Plus size={16} aria-hidden="true" />} onClick={() => setAdding(true)}>
+          <Button
+            variant="primary"
+            icon={<Plus size={16} aria-hidden="true" />}
+            onClick={() => setAdding(true)}
+          >
             New deal
           </Button>
         }

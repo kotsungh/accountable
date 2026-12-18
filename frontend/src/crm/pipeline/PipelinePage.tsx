@@ -23,7 +23,9 @@ import { SummaryBand } from './SummaryBand';
 type PendingLost = { deal: Deal; index: number };
 
 function focusCardSoon(dealId: number) {
-  requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById(cardElementId(dealId))?.focus()));
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => document.getElementById(cardElementId(dealId))?.focus()),
+  );
 }
 
 export function PipelinePage() {
@@ -105,7 +107,11 @@ export function PipelinePage() {
         title="Pipeline"
         subtitle="Drag a card, or use its menu, to change its stage or its place"
         actions={
-          <Button variant="primary" icon={<Plus size={16} aria-hidden="true" />} onClick={() => setAdding('new')}>
+          <Button
+            variant="primary"
+            icon={<Plus size={16} aria-hidden="true" />}
+            onClick={() => setAdding('new')}
+          >
             New deal
           </Button>
         }
@@ -133,16 +139,36 @@ export function PipelinePage() {
       <LostReasonDialog
         open={lost !== null}
         dealName={lost?.deal.name ?? ''}
-        returnFocusTo={() => (lostCardId.current !== null ? document.getElementById(cardElementId(lostCardId.current)) : null)}
+        returnFocusTo={() =>
+          lostCardId.current !== null
+            ? document.getElementById(cardElementId(lostCardId.current))
+            : null
+        }
         onDone={(reason) => {
           if (!lost) return;
           asking.current = false;
-          if (reason) setBoard((b) => b && { ...b, columns: b.columns.map((c) => ({ ...c, deals: c.deals.map((d) => (d.id === lost.deal.id ? { ...d, lost_reason: reason } : d)) })) });
+          if (reason)
+            setBoard(
+              (b) =>
+                b && {
+                  ...b,
+                  columns: b.columns.map((c) => ({
+                    ...c,
+                    deals: c.deals.map((d) =>
+                      d.id === lost.deal.id ? { ...d, lost_reason: reason } : d,
+                    ),
+                  })),
+                },
+            );
           void send(lost.deal, 'lost', lost.index, reason);
           setLost(null);
         }}
       />
-      <DealFormDialog open={adding !== null} onOpenChange={(open) => !open && setAdding(null)} defaults={adding ? { stage: adding } : undefined} />
+      <DealFormDialog
+        open={adding !== null}
+        onOpenChange={(open) => !open && setAdding(null)}
+        defaults={adding ? { stage: adding } : undefined}
+      />
     </div>
   );
 }

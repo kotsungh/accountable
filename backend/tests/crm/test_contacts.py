@@ -4,17 +4,29 @@ import pytest
 def test_add_read_edit_and_delete(api, client):
     org = api.org()
     created = api.contact(
-        "Maria Lopez", email="maria@harbourlogistics.example", phone="+1 555 0100", job_title="Operations director",
-        notes="Prefers calls", organization_id=org["id"],
+        "Maria Lopez",
+        email="maria@harbourlogistics.example",
+        phone="+1 555 0100",
+        job_title="Operations director",
+        notes="Prefers calls",
+        organization_id=org["id"],
     )
     assert created["organization_name"] == "Harbour Logistics"
     assert created["deals"] == []
     contact_id = created["id"]
 
     read = api.get(f"/contacts/{contact_id}")
-    assert (read["email"], read["phone"], read["job_title"]) == ("maria@harbourlogistics.example", "+1 555 0100", "Operations director")
+    assert (read["email"], read["phone"], read["job_title"]) == (
+        "maria@harbourlogistics.example",
+        "+1 555 0100",
+        "Operations director",
+    )
 
-    edited = api.ok(client.patch(f"/api/contacts/{contact_id}", json={"job_title": "COO", "organization_id": None}))
+    edited = api.ok(
+        client.patch(
+            f"/api/contacts/{contact_id}", json={"job_title": "COO", "organization_id": None}
+        )
+    )
     assert edited["job_title"] == "COO"
     assert edited["organization_id"] is None and edited["organization_name"] is None
     assert edited["email"] == "maria@harbourlogistics.example"
@@ -45,7 +57,9 @@ def test_a_name_is_required(client):
 def test_emails_are_checked(client, email):
     response = client.post("/api/contacts", json={"name": "X", "email": email})
     assert response.status_code == 422
-    assert response.json()["errors"]["email"] == "Enter an email address, such as name@company.example"
+    assert (
+        response.json()["errors"]["email"] == "Enter an email address, such as name@company.example"
+    )
 
 
 def test_a_blank_email_is_empty(api):

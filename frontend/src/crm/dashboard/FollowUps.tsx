@@ -9,7 +9,8 @@ import type { Activity, Dashboard } from '../types';
 
 function RecordLink({ entry }: { entry: Activity }) {
   if (entry.deal_id) return <Link to={`/deals/${entry.deal_id}`}>{entry.deal_name}</Link>;
-  if (entry.contact_id) return <Link to={`/contacts/${entry.contact_id}`}>{entry.contact_name}</Link>;
+  if (entry.contact_id)
+    return <Link to={`/contacts/${entry.contact_id}`}>{entry.contact_name}</Link>;
   return null;
 }
 
@@ -54,7 +55,9 @@ export function FollowUps({ data }: { data: Dashboard }) {
   const overdue = data.follow_ups.filter((f) => f.follow_up_state === 'overdue');
   const upcoming = data.follow_ups.filter((f) => f.follow_up_state === 'upcoming');
   const subtitle =
-    data.follow_ups.length === 0 ? 'Nothing due this week' : `${overdue.length} overdue, ${upcoming.length} due in the next 7 days`;
+    data.follow_ups.length === 0
+      ? 'Nothing due this week'
+      : `${overdue.length} overdue, ${upcoming.length} due in the next 7 days`;
   return (
     <Panel title="Follow-ups" subtitle={subtitle}>
       {data.follow_ups.length === 0 ? (
@@ -75,7 +78,10 @@ export function FollowUps({ data }: { data: Dashboard }) {
           )}
           {upcoming.length > 0 && (
             <section aria-labelledby="upcoming-heading">
-              <h3 id="upcoming-heading" className="follow-ups__heading follow-ups__heading--upcoming">
+              <h3
+                id="upcoming-heading"
+                className="follow-ups__heading follow-ups__heading--upcoming"
+              >
                 Due in the next 7 days <span className="num">{upcoming.length}</span>
               </h3>
               <ul>

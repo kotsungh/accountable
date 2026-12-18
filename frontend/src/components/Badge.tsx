@@ -11,9 +11,16 @@ type Props = {
 };
 
 export function Badge({ children, tone = 'neutral', colors, className }: Props) {
-  const style = colors ? ({ '--badge-tint': colors.tint, '--badge-ink': colors.ink } as CSSProperties) : undefined;
+  const style = colors
+    ? ({ '--badge-tint': colors.tint, '--badge-ink': colors.ink } as CSSProperties)
+    : undefined;
   return (
-    <span className={['badge', tone !== 'neutral' && `badge--${tone}`, className].filter(Boolean).join(' ')} style={style}>
+    <span
+      className={['badge', tone !== 'neutral' && `badge--${tone}`, className]
+        .filter(Boolean)
+        .join(' ')}
+      style={style}
+    >
       {children}
     </span>
   );

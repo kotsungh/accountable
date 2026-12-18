@@ -91,7 +91,11 @@ export type PipelineTotals = {
   late_count: number;
 };
 
-export type Pipeline = { columns: PipelineColumn[]; totals: PipelineTotals; closed_since: PlainDate };
+export type Pipeline = {
+  columns: PipelineColumn[];
+  totals: PipelineTotals;
+  closed_since: PlainDate;
+};
 
 export type Dashboard = {
   today: PlainDate;

@@ -4,31 +4,35 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
+  type Column,
   type ColumnDef,
+  type Header,
   type PaginationState,
   type SortingState,
+  type Table,
 } from '@tanstack/react-table';
 import { ArrowDown, ArrowUp, ArrowUpDown, Search } from 'lucide-react';
 import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 import { searchRows, type SearchField } from '../lib/search';
 import { Button } from './Button';
 
-declare module '@tanstack/react-table' {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  interface ColumnMeta<TData, TValue> {
-    numeric?: boolean;
-    /** The cell that holds the record's name, which opens its page. */
-    isName?: boolean;
-    width?: string;
-  }
+/** How a column is laid out, given in its `meta`. */
+export type ColumnLayout = {
+  numeric?: boolean;
+  /** The cell that holds the record's name, which opens its page. */
+  isName?: boolean;
+  width?: string;
+};
+
+function layoutOf<Row>(column: Column<Row, unknown>): ColumnLayout {
+  return column.columnDef.meta ?? {};
 }
 
 export const PAGE_SIZE = 50;
 
 type Props<Row> = {
   data: Row[];
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  columns: ColumnDef<Row, any>[];
+  columns: ColumnDef<Row>[];
   /** The plural noun for messages: "No contacts match …". */
   noun: string;
   getRowId: (row: Row) => string;
@@ -57,11 +61,13 @@ export function DataTable<Row>({
   emptyMessage,
   label,
 }: Props<Row>) {
-  const searchId = useId();
   const [query, setQuery] = useState('');
   const [sorting, setSorting] = useState<SortingState>(initialSort);
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize });
-  const rows = useMemo(() => (searchFields ? searchRows(data, query, searchFields) : data), [data, query, searchFields]);
+  const rows = useMemo(
+    () => (searchFields ? searchRows(data, query, searchFields) : data),
+    [data, query, searchFields],
+  );
 
   const table = useReactTable({
     data: rows,
@@ -85,35 +91,21 @@ export function DataTable<Row>({
   useEffect(() => setPagination((p) => ({ ...p, pageIndex: 0 })), [query]);
   const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
   useEffect(() => {
-    if (pagination.pageIndex >= pageCount) setPagination((p) => ({ ...p, pageIndex: pageCount - 1 }));
+    if (pagination.pageIndex >= pageCount)
+      setPagination((p) => ({ ...p, pageIndex: pageCount - 1 }));
   }, [pageCount, pagination.pageIndex]);
 
-  const first = rows.length === 0 ? 0 : pagination.pageIndex * pageSize + 1;
-  const last = Math.min(rows.length, (pagination.pageIndex + 1) * pageSize);
-  const visibleColumns = table.getVisibleLeafColumns().length;
+  const emptyText =
+    query.trim() && data.length > 0
+      ? `No ${noun} match "${query.trim()}".`
+      : (emptyMessage ?? `No ${noun} yet.`);
+  const showFooter = rows.length > pageSize || (searchFields !== undefined && rows.length > 0);
 
   return (
     <div>
       {(searchFields || toolbar) && (
         <div className="table-toolbar">
-          {searchFields ? (
-            <div className="search">
-              <Search size={16} aria-hidden="true" />
-              <label htmlFor={searchId} className="visually-hidden">
-                Search {noun}
-              </label>
-              <input
-                id={searchId}
-                type="search"
-                placeholder={`Search ${noun}`}
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                autoComplete="off"
-              />
-            </div>
-          ) : (
-            <span />
-          )}
+          {searchFields ? <SearchBox noun={noun} query={query} onChange={setQuery} /> : <span />}
           {toolbar}
         </div>
       )}
@@ -121,77 +113,143 @@ export function DataTable<Row>({
         <thead>
           {table.getHeaderGroups().map((group) => (
             <tr key={group.id}>
-              {group.headers.map((header) => {
-                const column = header.column;
-                const sorted = column.getIsSorted();
-                const ariaSort = sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : column.getCanSort() ? 'none' : undefined;
-                const content = flexRender(column.columnDef.header, header.getContext());
-                return (
-                  <th
-                    key={header.id}
-                    aria-sort={ariaSort}
-                    className={column.columnDef.meta?.numeric ? 'is-numeric' : undefined}
-                    style={{ width: column.columnDef.meta?.width }}
-                  >
-                    {column.getCanSort() ? (
-                      <button type="button" onClick={column.getToggleSortingHandler()}>
-                        {content}
-                        {sorted === 'asc' ? (
-                          <ArrowUp size={13} aria-hidden="true" />
-                        ) : sorted === 'desc' ? (
-                          <ArrowDown size={13} aria-hidden="true" />
-                        ) : (
-                          <ArrowUpDown size={13} aria-hidden="true" opacity={0.45} />
-                        )}
-                      </button>
-                    ) : (
-                      content
-                    )}
-                  </th>
-                );
-              })}
+              {group.headers.map((header) => (
+                <HeaderCell key={header.id} header={header} />
+              ))}
             </tr>
           ))}
         </thead>
         <tbody>
           {table.getRowModel().rows.map((row) => (
             <tr key={row.id}>
-              {row.getVisibleCells().map((cell) => {
-                const meta = cell.column.columnDef.meta;
-                return (
-                  <td key={cell.id} className={[meta?.numeric && 'is-numeric', meta?.isName && 'is-name'].filter(Boolean).join(' ') || undefined}>
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </td>
-                );
-              })}
+              {row.getVisibleCells().map((cell) => (
+                <td key={cell.id} className={cellClass(layoutOf(cell.column))}>
+                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                </td>
+              ))}
             </tr>
           ))}
           {rows.length === 0 && (
             <tr>
-              <td colSpan={visibleColumns} className="data-table__empty">
-                {query.trim() && data.length > 0 ? `No ${noun} match "${query.trim()}".` : (emptyMessage ?? `No ${noun} yet.`)}
+              <td colSpan={table.getVisibleLeafColumns().length} className="data-table__empty">
+                {emptyText}
               </td>
             </tr>
           )}
         </tbody>
       </table>
-      {rows.length > pageSize || (searchFields && rows.length > 0) ? (
-        <div className="table-footer">
-          <span aria-live="polite">
-            Showing {first === last ? first : `${first}–${last}`} of {rows.length.toLocaleString('en-US')}
-          </span>
-          {rows.length > pageSize && (
-            <div className="table-footer__pages">
-              <Button size="sm" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}>
-                Previous
-              </Button>
-              <Button size="sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>
-                Next
-              </Button>
-            </div>
-          )}
+      {showFooter && (
+        <TableFooter
+          table={table}
+          total={rows.length}
+          pageIndex={pagination.pageIndex}
+          pageSize={pageSize}
+        />
+      )}
+    </div>
+  );
+}
+
+function SearchBox({
+  noun,
+  query,
+  onChange,
+}: {
+  noun: string;
+  query: string;
+  onChange: (query: string) => void;
+}) {
+  const searchId = useId();
+  return (
+    <div className="search">
+      <Search size={16} aria-hidden="true" />
+      <label htmlFor={searchId} className="visually-hidden">
+        Search {noun}
+      </label>
+      <input
+        id={searchId}
+        type="search"
+        placeholder={`Search ${noun}`}
+        value={query}
+        onChange={(event) => onChange(event.target.value)}
+        autoComplete="off"
+      />
+    </div>
+  );
+}
+
+function ariaSortOf<Row>(column: Column<Row, unknown>) {
+  const sorted = column.getIsSorted();
+  if (sorted === 'asc') return 'ascending';
+  if (sorted === 'desc') return 'descending';
+  return column.getCanSort() ? 'none' : undefined;
+}
+
+function SortIcon({ sorted }: { sorted: false | 'asc' | 'desc' }) {
+  if (sorted === 'asc') return <ArrowUp size={13} aria-hidden="true" />;
+  if (sorted === 'desc') return <ArrowDown size={13} aria-hidden="true" />;
+  return <ArrowUpDown size={13} aria-hidden="true" opacity={0.45} />;
+}
+
+function HeaderCell<Row>({ header }: { header: Header<Row, unknown> }) {
+  const column = header.column;
+  const layout = layoutOf(column);
+  const content = flexRender(column.columnDef.header, header.getContext());
+  return (
+    <th
+      aria-sort={ariaSortOf(column)}
+      className={layout.numeric ? 'is-numeric' : undefined}
+      style={{ width: layout.width }}
+    >
+      {column.getCanSort() ? (
+        <button type="button" onClick={column.getToggleSortingHandler()}>
+          {content}
+          <SortIcon sorted={column.getIsSorted()} />
+        </button>
+      ) : (
+        content
+      )}
+    </th>
+  );
+}
+
+function cellClass(layout: ColumnLayout): string | undefined {
+  const classes = [layout.numeric && 'is-numeric', layout.isName && 'is-name'].filter(Boolean);
+  return classes.join(' ') || undefined;
+}
+
+function TableFooter<Row>({
+  table,
+  total,
+  pageIndex,
+  pageSize,
+}: {
+  table: Table<Row>;
+  total: number;
+  pageIndex: number;
+  pageSize: number;
+}) {
+  const first = total === 0 ? 0 : pageIndex * pageSize + 1;
+  const last = Math.min(total, (pageIndex + 1) * pageSize);
+  return (
+    <div className="table-footer">
+      <span aria-live="polite">
+        Showing {first === last ? first : `${first}–${last}`} of {total.toLocaleString('en-US')}
+      </span>
+      {total > pageSize && (
+        <div className="table-footer__pages">
+          <Button
+            size="sm"
+            onClick={() => table.previousPage()}
+            disabled={!table.getCanPreviousPage()}
+          >
+            Previous
+          </Button>
+          <Button size="sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>
+            Next
+          </Button>
         </div>
-      ) : null}
+      )}
     </div>
   );
 }

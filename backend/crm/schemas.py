@@ -41,7 +41,7 @@ FIELD_MESSAGES = {
 
 
 def plain_error(message: str) -> PydanticCustomError:
-    return PydanticCustomError("plain", message)
+    return PydanticCustomError("plain", "{message}", {"message": message})
 
 
 def _name(value: Any) -> Any:
@@ -122,6 +122,17 @@ Probability = Annotated[int | None, BeforeValidator(_probability)]
 Description = Annotated[str, BeforeValidator(_description)]
 
 
+def _kept(field: str) -> BeforeValidator:
+    return BeforeValidator(_required(field))
+
+
+# Fields an edit may leave out but can't clear. None stands only for "left out": changes() drops
+# it, and each field's validator refuses a null that's sent.
+NameEdit = Annotated[str | None, BeforeValidator(_name)]
+ValueCentsEdit = Annotated[int | None, BeforeValidator(_value_cents)]
+DescriptionEdit = Annotated[str | None, BeforeValidator(_description)]
+
+
 class Input(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
@@ -141,7 +152,7 @@ class OrganizationCreate(Input):
 
 
 class OrganizationUpdate(Input):
-    name: Name = None  # type: ignore[assignment]
+    name: NameEdit = None
     website: OptionalText = None
     industry: OptionalText = None
     notes: OptionalText = None
@@ -158,18 +169,18 @@ class ContactCreate(Input):
 
 
 class ContactUpdate(Input):
-    name: Name = None  # type: ignore[assignment]
+    name: NameEdit = None
     email: Email = None
     phone: OptionalText = None
     job_title: OptionalText = None
     notes: OptionalText = None
     organization_id: int | None = None
-    status: Annotated[StatusName, BeforeValidator(_required("status"))] = None  # type: ignore[assignment]
+    status: Annotated[StatusName | None, _kept("status")] = None
 
 
 class DealCreate(Input):
     name: Name
-    organization_id: Annotated[int, BeforeValidator(_required("organization_id"))]
+    organization_id: Annotated[int, _kept("organization_id")]
     contact_id: int | None = None
     stage: StageName = "new"
     value_cents: ValueCents
@@ -180,13 +191,13 @@ class DealCreate(Input):
 
 
 class DealUpdate(Input):
-    name: Name = None  # type: ignore[assignment]
-    organization_id: Annotated[int, BeforeValidator(_required("organization_id"))] = None  # type: ignore[assignment]
+    name: NameEdit = None
+    organization_id: Annotated[int | None, _kept("organization_id")] = None
     contact_id: int | None = None
-    stage: Annotated[StageName, BeforeValidator(_required("stage"))] = None  # type: ignore[assignment]
-    value_cents: ValueCents = None  # type: ignore[assignment]
+    stage: Annotated[StageName | None, _kept("stage")] = None
+    value_cents: ValueCentsEdit = None
     probability: Probability = None
-    close_date: Annotated[date, BeforeValidator(_required("close_date"))] = None  # type: ignore[assignment]
+    close_date: Annotated[date | None, _kept("close_date")] = None
     lost_reason: OptionalText = None
     notes: OptionalText = None
 
@@ -213,11 +224,11 @@ class ActivityCreate(Input):
 
 
 class ActivityUpdate(Input):
-    kind: Annotated[LoggedKind, BeforeValidator(_required("kind"))] = None  # type: ignore[assignment]
-    description: Description = None  # type: ignore[assignment]
-    occurred_at: Annotated[datetime, BeforeValidator(_required("occurred_at"))] = None  # type: ignore[assignment]
+    kind: Annotated[LoggedKind | None, _kept("kind")] = None
+    description: DescriptionEdit = None
+    occurred_at: Annotated[datetime | None, _kept("occurred_at")] = None
     follow_up_date: date | None = None
-    follow_up_done: Annotated[bool, BeforeValidator(_required("follow_up_done"))] = None  # type: ignore[assignment]
+    follow_up_done: Annotated[bool | None, _kept("follow_up_done")] = None
 
 
 # Responses --------------------------------------------------------------------------------

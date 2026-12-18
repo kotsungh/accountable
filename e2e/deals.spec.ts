@@ -1,7 +1,9 @@
 import { api, choose, dialog, firstColumn, idOf, row, todayLabel } from './crm';
 import { expect, heading, test } from './helpers';
 
-test("a deal can't be saved without an organization, but can without a main contact", async ({ page }) => {
+test("a deal can't be saved without an organization, but can without a main contact", async ({
+  page,
+}) => {
   await page.goto('/deals');
   await page.getByRole('button', { name: 'New deal' }).click();
   await dialog(page).getByLabel('Name', { exact: true }).fill('Kiosk licences');
@@ -49,12 +51,16 @@ test('a stage changed in the form follows the move rules', async ({ page }) => {
 
   await won.getByRole('link', { name: 'Store rollout' }).click();
   await expect(heading(page)).toHaveText('Store rollout');
-  await expect(page.getByRole('list', { name: 'Timeline' }).getByRole('listitem').first()).toContainText('Moved from Negotiation to Won');
+  await expect(
+    page.getByRole('list', { name: 'Timeline' }).getByRole('listitem').first(),
+  ).toContainText('Moved from Negotiation to Won');
 
   // Winning made the main contact a customer, and their timeline says so.
   await page.getByRole('link', { name: 'Aisha Karim' }).click();
   await expect(page.locator('.page-header').getByText('Customer')).toBeVisible();
-  await expect(page.getByRole('list', { name: 'Timeline' })).toContainText('Status changed from Lead to Customer');
+  await expect(page.getByRole('list', { name: 'Timeline' })).toContainText(
+    'Status changed from Lead to Customer',
+  );
 });
 
 test('the stage bar moves a deal, and Lost asks for a reason', async ({ page }) => {
@@ -63,28 +69,44 @@ test('the stage bar moves a deal, and Lost asks for a reason', async ({ page }) 
   const bar = page.getByRole('group', { name: 'Stage' });
   await bar.getByRole('button', { name: 'Move to Negotiation' }).click();
   await expect(page.getByText('Moved to Negotiation')).toBeVisible();
-  await expect(bar.getByRole('button', { name: 'Negotiation, the current stage' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(bar.getByRole('button', { name: 'Negotiation, the current stage' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await expect(page.getByRole('region', { name: 'Details' })).toContainText('75%');
 
   await bar.getByRole('button', { name: 'Move to Lost' }).click();
   await expect(dialog(page)).toContainText('Why was this deal lost?');
   await dialog(page).getByLabel('Reason').fill('Chose a cheaper supplier');
   await dialog(page).getByRole('button', { name: 'Save reason' }).click();
-  await expect(page.getByRole('region', { name: 'Details' })).toContainText('Chose a cheaper supplier');
-  await expect(page.getByRole('list', { name: 'Timeline' }).getByRole('listitem').first()).toContainText(
-    'Moved from Negotiation to Lost. Reason: Chose a cheaper supplier',
+  await expect(page.getByRole('region', { name: 'Details' })).toContainText(
+    'Chose a cheaper supplier',
   );
+  await expect(
+    page.getByRole('list', { name: 'Timeline' }).getByRole('listitem').first(),
+  ).toContainText('Moved from Negotiation to Lost. Reason: Chose a cheaper supplier');
 });
 
-test('deals: a search finds them by any of its columns, and the columns sort', async ({ page, request }) => {
-  type Row = { name: string; organization_name: string; contact_name: string | null; stage: string; value_cents: number };
+test('deals: a search finds them by any of its columns, and the columns sort', async ({
+  page,
+  request,
+}) => {
+  type Row = {
+    name: string;
+    organization_name: string;
+    contact_name: string | null;
+    stage: string;
+    value_cents: number;
+  };
   const deals = await api<Row[]>(request, '/deals');
   await page.goto('/deals');
   const table = page.getByRole('table');
   const search = page.getByRole('searchbox', { name: 'Search deals' });
 
   // By organization, ignoring case.
-  const harbour = deals.filter((d) => d.organization_name === 'Harbour Logistics').map((d) => d.name);
+  const harbour = deals
+    .filter((d) => d.organization_name === 'Harbour Logistics')
+    .map((d) => d.name);
   expect(harbour.length).toBeGreaterThan(1);
   await search.fill('HARBOUR LOGISTICS');
   await expect(table.locator('tbody tr')).toHaveCount(harbour.length);
@@ -98,7 +120,10 @@ test('deals: a search finds them by any of its columns, and the columns sort', a
 
   // Sort by value, both ways.
   const valueHeading = table.getByRole('columnheader', { name: /^Value/ });
-  const values = async () => (await table.locator('tbody tr td:nth-child(5)').allInnerTexts()).map((v) => Number(v.replace(/[$,]/g, '')));
+  const values = async () =>
+    (await table.locator('tbody tr td:nth-child(5)').allInnerTexts()).map((v) =>
+      Number(v.replace(/[$,]/g, '')),
+    );
   await valueHeading.getByRole('button').click();
   await expect(valueHeading).toHaveAttribute('aria-sort', 'ascending');
   const ascending = await values();
@@ -110,7 +135,10 @@ test('deals: a search finds them by any of its columns, and the columns sort', a
   expect(descending[0]).toBe(Math.max(...deals.map((d) => d.value_cents / 100)));
 });
 
-test('a deal is deleted with its activities, and stays gone after a refresh', async ({ page, request }) => {
+test('a deal is deleted with its activities, and stays gone after a refresh', async ({
+  page,
+  request,
+}) => {
   const id = await idOf(request, 'deals', 'Store rollout');
   const impact = await api<{ activity_count: number }>(request, `/deals/${id}/delete-impact`);
   expect(impact.activity_count).toBeGreaterThan(1);
@@ -131,7 +159,9 @@ test('a deal added at Won closes today and counts as won this month', async ({ p
   const before = (await api<Figures>(request, '/dashboard')).won_this_month;
   await page.goto('/pipeline');
   await page.getByRole('button', { name: 'Add deal at Won' }).click();
-  await expect(dialog(page).getByLabel('Close date')).toHaveValue(new Date().toLocaleDateString('en-CA'));
+  await expect(dialog(page).getByLabel('Close date')).toHaveValue(
+    new Date().toLocaleDateString('en-CA'),
+  );
   await dialog(page).getByLabel('Name', { exact: true }).fill('Signed kiosk order');
   await choose(page, 'Organization', 'Kestrel Pharmacies');
   await dialog(page).getByLabel('Value in US dollars').fill('12000');

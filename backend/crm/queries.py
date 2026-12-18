@@ -46,18 +46,15 @@ def _org_counts():
         .group_by(deals.c.organization_id)
         .subquery("open_deals")
     )
-    return (
-        select(
-            organizations,
-            func.coalesce(contact_counts.c.n, 0).label("contact_count"),
-            func.coalesce(open_deals.c.n, 0).label("open_deal_count"),
-            func.coalesce(open_deals.c.value, 0).label("open_value_cents"),
-        )
-        .select_from(
-            organizations.outerjoin(contact_counts, contact_counts.c.org_id == organizations.c.id).outerjoin(
-                open_deals, open_deals.c.org_id == organizations.c.id
-            )
-        )
+    return select(
+        organizations,
+        func.coalesce(contact_counts.c.n, 0).label("contact_count"),
+        func.coalesce(open_deals.c.n, 0).label("open_deal_count"),
+        func.coalesce(open_deals.c.value, 0).label("open_value_cents"),
+    ).select_from(
+        organizations.outerjoin(
+            contact_counts, contact_counts.c.org_id == organizations.c.id
+        ).outerjoin(open_deals, open_deals.c.org_id == organizations.c.id)
     )
 
 
@@ -79,7 +76,10 @@ def get_organization(conn: Connection, org_id: int) -> dict | None:
 
 
 def organization_exists(conn: Connection, org_id: int) -> bool:
-    return conn.execute(select(organizations.c.id).where(organizations.c.id == org_id)).first() is not None
+    return (
+        conn.execute(select(organizations.c.id).where(organizations.c.id == org_id)).first()
+        is not None
+    )
 
 
 def industries(conn: Connection) -> list[str]:
@@ -116,7 +116,9 @@ def get_contact(conn: Connection, contact_id: int) -> dict | None:
 
 
 def contact_exists(conn: Connection, contact_id: int) -> bool:
-    return conn.execute(select(contacts.c.id).where(contacts.c.id == contact_id)).first() is not None
+    return (
+        conn.execute(select(contacts.c.id).where(contacts.c.id == contact_id)).first() is not None
+    )
 
 
 # Deals ------------------------------------------------------------------------------------
@@ -136,7 +138,9 @@ def _deal_select():
 
 def _deal_out(row, today: date) -> dict:
     deal = _plain(row)
-    deal["expected_revenue_cents"] = rules.expected_revenue_cents(deal["value_cents"], deal["probability"])
+    deal["expected_revenue_cents"] = rules.expected_revenue_cents(
+        deal["value_cents"], deal["probability"]
+    )
     deal["is_late"] = rules.is_late(deal["stage"], deal["close_date"], today)
     return deal
 
@@ -180,7 +184,9 @@ def _activity_select():
 def _activity_out(row, today: date) -> dict:
     entry = _plain(row)
     entry["is_system"] = entry["kind"] in ("stage_change", "status_change")
-    entry["follow_up_state"] = rules.follow_up_state(entry["follow_up_date"], entry["follow_up_done"], today)
+    entry["follow_up_state"] = rules.follow_up_state(
+        entry["follow_up_date"], entry["follow_up_done"], today
+    )
     return entry
 
 
@@ -218,7 +224,9 @@ def _count(conn: Connection, table, where) -> int:
 
 
 def organization_delete_impact(conn: Connection, org_id: int) -> dict | None:
-    name = conn.execute(select(organizations.c.name).where(organizations.c.id == org_id)).scalar_one_or_none()
+    name = conn.execute(
+        select(organizations.c.name).where(organizations.c.id == org_id)
+    ).scalar_one_or_none()
     if name is None:
         return None
     org_deals = select(deals.c.id).where(deals.c.organization_id == org_id)
@@ -231,7 +239,9 @@ def organization_delete_impact(conn: Connection, org_id: int) -> dict | None:
 
 
 def contact_delete_impact(conn: Connection, contact_id: int) -> dict | None:
-    name = conn.execute(select(contacts.c.name).where(contacts.c.id == contact_id)).scalar_one_or_none()
+    name = conn.execute(
+        select(contacts.c.name).where(contacts.c.id == contact_id)
+    ).scalar_one_or_none()
     if name is None:
         return None
     return {
@@ -245,7 +255,10 @@ def deal_delete_impact(conn: Connection, deal_id: int) -> dict | None:
     name = conn.execute(select(deals.c.name).where(deals.c.id == deal_id)).scalar_one_or_none()
     if name is None:
         return None
-    return {"name": name, "activity_count": _count(conn, activities, activities.c.deal_id == deal_id)}
+    return {
+        "name": name,
+        "activity_count": _count(conn, activities, activities.c.deal_id == deal_id),
+    }
 
 
 # Pipeline ---------------------------------------------------------------------------------
@@ -260,7 +273,13 @@ def _pipeline_figures(conn: Connection, shown, today: date) -> dict[str, dict]:
             func.coalesce(func.sum(deals.c.value_cents), 0).label("value"),
             func.coalesce(func.sum(deals.c.value_cents * deals.c.probability), 0).label("weighted"),
             func.coalesce(
-                func.sum(case((and_(deals.c.stage.in_(rules.OPEN_STAGES), deals.c.close_date < today), 1), else_=0)), 0
+                func.sum(
+                    case(
+                        (and_(deals.c.stage.in_(rules.OPEN_STAGES), deals.c.close_date < today), 1),
+                        else_=0,
+                    )
+                ),
+                0,
             ).label("late"),
         )
         .where(shown)
@@ -285,7 +304,10 @@ def pipeline(conn: Connection) -> dict:
     today = clock.today()
     shown = or_(
         deals.c.stage.in_(rules.OPEN_STAGES),
-        and_(deals.c.stage.in_(rules.CLOSED_STAGES), deals.c.close_date >= rules.closed_column_start(today)),
+        and_(
+            deals.c.stage.in_(rules.CLOSED_STAGES),
+            deals.c.close_date >= rules.closed_column_start(today),
+        ),
     )
     cards = list_deals(conn, shown, order_by=(deals.c.position, deals.c.id))
     figures = _pipeline_figures(conn, shown, today)
@@ -329,7 +351,10 @@ def _add_months(day: date, months: int) -> date:
 def dashboard_months(today: date) -> list[tuple[date, date]]:
     """The last 12 months including this one, as [start, end) date ranges, oldest first."""
     this_month = _month_start(today)
-    return [(_add_months(this_month, i), _add_months(this_month, i + 1)) for i in range(-(DASHBOARD_MONTHS - 1), 1)]
+    return [
+        (_add_months(this_month, i), _add_months(this_month, i + 1))
+        for i in range(-(DASHBOARD_MONTHS - 1), 1)
+    ]
 
 
 def dashboard(conn: Connection) -> dict:
@@ -344,7 +369,9 @@ def dashboard(conn: Connection) -> dict:
             func.count().label("count"),
             func.coalesce(func.sum(deals.c.value_cents), 0).label("value"),
             func.coalesce(func.sum(deals.c.value_cents * deals.c.probability), 0).label("weighted"),
-            func.coalesce(func.sum(case((deals.c.close_date < today, 1), else_=0)), 0).label("late"),
+            func.coalesce(func.sum(case((deals.c.close_date < today, 1), else_=0)), 0).label(
+                "late"
+            ),
         )
         .where(deals.c.stage.in_(rules.OPEN_STAGES))
         .group_by(deals.c.stage)
@@ -370,11 +397,19 @@ def dashboard(conn: Connection) -> dict:
 
     # Won and lost by month, from date ranges worked out here.
     bucket = case(
-        *[(and_(deals.c.close_date >= start, deals.c.close_date < end), i) for i, (start, end) in enumerate(months)],
+        *[
+            (and_(deals.c.close_date >= start, deals.c.close_date < end), i)
+            for i, (start, end) in enumerate(months)
+        ],
         else_=None,
     ).label("bucket")
     month_rows = conn.execute(
-        select(bucket, deals.c.stage, func.count().label("count"), func.sum(deals.c.value_cents).label("value"))
+        select(
+            bucket,
+            deals.c.stage,
+            func.count().label("count"),
+            func.sum(deals.c.value_cents).label("value"),
+        )
         .where(
             deals.c.stage.in_(rules.CLOSED_STAGES),
             deals.c.close_date >= window_start,
@@ -383,7 +418,8 @@ def dashboard(conn: Connection) -> dict:
         .group_by(bucket, deals.c.stage)
     ).all()
     by_month = [
-        {"month": start, "won_count": 0, "won_value_cents": 0, "lost_count": 0} for start, _ in months
+        {"month": start, "won_count": 0, "won_value_cents": 0, "lost_count": 0}
+        for start, _ in months
     ]
     for r in month_rows:
         entry = by_month[r.bucket]
@@ -392,12 +428,16 @@ def dashboard(conn: Connection) -> dict:
             entry["won_value_cents"] = int(r.value)
         else:
             entry["lost_count"] = r.count
-    won_total = sum(m["won_count"] for m in by_month)
-    closed_total = won_total + sum(m["lost_count"] for m in by_month)
+    won_total = sum(r.count for r in month_rows if r.stage == "won")
+    closed_total = sum(r.count for r in month_rows)
 
     # The funnel: deals created in the window, counted at every stage up to the furthest they reached.
     funnel_rows = conn.execute(
-        select(deals.c.furthest_stage, func.count().label("count"), func.sum(deals.c.value_cents).label("value"))
+        select(
+            deals.c.furthest_stage,
+            func.count().label("count"),
+            func.sum(deals.c.value_cents).label("value"),
+        )
         .where(deals.c.created_at >= clock.local_midnight_utc(window_start))
         .group_by(deals.c.furthest_stage)
     ).all()
@@ -436,12 +476,17 @@ def dashboard(conn: Connection) -> dict:
     return {
         "today": today,
         "open": open_figures,
-        "won_this_month": {"count": this_month["won_count"], "value_cents": this_month["won_value_cents"]},
+        "won_this_month": {
+            "count": this_month["won_count"],
+            "value_cents": this_month["won_value_cents"],
+        },
         "win_rate": {
             "won": won_total,
             "closed": closed_total,
             # Rounded half up, as expected revenue is: 1 won of 8 closed is 13%, not 12%.
-            "percent": (200 * won_total + closed_total) // (2 * closed_total) if closed_total else None,
+            "percent": (200 * won_total + closed_total) // (2 * closed_total)
+            if closed_total
+            else None,
         },
         "months": by_month,
         "by_stage": by_stage,

@@ -43,17 +43,29 @@ export function MoveMenu({ dealName, stage, index, count, onMove, onClosed }: Pr
         >
           <DropdownMenu.Label className="menu__label">Move {dealName}</DropdownMenu.Label>
           {STAGES.filter((s) => s.key !== stage).map((s) => (
-            <DropdownMenu.Item key={s.key} className="menu__item" onSelect={() => (chosen.current = { stage: s.key, index: null })}>
+            <DropdownMenu.Item
+              key={s.key}
+              className="menu__item"
+              onSelect={() => (chosen.current = { stage: s.key, index: null })}
+            >
               <span className="dot" style={{ background: s.colors.solid }} aria-hidden="true" />
               Move to {s.label}
             </DropdownMenu.Item>
           ))}
           <DropdownMenu.Separator className="menu__separator" />
-          <DropdownMenu.Item className="menu__item" disabled={index <= 0} onSelect={() => (chosen.current = { stage, index: index - 1 })}>
+          <DropdownMenu.Item
+            className="menu__item"
+            disabled={index <= 0}
+            onSelect={() => (chosen.current = { stage, index: index - 1 })}
+          >
             <ArrowUp size={14} aria-hidden="true" />
             Move up
           </DropdownMenu.Item>
-          <DropdownMenu.Item className="menu__item" disabled={index >= count - 1} onSelect={() => (chosen.current = { stage, index: index + 1 })}>
+          <DropdownMenu.Item
+            className="menu__item"
+            disabled={index >= count - 1}
+            onSelect={() => (chosen.current = { stage, index: index + 1 })}
+          >
             <ArrowDown size={14} aria-hidden="true" />
             Move down
           </DropdownMenu.Item>

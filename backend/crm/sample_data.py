@@ -23,20 +23,64 @@ SEED = 20261216
 
 # name, industry, notes
 ORGANIZATIONS: list[tuple[str, str, str]] = [
-    ("Harbour Logistics", "Logistics", "Three depots on the east coast. Renews support every January."),
-    ("Kestrel Pharmacies", "Healthcare", "Regional chain of 40 pharmacies, growing by about five a year."),
-    ("Brightwater Clinics", "Healthcare", "Six outpatient clinics. Moving patient records off paper this year."),
+    (
+        "Harbour Logistics",
+        "Logistics",
+        "Three depots on the east coast. Renews support every January.",
+    ),
+    (
+        "Kestrel Pharmacies",
+        "Healthcare",
+        "Regional chain of 40 pharmacies, growing by about five a year.",
+    ),
+    (
+        "Brightwater Clinics",
+        "Healthcare",
+        "Six outpatient clinics. Moving patient records off paper this year.",
+    ),
     ("Northgate Freight", "Logistics", "Long-haul freight. Runs its own fleet of 120 trucks."),
-    ("Stonebridge Builders", "Construction", "Commercial builder with about 15 sites open at any time."),
+    (
+        "Stonebridge Builders",
+        "Construction",
+        "Commercial builder with about 15 sites open at any time.",
+    ),
     ("Calder & Finch Retail", "Retail", "Homeware stores and a busy online shop."),
-    ("Alder Health Group", "Healthcare", "Private hospital group. Buys through a central procurement team."),
-    ("Granite Point Logistics", "Logistics", "Warehousing for retail clients. Peak season is October to December."),
-    ("Meridian Credit Union", "Financial services", "Member-owned credit union with 60,000 members."),
-    ("Westmark Hospitality", "Hospitality", "Conference hotels. Decisions go through the general manager."),
-    ("Juniper Academy", "Education", "Independent school, 900 pupils. Budget year starts in September."),
-    ("Copperline Manufacturing", "Manufacturing", "Makes copper fittings. Two plants and a distribution center."),
+    (
+        "Alder Health Group",
+        "Healthcare",
+        "Private hospital group. Buys through a central procurement team.",
+    ),
+    (
+        "Granite Point Logistics",
+        "Logistics",
+        "Warehousing for retail clients. Peak season is October to December.",
+    ),
+    (
+        "Meridian Credit Union",
+        "Financial services",
+        "Member-owned credit union with 60,000 members.",
+    ),
+    (
+        "Westmark Hospitality",
+        "Hospitality",
+        "Conference hotels. Decisions go through the general manager.",
+    ),
+    (
+        "Juniper Academy",
+        "Education",
+        "Independent school, 900 pupils. Budget year starts in September.",
+    ),
+    (
+        "Copperline Manufacturing",
+        "Manufacturing",
+        "Makes copper fittings. Two plants and a distribution center.",
+    ),
     ("Orchard Lane Hotels", "Hospitality", "Boutique hotels in four cities."),
-    ("Fernhill Manufacturing", "Manufacturing", "Packaging maker. Cautious buyer, but loyal once signed."),
+    (
+        "Fernhill Manufacturing",
+        "Manufacturing",
+        "Packaging maker. Cautious buyer, but loyal once signed.",
+    ),
     ("Linden Grove Schools", "Education", "Group of five primary schools sharing one IT team."),
 ]
 
@@ -125,7 +169,15 @@ DEALS: list[DealPlan] = [
     ("Guest app licences", 12, "Zoe Hart", "lost", 21_000, 20, "Budget moved to next year"),
     ("Telematics integration", 3, "Nadia Haddad", "lost", 54_000, 50, "Chose a cheaper supplier"),
     ("Quality tracking pilot", 13, "Yuki Tanaka", "lost", 8_500, 80, None),
-    ("Classroom devices support", 14, None, "lost", 15_000, 120, "Went with their existing provider"),
+    (
+        "Classroom devices support",
+        14,
+        None,
+        "lost",
+        15_000,
+        120,
+        "Went with their existing provider",
+    ),
     ("Event booking licences", 9, "Chloe Martin", "lost", 26_000, 190, "Project put on hold"),
     ("Lab systems onboarding", 6, "Sophie Turner", "lost", 42_000, 280, None),
 ]
@@ -171,7 +223,11 @@ LOGGED_TEXT: dict[str, list[str]] = {
 FOLLOW_UP_TEXT: dict[str, list[str]] = {
     "call": ["Check in after the demo", "Confirm the seat count", "Call about the start date"],
     "email": ["Send the revised quote", "Chase the signed order form", "Send the onboarding plan"],
-    "meeting": ["Book the onboarding kickoff", "Pricing review with their finance team", "Plan the rollout with IT"],
+    "meeting": [
+        "Book the onboarding kickoff",
+        "Pricing review with their finance team",
+        "Plan the rollout with IT",
+    ],
     "note": ["Draft the renewal terms", "Prepare the price comparison", "Ask for a reference call"],
 }
 
@@ -203,7 +259,13 @@ class _Times:
         if days <= 0:
             return self.now - timedelta(minutes=self.rng.randint(20, 90))
         day = (self.now - timedelta(days=days)).date()
-        moment = datetime(day.year, day.month, day.day, self.rng.randint(9, 16), self.rng.choice([0, 10, 15, 30, 40, 45])).astimezone()
+        moment = datetime(
+            day.year,
+            day.month,
+            day.day,
+            self.rng.randint(9, 16),
+            self.rng.choice([0, 10, 15, 30, 40, 45]),
+        ).astimezone()
         return min(moment, self.now - timedelta(minutes=10))
 
     def hours_ago(self, hours: float) -> datetime:
@@ -233,10 +295,17 @@ def load_small(conn: Connection) -> None:
     for name, industry, notes in ORGANIZATIONS:
         org_ids.append(
             conn.execute(
-                insert(organizations).values(
-                    name=name, website=f"{_slug(name)}.example", industry=industry, notes=notes, created_at=stamp, updated_at=stamp
+                insert(organizations)
+                .values(
+                    name=name,
+                    website=f"{_slug(name)}.example",
+                    industry=industry,
+                    notes=notes,
+                    created_at=stamp,
+                    updated_at=stamp,
                 )
-            ).inserted_primary_key[0]
+                .returning(organizations.c.id)
+            ).scalar_one()
         )
 
     # Contacts who will win a deal start as leads or qualified, so the win changes their status.
@@ -258,7 +327,8 @@ def load_small(conn: Connection) -> None:
     for name, title, org_index in CONTACTS:
         org_name = ORGANIZATIONS[org_index][0] if org_index is not None else None
         contact_id = conn.execute(
-            insert(contacts).values(
+            insert(contacts)
+            .values(
                 name=name,
                 email=_email(name, org_name),
                 phone=_phone(rng),
@@ -269,7 +339,8 @@ def load_small(conn: Connection) -> None:
                 created_at=clock.to_utc(times.days_ago(rng.randint(200, 400))),
                 updated_at=stamp,
             )
-        ).inserted_primary_key[0]
+            .returning(contacts.c.id)
+        ).scalar_one()
         contact_ids[name] = contact_id
         contact_first[contact_id] = name.split(" ")[0]
 
@@ -287,7 +358,9 @@ def load_small(conn: Connection) -> None:
         else:
             assert closed_days_ago is not None
             created_days = closed_days_ago + rng.randint(25, 90)
-            reached = rules.OPEN_STAGES.index(rng.choice(rules.OPEN_STAGES)) if final == "lost" else 3
+            reached = (
+                rules.OPEN_STAGES.index(rng.choice(rules.OPEN_STAGES)) if final == "lost" else 3
+            )
             steps = list(rules.OPEN_STAGES[1 : reached + 1]) + [final]
             end_days = closed_days_ago
             close_date = today + timedelta(days=30)
@@ -309,7 +382,13 @@ def load_small(conn: Connection) -> None:
         span = created_days - end_days
         for i, stage in enumerate(steps, start=1):
             days = created_days - span * i / len(steps)
-            rules.move_deal(conn, deal_id, stage, lost_reason=reason if stage == "lost" else None, at=times.days_ago(days))
+            rules.move_deal(
+                conn,
+                deal_id,
+                stage,
+                lost_reason=reason if stage == "lost" else None,
+                at=times.days_ago(days),
+            )
         deal_info.append(
             {
                 "id": deal_id,
@@ -324,8 +403,17 @@ def load_small(conn: Connection) -> None:
     _log_small_activities(conn, rng, times, today, contact_ids, contact_first, deal_info)
 
 
-def _log(conn: Connection, *, kind: str, description: str, at: datetime, contact_id=None, deal_id=None,
-         follow_up_date: date | None = None, done: bool = False) -> None:
+def _log(
+    conn: Connection,
+    *,
+    kind: str,
+    description: str,
+    at: datetime,
+    contact_id=None,
+    deal_id=None,
+    follow_up_date: date | None = None,
+    done: bool = False,
+) -> None:
     stamp = clock.to_utc(at)
     conn.execute(
         insert(activities).values(
@@ -342,7 +430,9 @@ def _log(conn: Connection, *, kind: str, description: str, at: datetime, contact
     )
 
 
-def _log_small_activities(conn, rng, times: _Times, today: date, contact_ids, contact_first, deal_info) -> None:
+def _log_small_activities(
+    conn, rng, times: _Times, today: date, contact_ids, contact_first, deal_info
+) -> None:
     """100 logged activities: one on every contact, one on every deal, and 20 recent ones with follow-ups."""
 
     def text(kind: str, first: str | None) -> str:
@@ -351,7 +441,13 @@ def _log_small_activities(conn, rng, times: _Times, today: date, contact_ids, co
     # One on every contact, over the last four months.
     for i, (name, contact_id) in enumerate(contact_ids.items()):
         kind = KINDS[i % 4]
-        _log(conn, kind=kind, description=text(kind, contact_first[contact_id]), at=times.days_ago(rng.randint(2, 120)), contact_id=contact_id)
+        _log(
+            conn,
+            kind=kind,
+            description=text(kind, contact_first[contact_id]),
+            at=times.days_ago(rng.randint(2, 120)),
+            contact_id=contact_id,
+        )
 
     # One on every deal, while it was being worked on. The first three have follow-ups now done.
     for i, deal in enumerate(deal_info):
@@ -360,11 +456,21 @@ def _log_small_activities(conn, rng, times: _Times, today: date, contact_ids, co
         at = times.days_ago(max(days, 1))
         first = contact_first.get(deal["contact_id"]) if deal["contact_id"] else None
         follow_up = at.date() + timedelta(days=3) if i < 3 else None
-        _log(conn, kind=kind, description=text(kind, first), at=at, deal_id=deal["id"], follow_up_date=follow_up, done=follow_up is not None)
+        _log(
+            conn,
+            kind=kind,
+            description=text(kind, first),
+            at=at,
+            deal_id=deal["id"],
+            follow_up_date=follow_up,
+            done=follow_up is not None,
+        )
 
     # Twenty recent ones, most with follow-ups: 6 due in the next 7 days, 4 overdue, 5 later, 5 done.
     open_deals = [d for d in deal_info if d["open"]]
-    targets: list[tuple[str, int]] = [("deal", d["id"]) for d in open_deals] + [("contact", c) for c in contact_ids.values()]
+    targets: list[tuple[str, int]] = [("deal", d["id"]) for d in open_deals] + [
+        ("contact", c) for c in contact_ids.values()
+    ]
     rng.shuffle(targets)
     plan = (
         [("upcoming", d) for d in (0, 1, 3, 5, 6, 7)]
@@ -372,7 +478,28 @@ def _log_small_activities(conn, rng, times: _Times, today: date, contact_ids, co
         + [("later", d) for d in (9, 12, 15, 21, 30)]
         + [("done", d) for d in (-3, -6, -8, -10, -12)]
     )
-    hours = [2, 3, 5, 20, 26, 30, 50, 75, 100, 120, 150, 170, 200, 230, 260, 290, 320, 350, 400, 450]
+    hours = [
+        2,
+        3,
+        5,
+        20,
+        26,
+        30,
+        50,
+        75,
+        100,
+        120,
+        150,
+        170,
+        200,
+        230,
+        260,
+        290,
+        320,
+        350,
+        400,
+        450,
+    ]
     for (state, offset), (target, record_id), hours_ago in zip(plan, targets, hours):
         kind = rng.choice(KINDS)
         follow_up = today + timedelta(days=offset)
@@ -395,26 +522,169 @@ def _log_small_activities(conn, rng, times: _Times, today: date, contact_ids, co
 
 LARGE_COUNT = 3_000
 _WORDS = [
-    "Harbour", "Kestrel", "Brightwater", "Northgate", "Stonebridge", "Calder", "Alder", "Granite", "Meridian", "Westmark",
-    "Juniper", "Copperline", "Orchard", "Fernhill", "Linden", "Ashford", "Pinecrest", "Blue Ridge", "Riverside", "Summit",
-    "Oakmont", "Silverline", "Redwood", "Lakeside", "Highfield", "Eastwood", "Clearwater", "Ironbridge", "Maple", "Willow",
-    "Cedar", "Beacon", "Falcon", "Heron", "Sterling", "Windmill", "Greystone", "Larkspur", "Thornbury", "Bramble",
-    "Hollow", "Kingsway", "Marlow", "Newbury", "Pemberton", "Quarry", "Rosewood", "Sandhill", "Tidewater", "Vantage",
+    "Harbour",
+    "Kestrel",
+    "Brightwater",
+    "Northgate",
+    "Stonebridge",
+    "Calder",
+    "Alder",
+    "Granite",
+    "Meridian",
+    "Westmark",
+    "Juniper",
+    "Copperline",
+    "Orchard",
+    "Fernhill",
+    "Linden",
+    "Ashford",
+    "Pinecrest",
+    "Blue Ridge",
+    "Riverside",
+    "Summit",
+    "Oakmont",
+    "Silverline",
+    "Redwood",
+    "Lakeside",
+    "Highfield",
+    "Eastwood",
+    "Clearwater",
+    "Ironbridge",
+    "Maple",
+    "Willow",
+    "Cedar",
+    "Beacon",
+    "Falcon",
+    "Heron",
+    "Sterling",
+    "Windmill",
+    "Greystone",
+    "Larkspur",
+    "Thornbury",
+    "Bramble",
+    "Hollow",
+    "Kingsway",
+    "Marlow",
+    "Newbury",
+    "Pemberton",
+    "Quarry",
+    "Rosewood",
+    "Sandhill",
+    "Tidewater",
+    "Vantage",
 ]
 _NOUNS = [
-    "Logistics", "Pharmacies", "Clinics", "Freight", "Builders", "Retail", "Health Group", "Credit Union", "Hospitality",
-    "Academy", "Manufacturing", "Hotels", "Schools", "Outfitters", "Medical", "Foods", "Engineering", "Partners", "Supply",
-    "Systems", "Dental", "Motors", "Labs", "Printing", "Energy", "Farms", "Insurance", "Studios", "Storage", "Transport",
-    "Textiles", "Packaging", "Furniture", "Brewing", "Electrics", "Plastics", "Optics", "Marine", "Aviation", "Robotics",
-    "Interiors", "Analytics", "Ceramics", "Metals", "Garden Centers", "Bakeries", "Veterinary", "Fitness", "Travel", "Media",
-    "Homes", "Cleaning", "Security", "Couriers", "Wholesale", "Tooling", "Glass", "Paper", "Timber", "Water",
+    "Logistics",
+    "Pharmacies",
+    "Clinics",
+    "Freight",
+    "Builders",
+    "Retail",
+    "Health Group",
+    "Credit Union",
+    "Hospitality",
+    "Academy",
+    "Manufacturing",
+    "Hotels",
+    "Schools",
+    "Outfitters",
+    "Medical",
+    "Foods",
+    "Engineering",
+    "Partners",
+    "Supply",
+    "Systems",
+    "Dental",
+    "Motors",
+    "Labs",
+    "Printing",
+    "Energy",
+    "Farms",
+    "Insurance",
+    "Studios",
+    "Storage",
+    "Transport",
+    "Textiles",
+    "Packaging",
+    "Furniture",
+    "Brewing",
+    "Electrics",
+    "Plastics",
+    "Optics",
+    "Marine",
+    "Aviation",
+    "Robotics",
+    "Interiors",
+    "Analytics",
+    "Ceramics",
+    "Metals",
+    "Garden Centers",
+    "Bakeries",
+    "Veterinary",
+    "Fitness",
+    "Travel",
+    "Media",
+    "Homes",
+    "Cleaning",
+    "Security",
+    "Couriers",
+    "Wholesale",
+    "Tooling",
+    "Glass",
+    "Paper",
+    "Timber",
+    "Water",
 ]
-_FIRST = [c[0].split(" ")[0] for c in CONTACTS] + ["Ava", "Noah", "Mia", "Leo", "Ivy", "Max", "Ella", "Kai", "Ruby", "Finn",
-                                                   "Lena", "Omar", "Tara", "Raj", "Ines", "Hugo", "Maya", "Theo", "Nia", "Eli"]
-_LAST = [c[0].split(" ", 1)[1] for c in CONTACTS] + ["Shah", "Moreno", "Fischer", "Kowalski", "Murphy", "Silva", "Ahmed",
-                                                     "Larsen", "Costa", "Byrne", "Patel", "Jensen", "Romero", "Ito", "Clarke"]
+_FIRST = [c[0].split(" ")[0] for c in CONTACTS] + [
+    "Ava",
+    "Noah",
+    "Mia",
+    "Leo",
+    "Ivy",
+    "Max",
+    "Ella",
+    "Kai",
+    "Ruby",
+    "Finn",
+    "Lena",
+    "Omar",
+    "Tara",
+    "Raj",
+    "Ines",
+    "Hugo",
+    "Maya",
+    "Theo",
+    "Nia",
+    "Eli",
+]
+_LAST = [c[0].split(" ", 1)[1] for c in CONTACTS] + [
+    "Shah",
+    "Moreno",
+    "Fischer",
+    "Kowalski",
+    "Murphy",
+    "Silva",
+    "Ahmed",
+    "Larsen",
+    "Costa",
+    "Byrne",
+    "Patel",
+    "Jensen",
+    "Romero",
+    "Ito",
+    "Clarke",
+]
 _INDUSTRIES = sorted({o[1] for o in ORGANIZATIONS})
-_DEAL_THINGS = ["licences", "onboarding", "support renewal", "rollout", "training", "integration", "pilot", "expansion"]
+_DEAL_THINGS = [
+    "licences",
+    "onboarding",
+    "support renewal",
+    "rollout",
+    "training",
+    "integration",
+    "pilot",
+    "expansion",
+]
 
 
 def load_large(conn: Connection) -> None:
@@ -427,8 +697,14 @@ def load_large(conn: Connection) -> None:
     conn.execute(
         insert(organizations),
         [
-            {"name": name, "website": f"{_slug(name)}.example", "industry": rng.choice(_INDUSTRIES), "notes": None,
-             "created_at": now_utc, "updated_at": now_utc}
+            {
+                "name": name,
+                "website": f"{_slug(name)}.example",
+                "industry": rng.choice(_INDUSTRIES),
+                "notes": None,
+                "created_at": now_utc,
+                "updated_at": now_utc,
+            }
             for name in org_names
         ],
     )
@@ -440,38 +716,68 @@ def load_large(conn: Connection) -> None:
         name = f"{_FIRST[i % len(_FIRST)]} {_LAST[(i // len(_FIRST)) % len(_LAST)]}"
         org_index = rng.randrange(len(org_ids)) if rng.random() > 0.08 else None
         people.append(
-            {"name": name, "email": _email(name, org_names[org_index] if org_index is not None else None), "phone": _phone(rng),
-             "job_title": rng.choice(CONTACTS)[1], "notes": None,
-             "organization_id": org_ids[org_index] if org_index is not None else None,
-             "status": rng.choice(rules.STATUSES), "created_at": now_utc, "updated_at": now_utc}
+            {
+                "name": name,
+                "email": _email(name, org_names[org_index] if org_index is not None else None),
+                "phone": _phone(rng),
+                "job_title": rng.choice(CONTACTS)[1],
+                "notes": None,
+                "organization_id": org_ids[org_index] if org_index is not None else None,
+                "status": rng.choice(rules.STATUSES),
+                "created_at": now_utc,
+                "updated_at": now_utc,
+            }
         )
     conn.execute(insert(contacts), people)
-    contact_rows = conn.execute(select(contacts.c.id, contacts.c.organization_id).order_by(contacts.c.id)).all()
+    contact_rows = conn.execute(
+        select(contacts.c.id, contacts.c.organization_id).order_by(contacts.c.id)
+    ).all()
 
     # 300 open deals, 1,700 won and 1,000 lost over three years.
     stages = [s for s in rules.OPEN_STAGES for _ in range(75)] + ["won"] * 1_700 + ["lost"] * 1_000
-    rows = []
+    rows: list[dict[str, Any]] = []
     for i, stage in enumerate(stages):
         contact = rng.choice(contact_rows) if rng.random() > 0.05 else None
-        org_id = contact.organization_id if contact is not None and contact.organization_id else rng.choice(org_ids)
+        org_id = (
+            contact.organization_id
+            if contact is not None and contact.organization_id
+            else rng.choice(org_ids)
+        )
         if stage in rules.OPEN_STAGES:
             close_date = today + timedelta(days=rng.randint(-30, 120))
             furthest = stage
         else:
             close_date = today - timedelta(days=rng.randint(0, 1_095))
             furthest = "won" if stage == "won" else rng.choice(rules.OPEN_STAGES)
-        created = datetime.combine(close_date - timedelta(days=rng.randint(10, 120)), datetime.min.time()).astimezone()
+        created = datetime.combine(
+            close_date - timedelta(days=rng.randint(10, 120)), datetime.min.time()
+        ).astimezone()
         rows.append(
-            {"name": f"{org_name_by_id[org_id]} {rng.choice(_DEAL_THINGS)} {i}",
-             "organization_id": org_id, "contact_id": contact.id if contact is not None else None, "stage": stage,
-             "value_cents": rng.randint(50, 1_500) * 10_000, "probability": rules.USUAL_PROBABILITY[stage],
-             "close_date": close_date, "lost_reason": rng.choice([None, "Chose a cheaper supplier", "Budget moved to next year"]) if stage == "lost" else None,
-             "notes": None, "position": 0, "furthest_stage": furthest,
-             "created_at": clock.to_utc(min(created, clock.now())), "updated_at": now_utc}
+            {
+                "name": f"{org_name_by_id[org_id]} {rng.choice(_DEAL_THINGS)} {i}",
+                "organization_id": org_id,
+                "contact_id": contact.id if contact is not None else None,
+                "stage": stage,
+                "value_cents": rng.randint(50, 1_500) * 10_000,
+                "probability": rules.USUAL_PROBABILITY[stage],
+                "close_date": close_date,
+                "lost_reason": rng.choice(
+                    [None, "Chose a cheaper supplier", "Budget moved to next year"]
+                )
+                if stage == "lost"
+                else None,
+                "notes": None,
+                "position": 0,
+                "furthest_stage": furthest,
+                "created_at": clock.to_utc(min(created, clock.now())),
+                "updated_at": now_utc,
+            }
         )
     # Positions: each column numbered from 0, newest close date at the top.
     for stage in rules.STAGES:
-        in_stage = sorted((r for r in rows if r["stage"] == stage), key=lambda r: r["close_date"], reverse=True)
+        in_stage = sorted(
+            (r for r in rows if r["stage"] == stage), key=lambda r: r["close_date"], reverse=True
+        )
         for position, row in enumerate(in_stage):
             row["position"] = position
     conn.execute(insert(deals), rows)
@@ -480,17 +786,30 @@ def load_large(conn: Connection) -> None:
     won_contacts = {r["contact_id"] for r in rows if r["stage"] == "won" and r["contact_id"]}
     conn.execute(update(contacts).where(contacts.c.id.in_(won_contacts)).values(status="customer"))
 
-    deal_rows = conn.execute(select(deals.c.id, deals.c.stage, deals.c.furthest_stage, deals.c.close_date)).all()
+    deal_rows = conn.execute(
+        select(deals.c.id, deals.c.stage, deals.c.furthest_stage, deals.c.close_date)
+    ).all()
     entries = []
     for d in deal_rows:
         if d.stage in rules.CLOSED_STAGES:
             before = "negotiation" if d.stage == "won" else d.furthest_stage
-            moment = clock.to_utc(datetime.combine(d.close_date, datetime.min.time()).replace(hour=12).astimezone())
+            moment = clock.to_utc(
+                datetime.combine(d.close_date, datetime.min.time()).replace(hour=12).astimezone()
+            )
             entries.append(
-                {"kind": "stage_change", "deal_id": d.id, "contact_id": None,
-                 "description": f"Moved from {rules.STAGE_LABELS[before]} to {rules.STAGE_LABELS[d.stage]}",
-                 "occurred_at": min(moment, now_utc), "follow_up_date": None, "follow_up_done": False,
-                 "from_value": before, "to_value": d.stage, "created_at": now_utc, "updated_at": now_utc}
+                {
+                    "kind": "stage_change",
+                    "deal_id": d.id,
+                    "contact_id": None,
+                    "description": f"Moved from {rules.STAGE_LABELS[before]} to {rules.STAGE_LABELS[d.stage]}",
+                    "occurred_at": min(moment, now_utc),
+                    "follow_up_date": None,
+                    "follow_up_done": False,
+                    "from_value": before,
+                    "to_value": d.stage,
+                    "created_at": now_utc,
+                    "updated_at": now_utc,
+                }
             )
     deal_ids = [d.id for d in deal_rows]
     contact_ids = [c.id for c in contact_rows]
@@ -504,10 +823,18 @@ def load_large(conn: Connection) -> None:
             follow_up = today + timedelta(days=rng.randint(-60, 30))
             done = follow_up < today - timedelta(days=3) and rng.random() < 0.97
         entries.append(
-            {"kind": kind, "deal_id": rng.choice(deal_ids) if on_deal else None,
-             "contact_id": None if on_deal else rng.choice(contact_ids),
-             "description": rng.choice(LOGGED_TEXT[kind]).format(first="the team"),
-             "occurred_at": occurred, "follow_up_date": follow_up, "follow_up_done": done,
-             "from_value": None, "to_value": None, "created_at": now_utc, "updated_at": now_utc}
+            {
+                "kind": kind,
+                "deal_id": rng.choice(deal_ids) if on_deal else None,
+                "contact_id": None if on_deal else rng.choice(contact_ids),
+                "description": rng.choice(LOGGED_TEXT[kind]).format(first="the team"),
+                "occurred_at": occurred,
+                "follow_up_date": follow_up,
+                "follow_up_done": done,
+                "from_value": None,
+                "to_value": None,
+                "created_at": now_utc,
+                "updated_at": now_utc,
+            }
         )
     conn.execute(insert(activities), entries)

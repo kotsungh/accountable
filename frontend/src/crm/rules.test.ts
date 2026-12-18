@@ -1,11 +1,20 @@
-import { boardTotals, columnFigures, expectedRevenueCents, followUpState, isLate, moveOnBoard } from './rules';
+import {
+  boardTotals,
+  columnFigures,
+  expectedRevenueCents,
+  followUpState,
+  isLate,
+  moveOnBoard,
+} from './rules';
 import type { Deal, Pipeline, Stage } from './types';
 
 const today = '2026-12-16';
 
 let nextId = 1;
 function deal(stage: Stage, value_cents: number, extra: Partial<Deal> = {}): Deal {
-  const probability = extra.probability ?? { new: 10, qualified: 25, proposal: 50, negotiation: 75, won: 100, lost: 0 }[stage];
+  const probability =
+    extra.probability ??
+    { new: 10, qualified: 25, proposal: 50, negotiation: 75, won: 100, lost: 0 }[stage];
   return {
     id: nextId++,
     name: `Deal ${nextId}`,
@@ -38,7 +47,8 @@ function board(byStage: Partial<Record<Stage, Deal[]>>): Pipeline {
   return { columns, totals: boardTotals(columns), closed_since: '2026-09-17' };
 }
 
-const names = (b: Pipeline, stage: Stage) => b.columns.find((c) => c.stage === stage)!.deals.map((d) => d.id);
+const names = (b: Pipeline, stage: Stage) =>
+  b.columns.find((c) => c.stage === stage)!.deals.map((d) => d.id);
 const column = (b: Pipeline, stage: Stage) => b.columns.find((c) => c.stage === stage)!;
 
 describe('late deals', () => {
@@ -94,9 +104,22 @@ describe('the board after a move', () => {
     expect(moved.stage).toBe('proposal');
     expect(moved.probability).toBe(50);
     expect(moved.expected_revenue_cents).toBe(500_000);
-    expect(column(after, 'new')).toMatchObject({ count: 1, value_cents: 2_000_000, expected_revenue_cents: 200_000 });
-    expect(column(after, 'proposal')).toMatchObject({ count: 3, value_cents: 11_000_000, expected_revenue_cents: 5_500_000 });
-    expect(after.totals).toEqual({ open_count: 4, open_value_cents: 13_000_000, expected_revenue_cents: 5_700_000, late_count: 1 });
+    expect(column(after, 'new')).toMatchObject({
+      count: 1,
+      value_cents: 2_000_000,
+      expected_revenue_cents: 200_000,
+    });
+    expect(column(after, 'proposal')).toMatchObject({
+      count: 3,
+      value_cents: 11_000_000,
+      expected_revenue_cents: 5_500_000,
+    });
+    expect(after.totals).toEqual({
+      open_count: 4,
+      open_value_cents: 13_000_000,
+      expected_revenue_cents: 5_700_000,
+      late_count: 1,
+    });
     expect(start.totals.expected_revenue_cents).toBe(5_300_000); // the board it came from is unchanged
   });
 
@@ -111,20 +134,38 @@ describe('the board after a move', () => {
   it('takes a drop into an empty column', () => {
     const after = moveOnBoard(start, b.id, 'negotiation', 5, today);
     expect(names(after, 'negotiation')).toEqual([b.id]);
-    expect(column(after, 'negotiation')).toMatchObject({ count: 1, value_cents: 2_000_000, expected_revenue_cents: 1_500_000 });
+    expect(column(after, 'negotiation')).toMatchObject({
+      count: 1,
+      value_cents: 2_000_000,
+      expected_revenue_cents: 1_500_000,
+    });
   });
 
   it('closes a won deal today, leaves the open totals, and clears late', () => {
     const after = moveOnBoard(start, d.id, 'won', 0, today);
     const won = column(after, 'won').deals[0];
-    expect(won).toMatchObject({ stage: 'won', probability: 100, close_date: today, is_late: false });
-    expect(after.totals).toEqual({ open_count: 3, open_value_cents: 7_000_000, expected_revenue_cents: 2_300_000, late_count: 0 });
+    expect(won).toMatchObject({
+      stage: 'won',
+      probability: 100,
+      close_date: today,
+      is_late: false,
+    });
+    expect(after.totals).toEqual({
+      open_count: 3,
+      open_value_cents: 7_000_000,
+      expected_revenue_cents: 2_300_000,
+      late_count: 0,
+    });
     expect(column(after, 'won')).toMatchObject({ count: 1, value_cents: 6_000_000 });
   });
 
   it('clears the lost reason on leaving Lost', () => {
     const lost = deal('lost', 500_000, { lost_reason: 'Budget cut', close_date: '2026-11-01' });
     const after = moveOnBoard(board({ lost: [lost] }), lost.id, 'qualified', 0, today);
-    expect(column(after, 'qualified').deals[0]).toMatchObject({ lost_reason: null, probability: 25, close_date: '2026-11-01' });
+    expect(column(after, 'qualified').deals[0]).toMatchObject({
+      lost_reason: null,
+      probability: 25,
+      close_date: '2026-11-01',
+    });
   });
 });

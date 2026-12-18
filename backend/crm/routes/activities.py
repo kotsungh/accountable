@@ -16,7 +16,9 @@ WRITTEN_BY_ACCOUNTABLE = "Accountable wrote this entry, so it can't be changed o
 
 def _logged(conn, activity_id: int) -> None:
     """404 if it's missing, 409 if Accountable wrote it."""
-    kind = conn.execute(select(activities.c.kind).where(activities.c.id == activity_id)).scalar_one_or_none()
+    kind = conn.execute(
+        select(activities.c.kind).where(activities.c.id == activity_id)
+    ).scalar_one_or_none()
     if kind is None:
         raise HTTPException(404, NOT_FOUND)
     if kind in SYSTEM_KINDS:
@@ -33,8 +35,10 @@ def log_activity(body: ActivityCreate, conn: Conn):
     values = body.model_dump()
     values["occurred_at"] = clock.to_utc(body.occurred_at) if body.occurred_at else now
     activity_id = conn.execute(
-        insert(activities).values(**values, follow_up_done=False, created_at=now, updated_at=now)
-    ).inserted_primary_key[0]
+        insert(activities)
+        .values(**values, follow_up_done=False, created_at=now, updated_at=now)
+        .returning(activities.c.id)
+    ).scalar_one()
     return queries.get_activity(conn, activity_id)
 
 
@@ -46,7 +50,11 @@ def update_activity(activity_id: int, body: ActivityUpdate, conn: Conn):
     if "occurred_at" in changes:
         changes["occurred_at"] = clock.to_utc(changes["occurred_at"])
     if changes:
-        conn.execute(update(activities).where(activities.c.id == activity_id).values(**changes, updated_at=clock.utc_now()))
+        conn.execute(
+            update(activities)
+            .where(activities.c.id == activity_id)
+            .values(**changes, updated_at=clock.utc_now())
+        )
     return queries.get_activity(conn, activity_id)
 
 

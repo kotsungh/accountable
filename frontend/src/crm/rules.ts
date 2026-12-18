@@ -11,7 +11,11 @@ export function isLate(deal: Pick<Deal, 'stage' | 'close_date'>, today: PlainDat
   return isOpenStage(deal.stage) && deal.close_date < today;
 }
 
-export function followUpState(date: PlainDate | null, done: boolean, today: PlainDate): FollowUpState | null {
+export function followUpState(
+  date: PlainDate | null,
+  done: boolean,
+  today: PlainDate,
+): FollowUpState | null {
   if (!date) return null;
   if (done) return 'done';
   if (date < today) return 'overdue';
@@ -43,7 +47,10 @@ export function boardTotals(columns: Pipeline['columns']): PipelineTotals {
 }
 
 /** Where a card is on the board: its column and its place in it. */
-export function findCard(board: Pipeline, dealId: number): { stage: Stage; index: number; deal: Deal } | null {
+export function findCard(
+  board: Pipeline,
+  dealId: number,
+): { stage: Stage; index: number; deal: Deal } | null {
   for (const column of board.columns) {
     const index = column.deals.findIndex((d) => d.id === dealId);
     if (index >= 0) return { stage: column.stage, index, deal: column.deals[index] };
@@ -57,7 +64,13 @@ export function findCard(board: Pipeline, dealId: number): { stage: Stage; index
  * card is dropped: a new stage takes its usual probability, Won and Lost close today, and the
  * lost reason is cleared on leaving Lost.
  */
-export function moveOnBoard(board: Pipeline, dealId: number, toStage: Stage, toIndex: number, today: PlainDate): Pipeline {
+export function moveOnBoard(
+  board: Pipeline,
+  dealId: number,
+  toStage: Stage,
+  toIndex: number,
+  today: PlainDate,
+): Pipeline {
   const from = findCard(board, dealId);
   if (!from) return board;
   let deal = from.deal;

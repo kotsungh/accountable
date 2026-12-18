@@ -66,13 +66,28 @@ function DealView({ id }: { id: number }) {
               }
               subtitle={
                 <>
-                  <Link to={`/organizations/${deal.organization_id}`}>{deal.organization_name}</Link>
-                  {deal.contact_id ? <Link to={`/contacts/${deal.contact_id}`}>{deal.contact_name}</Link> : <span>No main contact</span>}
+                  <Link to={`/organizations/${deal.organization_id}`}>
+                    {deal.organization_name}
+                  </Link>
+                  {deal.contact_id ? (
+                    <Link to={`/contacts/${deal.contact_id}`}>{deal.contact_name}</Link>
+                  ) : (
+                    <span>No main contact</span>
+                  )}
                 </>
               }
-              actions={<RecordHeaderActions onEdit={() => setEditing(true)} onDelete={() => setDeleting(true)} />}
+              actions={
+                <RecordHeaderActions
+                  onEdit={() => setEditing(true)}
+                  onDelete={() => setDeleting(true)}
+                />
+              }
             />
-            <StageBar stage={deal.stage} disabled={move.isPending} onChoose={(stage) => (stage === 'lost' ? setAskingReason(true) : moveTo(stage))} />
+            <StageBar
+              stage={deal.stage}
+              disabled={move.isPending}
+              onChoose={(stage) => (stage === 'lost' ? setAskingReason(true) : moveTo(stage))}
+            />
             <div className="record-grid">
               <div className="record-side">
                 <Panel title="Details">
@@ -91,17 +106,23 @@ function DealView({ id }: { id: number }) {
                     </div>
                     <div>
                       <dt>{isOpenStage(deal.stage) ? 'Expected close date' : 'Close date'}</dt>
-                      <dd className={deal.is_late ? 'num late-text' : 'num'}>{formatDate(deal.close_date)}</dd>
+                      <dd className={deal.is_late ? 'num late-text' : 'num'}>
+                        {formatDate(deal.close_date)}
+                      </dd>
                     </div>
                     {deal.stage === 'lost' && (
                       <div>
                         <dt>Lost reason</dt>
-                        <dd>{deal.lost_reason ?? <span className="muted">No reason given</span>}</dd>
+                        <dd>
+                          {deal.lost_reason ?? <span className="muted">No reason given</span>}
+                        </dd>
                       </div>
                     )}
                     <div>
                       <dt>Notes</dt>
-                      <dd className="notes">{deal.notes ?? <span className="muted">No notes yet.</span>}</dd>
+                      <dd className="notes">
+                        {deal.notes ?? <span className="muted">No notes yet.</span>}
+                      </dd>
                     </div>
                   </dl>
                 </Panel>
@@ -109,7 +130,9 @@ function DealView({ id }: { id: number }) {
               <Panel title="Timeline" subtitle="Newest first" className="record-main">
                 <h3 className="log-heading">Log activity</h3>
                 <LogActivity dealId={deal.id} />
-                <QueryState query={timeline}>{(entries) => <Timeline entries={entries} />}</QueryState>
+                <QueryState query={timeline}>
+                  {(entries) => <Timeline entries={entries} />}
+                </QueryState>
               </Panel>
             </div>
             <DealFormDialog open={editing} onOpenChange={setEditing} deal={deal} />

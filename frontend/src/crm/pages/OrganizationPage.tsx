@@ -11,12 +11,22 @@ import { formatMoney, websiteHref } from '../../lib/format';
 import { useNotify } from '../../lib/notify';
 import { useDocumentTitle } from '../../lib/useDocumentTitle';
 import { NotFoundPage } from '../../pages/NotFoundPage';
-import { fetchDeleteImpact, useDeleteContact, useDeleteDeal, useDeleteOrganization, useOrganization } from '../api';
+import {
+  fetchDeleteImpact,
+  useDeleteContact,
+  useDeleteDeal,
+  useDeleteOrganization,
+  useOrganization,
+} from '../api';
 import { QueryState } from '../components/QueryState';
 import { RecordHeaderActions } from '../components/RecordHeaderActions';
 import { RowActions } from '../components/RowActions';
 import { StatusBadge } from '../components/StageBadge';
-import { contactDeleteMessage, dealDeleteMessage, organizationDeleteMessage } from '../deleteMessages';
+import {
+  contactDeleteMessage,
+  dealDeleteMessage,
+  organizationDeleteMessage,
+} from '../deleteMessages';
 import { ContactFormDialog } from '../forms/ContactForm';
 import { DealFormDialog } from '../forms/DealForm';
 import { OrganizationFormDialog } from '../forms/OrganizationForm';
@@ -48,22 +58,50 @@ function Organization({ id }: { id: number }) {
 
   const contactColumns = useMemo<ColumnDef<Contact>[]>(
     () => [
-    { id: 'name', accessorKey: 'name', header: 'Name', meta: { isName: true }, cell: ({ row }) => <Link to={`/contacts/${row.original.id}`}>{row.original.name}</Link> },
-    { id: 'job_title', accessorFn: (c) => c.job_title ?? '', header: 'Job title' },
-    { id: 'email', accessorFn: (c) => c.email ?? '', header: 'Email', cell: ({ row }) => (row.original.email ? <a href={`mailto:${row.original.email}`}>{row.original.email}</a> : null) },
-    { id: 'phone', accessorFn: (c) => c.phone ?? '', header: 'Phone' },
-    { id: 'status', accessorKey: 'status', header: 'Status', cell: ({ row }) => <StatusBadge status={row.original.status} /> },
-    {
-      id: 'actions',
-      header: () => <span className="visually-hidden">Actions</span>,
-      enableSorting: false,
-      meta: { width: '80px' },
-      cell: ({ row }) => <RowActions name={row.original.name} onEdit={() => setContactForm(row.original)} onDelete={() => setDeletingContact(row.original)} />,
-    },
+      {
+        id: 'name',
+        accessorKey: 'name',
+        header: 'Name',
+        meta: { isName: true },
+        cell: ({ row }) => <Link to={`/contacts/${row.original.id}`}>{row.original.name}</Link>,
+      },
+      { id: 'job_title', accessorFn: (c) => c.job_title ?? '', header: 'Job title' },
+      {
+        id: 'email',
+        accessorFn: (c) => c.email ?? '',
+        header: 'Email',
+        cell: ({ row }) =>
+          row.original.email ? (
+            <a href={`mailto:${row.original.email}`}>{row.original.email}</a>
+          ) : null,
+      },
+      { id: 'phone', accessorFn: (c) => c.phone ?? '', header: 'Phone' },
+      {
+        id: 'status',
+        accessorKey: 'status',
+        header: 'Status',
+        cell: ({ row }) => <StatusBadge status={row.original.status} />,
+      },
+      {
+        id: 'actions',
+        header: () => <span className="visually-hidden">Actions</span>,
+        enableSorting: false,
+        meta: { width: '80px' },
+        cell: ({ row }) => (
+          <RowActions
+            name={row.original.name}
+            onEdit={() => setContactForm(row.original)}
+            onDelete={() => setDeletingContact(row.original)}
+          />
+        ),
+      },
     ],
     [],
   );
-  const orgDealColumns = useMemo(() => dealColumns({ onEdit: setDealForm, onDelete: setDeletingDeal, showOrganization: false }), []);
+  const orgDealColumns = useMemo(
+    () => dealColumns({ onEdit: setDealForm, onDelete: setDeletingDeal, showOrganization: false }),
+    [],
+  );
 
   return (
     <div className="page">
@@ -83,11 +121,20 @@ function Organization({ id }: { id: number }) {
                   )}
                 </>
               }
-              actions={<RecordHeaderActions onEdit={() => setEditingOrg(true)} onDelete={() => setDeletingOrg(true)} />}
+              actions={
+                <RecordHeaderActions
+                  onEdit={() => setEditingOrg(true)}
+                  onDelete={() => setDeletingOrg(true)}
+                />
+              }
             />
             <div className="record-grid record-grid--org">
               <Panel title="Notes" className="record-notes">
-                {org.notes ? <p className="notes">{org.notes}</p> : <p className="muted">No notes yet.</p>}
+                {org.notes ? (
+                  <p className="notes">{org.notes}</p>
+                ) : (
+                  <p className="muted">No notes yet.</p>
+                )}
               </Panel>
               <Panel title="Open pipeline" className="record-figures">
                 <dl className="figures">
@@ -114,19 +161,33 @@ function Organization({ id }: { id: number }) {
                 subtitle={`${org.contacts.length} ${org.contacts.length === 1 ? 'contact' : 'contacts'}`}
                 className="record-wide"
                 actions={
-                  <Button size="sm" icon={<Plus size={15} aria-hidden="true" />} onClick={() => setContactForm('new')}>
+                  <Button
+                    size="sm"
+                    icon={<Plus size={15} aria-hidden="true" />}
+                    onClick={() => setContactForm('new')}
+                  >
                     Add contact
                   </Button>
                 }
               >
-                <DataTable data={org.contacts} columns={contactColumns} noun="contacts" label={`Contacts at ${org.name}`} getRowId={(c) => String(c.id)} />
+                <DataTable
+                  data={org.contacts}
+                  columns={contactColumns}
+                  noun="contacts"
+                  label={`Contacts at ${org.name}`}
+                  getRowId={(c) => String(c.id)}
+                />
               </Panel>
               <Panel
                 title="Deals"
                 subtitle={`Open value ${formatMoney(org.open_value_cents)}, expected revenue ${formatMoney(org.expected_revenue_cents)}`}
                 className="record-wide"
                 actions={
-                  <Button size="sm" icon={<Plus size={15} aria-hidden="true" />} onClick={() => setDealForm('new')}>
+                  <Button
+                    size="sm"
+                    icon={<Plus size={15} aria-hidden="true" />}
+                    onClick={() => setDealForm('new')}
+                  >
                     Add deal
                   </Button>
                 }
@@ -140,7 +201,11 @@ function Organization({ id }: { id: number }) {
                 />
               </Panel>
             </div>
-            <OrganizationFormDialog open={editingOrg} onOpenChange={setEditingOrg} organization={org} />
+            <OrganizationFormDialog
+              open={editingOrg}
+              onOpenChange={setEditingOrg}
+              organization={org}
+            />
             <ContactFormDialog
               open={contactForm !== null}
               onOpenChange={(open) => !open && setContactForm(null)}
@@ -157,7 +222,9 @@ function Organization({ id }: { id: number }) {
               open={deletingOrg}
               onOpenChange={setDeletingOrg}
               noun="organization"
-              loadMessage={async () => organizationDeleteMessage(await fetchDeleteImpact('organizations', org.id))}
+              loadMessage={async () =>
+                organizationDeleteMessage(await fetchDeleteImpact('organizations', org.id))
+              }
               onConfirm={async () => {
                 setDeleted(true);
                 try {
@@ -174,7 +241,9 @@ function Organization({ id }: { id: number }) {
               open={deletingContact !== null}
               onOpenChange={(open) => !open && setDeletingContact(null)}
               noun="contact"
-              loadMessage={async () => contactDeleteMessage(await fetchDeleteImpact('contacts', deletingContact!.id))}
+              loadMessage={async () =>
+                contactDeleteMessage(await fetchDeleteImpact('contacts', deletingContact!.id))
+              }
               onConfirm={async () => {
                 await removeContact.mutateAsync(deletingContact!.id);
                 notify.saved('Contact deleted');
@@ -184,7 +253,9 @@ function Organization({ id }: { id: number }) {
               open={deletingDeal !== null}
               onOpenChange={(open) => !open && setDeletingDeal(null)}
               noun="deal"
-              loadMessage={async () => dealDeleteMessage(await fetchDeleteImpact('deals', deletingDeal!.id))}
+              loadMessage={async () =>
+                dealDeleteMessage(await fetchDeleteImpact('deals', deletingDeal!.id))
+              }
               onConfirm={async () => {
                 await removeDeal.mutateAsync(deletingDeal!.id);
                 notify.saved('Deal deleted');

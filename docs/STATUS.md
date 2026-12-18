@@ -4,7 +4,7 @@ The MVP is built on the `mvp` branch, one stage at a time. It's built and its te
 
 ## How to run Accountable
 
-**Once, to set up:** install [Node.js](https://nodejs.org) 24 or later and [uv](https://docs.astral.sh/uv/getting-started/installation/). Use Google Chrome to open the app.
+**Once, to set up:** install [Node.js](https://nodejs.org) 24 or later and [uv](https://docs.astral.sh/uv/getting-started/installation/). Use Google Chrome to open the app. For `npm run check`, also install [gitleaks](https://github.com/gitleaks/gitleaks) (Windows: `winget install Gitleaks.Gitleaks`, Mac: `brew install gitleaks`) and open a new terminal.
 
 **To start it:** in the `accountable` folder, run
 
@@ -17,6 +17,7 @@ The first time, it installs the app's packages, which needs an internet connecti
 **Other commands:**
 
 - `npm test` runs every test: Vitest, then pytest, then Playwright in Chrome. It runs all three even if one fails, ends with a PASS/FAIL line for each, and fails if any test failed or a stray `.only` is left in. The tests use their own database and ports (8001 and 5174), so they never touch your data and can run while `npm run dev` is running.
+- `npm run check` runs every check before work is called done: Prettier, ESLint, tsc, ruff format, ruff check, ty, gitleaks and `npm test`. It runs them all even if one fails, ends with a PASS/FAIL line for each, and fails if any failed. `npm run check:quick` leaves out the end-to-end tests. `npm run format` fixes the formatting.
 - `npm run seed` replaces all your data with the sample data. It asks first, and changes nothing unless you type `yes`. `npm run seed -- --yes` doesn't ask.
 - The ports can be changed with `ACCOUNTABLE_API_PORT` (8000) and `ACCOUNTABLE_WEB_PORT` (5173), and the database with `DATABASE_URL`.
 
@@ -192,6 +193,29 @@ The branch was reviewed against `main` with `docs/REVIEW.md`, in three passes: b
 - `AGENTS.md` says to read `docs/spec.md` first, and to read only the current branch's folder in `docs/changes/`.
 - `docs/REVIEW.md` flags code that `docs/spec.md` doesn't describe, and points to the change's own `plan.md`.
 - No code changed.
+
+## Coding standards: done
+
+- `docs/STANDARDS.md` holds the student's coding guidelines. `AGENTS.md` points to it, and `docs/REVIEW.md` checks every change against it.
+
+## Enforced standards, `npm run check`: done
+
+`npm run check` passes in full: 158 Vitest tests, 154 pytest tests and 57 Playwright tests, with every other check clean.
+
+- **The checks:** `scripts/check.mjs` runs Prettier and ESLint (the recommended TypeScript, React Hooks and jsx-a11y rules), tsc, ruff format, ruff check, ty, gitleaks and the tests, with a complexity of at most 15 per function in both ESLint and ruff (C901). `scripts/steps.mjs` runs each step and prints the summary, for `npm test` too. `npm run format` runs Prettier and ruff format, at 100 columns. Prettier keeps each file's line endings, so a Windows checkout passes.
+- **gitleaks** scans the history of every branch and the working folder. `.gitleaks.toml` keeps the default rules and skips only what git ignores and never commits: `.env`, and installed or generated folders such as `.venv`, whose library code set off two false alarms.
+- **Coverage:** `npm test` now fails under 80% of lines, statements, functions or branches. The backend was at 96% already. The frontend went from 24% to 90% of statements and 82% of branches. The new tests render each page as a person reaches it, with `fakeServer` in `frontend/src/test/render.tsx` standing in for the backend at the network, and records from `frontend/src/test/fixtures.ts`. Only `src/main.tsx`, which only mounts the app, is left out.
+- **Pinned:** ESLint 9, since `eslint-plugin-jsx-a11y` doesn't support ESLint 10 yet.
+- **What the checks found, fixed without weakening any rule:**
+  - ESLint: functions over 15 in `DealForm` (40), `ContactForm` (24), `OrganizationForm`, `DataTable` and two in `Board`, now split into small named pieces. Refs read during render in `Dialog` and `Board`, a state change inside an effect in `ConfirmDelete`, `autoFocus` in four dialogs (Radix already focuses the first field), `aria-invalid` on the record picker's button (now a combobox), and the deal card's role, which dnd-kit sets but the linter can't see. `watch()` is now `useWatch`.
+  - ruff: `datetime.UTC`, import order, an unused import and a needless `.replace("Z", …)`.
+  - ty: the edit schemas' `# type: ignore` fields now have honest types (an edit may leave a field out, but can't clear it), inserts return their id with `RETURNING`, and `get_connection` is typed as a generator.
+  - The three existing suppressions are gone: two `eslint-disable` comments in `DataTable` and the `# noqa` imports of the CRM tables.
+  - Only one warning is left: TanStack Table's `useReactTable` can't be optimized by the React Compiler. It's a warning, and our code can't change it.
+- **Bugs the new tests found, now fixed:**
+  - Pressing Escape on a picked-up pipeline card didn't announce "Put … back" to screen readers, because the drag's starting place was cleared before dnd-kit asked for the announcement. The spec now says so too.
+  - Without `autoFocus`, the deal form, which opens on "Loading…" while its records load, would have left focus on the dialog. It now moves focus to Name once it's there.
+- `AGENTS.md` now says to run `npm run check`, and `docs/spec.md` and `docs/TECH_STACK.md` list the new commands.
 
 ## Next
 

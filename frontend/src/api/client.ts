@@ -53,7 +53,10 @@ export const serverStatus = {
 
 type Options = { method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'; body?: unknown };
 
-export async function apiRequest<T>(path: string, { method = 'GET', body }: Options = {}): Promise<T> {
+export async function apiRequest<T>(
+  path: string,
+  { method = 'GET', body }: Options = {},
+): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`/api${path}`, {
@@ -76,8 +79,12 @@ export async function apiRequest<T>(path: string, { method = 'GET', body }: Opti
 
   const data = text ? safeJson(text) : null;
   if (!response.ok) {
-    const detail = data && typeof data === 'object' ? (data as { detail?: unknown; errors?: Record<string, string> }) : {};
-    const message = typeof detail.detail === 'string' ? detail.detail : 'Something went wrong. Try again.';
+    const detail =
+      data && typeof data === 'object'
+        ? (data as { detail?: unknown; errors?: Record<string, string> })
+        : {};
+    const message =
+      typeof detail.detail === 'string' ? detail.detail : 'Something went wrong. Try again.';
     throw new ApiError(response.status, message, detail.errors ?? {});
   }
   return data as T;

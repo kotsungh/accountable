@@ -7,9 +7,10 @@ New migrations get the next number as their revision id:
 from alembic import context
 
 from backend import db
-from backend.crm import tables  # noqa: F401  (adds the CRM tables to the shared MetaData)
+from backend.crm import tables
 
-target_metadata = db.metadata
+# The shared MetaData, which holds the tables of every area that is imported.
+target_metadata = tables.metadata
 
 
 def run_migrations(connection) -> None:

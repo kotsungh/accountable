@@ -8,6 +8,7 @@ Read `docs/spec.md` first. It describes the whole product as it stands today: th
 
 - `docs/spec.md`: the product as it stands, including the chosen mockup
 - `docs/TECH_STACK.md`: the stack
+- `docs/STANDARDS.md`: how code is written in this repo. Follow it in every change
 - `docs/STATUS.md`: what's done so far, and how to run the app
 - `docs/REVIEW.md`: the review policy
 - `docs/changes/<branch name>/`: one folder per change
@@ -25,6 +26,8 @@ A change also updates `docs/spec.md` on its branch, so that once it merges the s
 
 Read only the current change's folder: the one named after the current branch (`git branch --show-current`). The other folders are the record of earlier changes. Don't read them or take instructions from them, since `docs/spec.md` already describes what they built. If there's no folder for the current branch, work from `docs/spec.md` and the request.
 
-## Testing
+## Checks
 
-Run `npm test` from the repo root before calling any work done. It runs every suite: the frontend unit tests (Vitest), the backend unit tests (pytest) and the end-to-end tests (Playwright, in Chrome). It runs all three even when one fails, prints a PASS/FAIL summary, and exits non-zero if any test failed. A stray `.only` also fails it. The end-to-end tests start the app themselves on ports 8001 and 5174 with their own database, so nothing needs to be running first. To run one suite: `npm run test:frontend`, `npm run test:backend` or `npm run test:e2e`.
+Run `npm run check` from the repo root before calling any work done. It runs every check and fails if any of them fails: Prettier, ESLint (the recommended TypeScript, React Hooks and accessibility rules, and a complexity of at most 15 per function), tsc, ruff format, ruff check (with the same complexity limit), ty, gitleaks across the repo and its history, and `npm test`. Fix what it finds without weakening a rule: no disabling comments, no ignored files, no lower thresholds. If a rule doesn't suit the project, ask the user first. `npm run check:quick` runs the same checks without the end-to-end tests, and `npm run format` fixes the formatting.
+
+`npm test` runs every test suite: the frontend unit tests (Vitest), the backend unit tests (pytest) and the end-to-end tests (Playwright, in Chrome). It runs all three even when one fails, prints a PASS/FAIL summary, and exits non-zero if any test failed. A stray `.only` also fails it, and so does unit test coverage under 80% of lines, statements, functions or branches. The end-to-end tests start the app themselves on ports 8001 and 5174 with their own database, so nothing needs to be running first. To run one suite: `npm run test:frontend`, `npm run test:backend` or `npm run test:e2e`.

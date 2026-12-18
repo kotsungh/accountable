@@ -1,5 +1,5 @@
 import * as RadixDialog from '@radix-ui/react-dialog';
-import { useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 
 type Props = {
   open: boolean;
@@ -16,14 +16,20 @@ type Props = {
  * A dialog over the page. Focus stays inside while it's open, Escape closes it, and focus goes
  * back to the element that opened it.
  */
-export function Dialog({ open, onOpenChange, title, description, children, wide, returnFocusTo }: Props) {
+export function Dialog({
+  open,
+  onOpenChange,
+  title,
+  description,
+  children,
+  wide,
+  returnFocusTo,
+}: Props) {
   const opener = useRef<HTMLElement | null>(null);
-  const wasOpen = useRef(false);
-  if (open && !wasOpen.current && typeof document !== 'undefined') {
-    const active = document.activeElement;
-    opener.current = active instanceof HTMLElement && active !== document.body ? active : null;
-  }
-  wasOpen.current = open;
+  // Runs before the dialog moves focus inside, so it sees the element that opened it.
+  useLayoutEffect(() => {
+    if (open) opener.current = focusedElement();
+  }, [open]);
 
   return (
     <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
@@ -39,7 +45,9 @@ export function Dialog({ open, onOpenChange, title, description, children, wide,
         >
           <RadixDialog.Title className="dialog__title">{title}</RadixDialog.Title>
           {description ? (
-            <RadixDialog.Description className="dialog__description">{description}</RadixDialog.Description>
+            <RadixDialog.Description className="dialog__description">
+              {description}
+            </RadixDialog.Description>
           ) : (
             <RadixDialog.Description className="visually-hidden">{title}</RadixDialog.Description>
           )}
@@ -48,4 +56,9 @@ export function Dialog({ open, onOpenChange, title, description, children, wide,
       </RadixDialog.Portal>
     </RadixDialog.Root>
   );
+}
+
+function focusedElement(): HTMLElement | null {
+  const active = document.activeElement;
+  return active instanceof HTMLElement && active !== document.body ? active : null;
 }

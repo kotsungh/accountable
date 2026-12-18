@@ -1,6 +1,6 @@
 """The database: the engine, the shared MetaData, the connection every route uses, and migrations."""
 
-from collections.abc import Iterator
+from collections.abc import Generator
 from typing import Annotated
 
 from fastapi import Depends
@@ -80,7 +80,7 @@ def dispose_engine() -> None:
     _engine_url = None
 
 
-def get_connection() -> Iterator[Connection]:
+def get_connection() -> Generator[Connection, None, None]:
     """The FastAPI dependency every route uses: one connection in one transaction per request.
 
     The transaction commits when the route returns, before the response is sent, and rolls back if

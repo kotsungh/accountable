@@ -30,13 +30,27 @@ export function Column({ stage, deals, figures, onAdd, onOpen, onMenuMove }: Pro
     <section className="column" aria-labelledby={headingId} data-stage={stage}>
       <div className="column__head">
         <div className="column__title">
-          <h2 id={headingId} className="chip" style={{ '--chip-tint': info.colors.tint, '--chip-ink': info.colors.ink } as CSSProperties}>
+          <h2
+            id={headingId}
+            className="chip"
+            style={
+              { '--chip-tint': info.colors.tint, '--chip-ink': info.colors.ink } as CSSProperties
+            }
+          >
             {info.label}
           </h2>
-          <span className="column__count num" aria-label={`${figures.count} ${figures.count === 1 ? 'deal' : 'deals'}`}>
+          <span
+            className="column__count num"
+            aria-label={`${figures.count} ${figures.count === 1 ? 'deal' : 'deals'}`}
+          >
             {figures.count}
           </span>
-          <button type="button" className="column__add" onClick={() => onAdd(stage)} aria-label={`Add deal at ${info.label}`}>
+          <button
+            type="button"
+            className="column__add"
+            onClick={() => onAdd(stage)}
+            aria-label={`Add deal at ${info.label}`}
+          >
             <Plus size={16} aria-hidden="true" />
           </button>
         </div>
@@ -51,10 +65,27 @@ export function Column({ stage, deals, figures, onAdd, onOpen, onMenuMove }: Pro
           )}
         </p>
       </div>
-      <div ref={setNodeRef} className={isOver && deals.length === 0 ? 'column__cards column__cards--over' : 'column__cards'} data-testid={`column-${stage}`}>
-        <SortableContext id={columnId(stage)} items={deals.map((d) => d.id)} strategy={verticalListSortingStrategy}>
+      <div
+        ref={setNodeRef}
+        className={
+          isOver && deals.length === 0 ? 'column__cards column__cards--over' : 'column__cards'
+        }
+        data-testid={`column-${stage}`}
+      >
+        <SortableContext
+          id={columnId(stage)}
+          items={deals.map((d) => d.id)}
+          strategy={verticalListSortingStrategy}
+        >
           {deals.map((deal, index) => (
-            <DealCard key={deal.id} deal={deal} index={index} count={deals.length} onOpen={onOpen} onMenuMove={onMenuMove} />
+            <DealCard
+              key={deal.id}
+              deal={deal}
+              index={index}
+              count={deals.length}
+              onOpen={onOpen}
+              onMenuMove={onMenuMove}
+            />
           ))}
         </SortableContext>
         {deals.length === 0 && <p className="column__empty">No deals</p>}

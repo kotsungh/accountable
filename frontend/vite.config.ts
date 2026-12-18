@@ -23,5 +23,13 @@ export default defineConfig({
     css: false,
     // A stray `.only` fails the run, so `npm test` never quietly skips tests.
     allowOnly: false,
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      // main.tsx only mounts the app, which the end-to-end tests cover.
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/test/**', 'src/main.tsx'],
+      reporter: ['text-summary', ['text', { skipFull: true }]],
+      thresholds: { lines: 80, statements: 80, functions: 80, branches: 80 },
+    },
   },
 });

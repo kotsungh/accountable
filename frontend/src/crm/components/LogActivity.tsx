@@ -12,7 +12,11 @@ export function LogActivity({ contactId, dealId }: { contactId?: number; dealId?
       submitLabel="Save"
       onSubmit={async (values) => {
         try {
-          await log.mutateAsync({ ...values, contact_id: contactId ?? null, deal_id: dealId ?? null });
+          await log.mutateAsync({
+            ...values,
+            contact_id: contactId ?? null,
+            deal_id: dealId ?? null,
+          });
           notify.saved('Activity logged');
         } catch (error) {
           notify.failed(error);

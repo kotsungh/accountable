@@ -13,14 +13,23 @@ def org(api):
 def test_a_stage_change_resets_the_probability_to_the_stages_usual_one(api, org):
     deal = api.deal(org["id"])
     assert deal["stage"] == "new" and deal["probability"] == 10
-    for stage, usual in [("qualified", 25), ("proposal", 50), ("negotiation", 75), ("won", 100), ("lost", 0), ("new", 10)]:
+    for stage, usual in [
+        ("qualified", 25),
+        ("proposal", 50),
+        ("negotiation", 75),
+        ("won", 100),
+        ("lost", 0),
+        ("new", 10),
+    ]:
         assert api.move(deal["id"], stage)["probability"] == usual
 
 
 def test_a_probability_set_by_hand_is_kept_until_the_stage_changes(api, org, client):
     deal = api.deal(org["id"], stage="proposal")
     api.ok(client.patch(f"/api/deals/{deal['id']}", json={"probability": 65}))
-    api.ok(client.patch(f"/api/deals/{deal['id']}", json={"name": "Renamed", "value_cents": 500_000}))
+    api.ok(
+        client.patch(f"/api/deals/{deal['id']}", json={"name": "Renamed", "value_cents": 500_000})
+    )
     assert api.deal_now(deal["id"])["probability"] == 65
     api.move(deal["id"], "proposal", index=0)  # a move within the column isn't a stage change
     assert api.deal_now(deal["id"])["probability"] == 65
@@ -45,7 +54,13 @@ def test_a_moved_deal_lands_at_the_top_when_no_place_is_chosen(api, org):
 
 @pytest.mark.parametrize(
     "index, expected",
-    [(0, ["X", "C", "B", "A"]), (1, ["C", "X", "B", "A"]), (2, ["C", "B", "X", "A"]), (3, ["C", "B", "A", "X"]), (99, ["C", "B", "A", "X"])],
+    [
+        (0, ["X", "C", "B", "A"]),
+        (1, ["C", "X", "B", "A"]),
+        (2, ["C", "B", "X", "A"]),
+        (3, ["C", "B", "A", "X"]),
+        (99, ["C", "B", "A", "X"]),
+    ],
 )
 def test_a_deal_lands_at_the_chosen_place_and_the_others_make_room(api, org, index, expected):
     for name in ["A", "B", "C"]:
@@ -120,7 +135,9 @@ def test_won_makes_the_main_contact_a_customer_with_one_entry(api, org):
     deal = api.deal(org["id"], contact_id=contact["id"], stage="negotiation")
     api.move(deal["id"], "won")
     assert api.get(f"/contacts/{contact['id']}")["status"] == "customer"
-    status_entries = [e for e in api.timeline("contacts", contact["id"]) if e["kind"] == "status_change"]
+    status_entries = [
+        e for e in api.timeline("contacts", contact["id"]) if e["kind"] == "status_change"
+    ]
     assert len(status_entries) == 1
     entry = status_entries[0]
     assert entry["description"] == "Status changed from Lead to Customer"
@@ -140,7 +157,9 @@ def test_won_does_nothing_to_a_contact_who_is_already_a_customer(api, org):
     contact = api.contact(status="customer")
     deal = api.deal(org["id"], contact_id=contact["id"])
     api.move(deal["id"], "won")
-    assert [e for e in api.timeline("contacts", contact["id"]) if e["kind"] == "status_change"] == []
+    assert [
+        e for e in api.timeline("contacts", contact["id"]) if e["kind"] == "status_change"
+    ] == []
 
 
 def test_won_with_no_main_contact_changes_no_contact(api, org):
@@ -157,7 +176,10 @@ def test_the_contact_stays_a_customer_if_the_deal_leaves_won(api, org):
     api.move(deal["id"], "negotiation")
     assert api.get(f"/contacts/{contact['id']}")["status"] == "customer"
     api.move(deal["id"], "won")
-    assert len([e for e in api.timeline("contacts", contact["id"]) if e["kind"] == "status_change"]) == 1
+    assert (
+        len([e for e in api.timeline("contacts", contact["id"]) if e["kind"] == "status_change"])
+        == 1
+    )
 
 
 def test_the_lost_reason_is_saved_and_appears_in_the_entry(api, org):
@@ -165,8 +187,14 @@ def test_the_lost_reason_is_saved_and_appears_in_the_entry(api, org):
     moved = api.move(deal["id"], "lost", lost_reason="  chose a cheaper supplier ")
     assert moved["lost_reason"] == "chose a cheaper supplier"
     entry = api.timeline("deals", deal["id"])[0]
-    assert entry["description"] == "Moved from Negotiation to Lost. Reason: chose a cheaper supplier"
-    assert (entry["kind"], entry["from_value"], entry["to_value"]) == ("stage_change", "negotiation", "lost")
+    assert (
+        entry["description"] == "Moved from Negotiation to Lost. Reason: chose a cheaper supplier"
+    )
+    assert (entry["kind"], entry["from_value"], entry["to_value"]) == (
+        "stage_change",
+        "negotiation",
+        "lost",
+    )
 
 
 def test_a_blank_reason_writes_the_entry_without_one(api, org):
@@ -180,7 +208,10 @@ def test_the_reason_is_cleared_on_leaving_lost_and_the_timeline_keeps_it(api, or
     api.move(deal["id"], "lost", lost_reason="Budget moved to next year")
     assert api.move(deal["id"], "qualified")["lost_reason"] is None
     descriptions = [e["description"] for e in api.timeline("deals", deal["id"])]
-    assert descriptions == ["Moved from Lost to Qualified", "Moved from New to Lost. Reason: Budget moved to next year"]
+    assert descriptions == [
+        "Moved from Lost to Qualified",
+        "Moved from New to Lost. Reason: Budget moved to next year",
+    ]
 
 
 def test_a_reason_given_for_an_open_stage_is_ignored(api, org):
@@ -197,7 +228,9 @@ def test_each_stage_change_writes_one_entry(api, org):
     assert descriptions == ["Moved from Qualified to Proposal", "Moved from New to Qualified"]
 
 
-def test_a_deal_created_at_won_makes_its_contact_a_customer_and_writes_no_moved_entry(api, org, fixed_clock):
+def test_a_deal_created_at_won_makes_its_contact_a_customer_and_writes_no_moved_entry(
+    api, org, fixed_clock
+):
     contact = api.contact()
     deal = api.deal(org["id"], contact_id=contact["id"], stage="won")
     assert deal["probability"] == 100 and deal["furthest_stage"] == "won"
@@ -209,7 +242,11 @@ def test_a_deal_created_at_won_makes_its_contact_a_customer_and_writes_no_moved_
 
 def test_a_deal_created_at_lost_can_have_a_reason(api, org):
     deal = api.deal(org["id"], stage="lost", lost_reason="Went quiet", probability=40)
-    assert (deal["lost_reason"], deal["probability"], deal["furthest_stage"]) == ("Went quiet", 0, "new")
+    assert (deal["lost_reason"], deal["probability"], deal["furthest_stage"]) == (
+        "Went quiet",
+        0,
+        "new",
+    )
     assert api.timeline("deals", deal["id"]) == []
 
 

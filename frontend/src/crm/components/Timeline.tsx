@@ -56,14 +56,24 @@ export function Timeline({ entries, showDeal, emptyMessage = 'Nothing logged yet
         {entries.map((entry) => {
           const badge = entry.follow_up_state ? FOLLOW_UP_BADGE[entry.follow_up_state] : null;
           return (
-            <li key={entry.id} className={entry.is_system ? 'timeline__entry timeline__entry--system' : 'timeline__entry'}>
-              <span className="timeline__icon" style={entry.is_system ? systemIconStyle(entry) : undefined}>
+            <li
+              key={entry.id}
+              className={
+                entry.is_system ? 'timeline__entry timeline__entry--system' : 'timeline__entry'
+              }
+            >
+              <span
+                className="timeline__icon"
+                style={entry.is_system ? systemIconStyle(entry) : undefined}
+              >
                 <KindIcon kind={entry.kind} />
               </span>
               <div className="timeline__body">
                 <p className="timeline__text">{entry.description}</p>
                 <p className="timeline__meta">
-                  <span className="visually-hidden">{entry.is_system ? 'Written by Accountable. ' : `${entry.kind}. `}</span>
+                  <span className="visually-hidden">
+                    {entry.is_system ? 'Written by Accountable. ' : `${entry.kind}. `}
+                  </span>
                   <time dateTime={entry.occurred_at}>{formatDateTime(entry.occurred_at)}</time>
                   {showDeal && entry.deal_id && entry.deal_name && (
                     <>
@@ -90,7 +100,10 @@ export function Timeline({ entries, showDeal, emptyMessage = 'Nothing logged yet
                       onClick={() =>
                         update.mutate(
                           { id: entry.id, values: { follow_up_done: true } },
-                          { onSuccess: () => notify.saved('Follow-up marked done'), onError: notify.failed },
+                          {
+                            onSuccess: () => notify.saved('Follow-up marked done'),
+                            onError: notify.failed,
+                          },
                         )
                       }
                       aria-label={`Mark done: ${entry.description}`}
@@ -98,10 +111,20 @@ export function Timeline({ entries, showDeal, emptyMessage = 'Nothing logged yet
                       Mark done
                     </Button>
                   )}
-                  <button type="button" className="icon-button" onClick={() => setEditing(entry)} aria-label={`Edit activity: ${entry.description}`}>
+                  <button
+                    type="button"
+                    className="icon-button"
+                    onClick={() => setEditing(entry)}
+                    aria-label={`Edit activity: ${entry.description}`}
+                  >
                     <Pencil size={15} aria-hidden="true" />
                   </button>
-                  <button type="button" className="icon-button" onClick={() => setDeleting(entry)} aria-label={`Delete activity: ${entry.description}`}>
+                  <button
+                    type="button"
+                    className="icon-button"
+                    onClick={() => setDeleting(entry)}
+                    aria-label={`Delete activity: ${entry.description}`}
+                  >
                     <Trash2 size={15} aria-hidden="true" />
                   </button>
                 </div>
@@ -110,7 +133,12 @@ export function Timeline({ entries, showDeal, emptyMessage = 'Nothing logged yet
           );
         })}
       </ol>
-      <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)} title="Edit activity" wide>
+      <Dialog
+        open={editing !== null}
+        onOpenChange={(open) => !open && setEditing(null)}
+        title="Edit activity"
+        wide
+      >
         {editing && (
           <ActivityForm
             activity={editing}

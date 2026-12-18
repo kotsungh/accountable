@@ -47,13 +47,20 @@ function Contact({ id }: { id: number }) {
                 <>
                   {contact.job_title && <span>{contact.job_title}</span>}
                   {contact.organization_id ? (
-                    <Link to={`/organizations/${contact.organization_id}`}>{contact.organization_name}</Link>
+                    <Link to={`/organizations/${contact.organization_id}`}>
+                      {contact.organization_name}
+                    </Link>
                   ) : (
                     <span>No organization</span>
                   )}
                 </>
               }
-              actions={<RecordHeaderActions onEdit={() => setEditing(true)} onDelete={() => setDeleting(true)} />}
+              actions={
+                <RecordHeaderActions
+                  onEdit={() => setEditing(true)}
+                  onDelete={() => setDeleting(true)}
+                />
+              }
             />
             <div className="record-grid">
               <div className="record-side">
@@ -61,7 +68,13 @@ function Contact({ id }: { id: number }) {
                   <dl className="details">
                     <div>
                       <dt>Email</dt>
-                      <dd>{contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : <span className="muted">None</span>}</dd>
+                      <dd>
+                        {contact.email ? (
+                          <a href={`mailto:${contact.email}`}>{contact.email}</a>
+                        ) : (
+                          <span className="muted">None</span>
+                        )}
+                      </dd>
                     </div>
                     <div>
                       <dt>Phone</dt>
@@ -69,7 +82,9 @@ function Contact({ id }: { id: number }) {
                     </div>
                     <div>
                       <dt>Notes</dt>
-                      <dd className="notes">{contact.notes ?? <span className="muted">No notes yet.</span>}</dd>
+                      <dd className="notes">
+                        {contact.notes ?? <span className="muted">No notes yet.</span>}
+                      </dd>
                     </div>
                   </dl>
                 </Panel>
@@ -86,7 +101,9 @@ function Contact({ id }: { id: number }) {
                           </div>
                           <div className="deal-list__meta">
                             <span className="num">{formatMoney(deal.value_cents)}</span>
-                            <span className={deal.is_late ? 'num late-text' : 'num muted'}>{formatDate(deal.close_date)}</span>
+                            <span className={deal.is_late ? 'num late-text' : 'num muted'}>
+                              {formatDate(deal.close_date)}
+                            </span>
                             {deal.is_late && <LateBadge />}
                           </div>
                         </li>
@@ -95,10 +112,16 @@ function Contact({ id }: { id: number }) {
                   )}
                 </Panel>
               </div>
-              <Panel title="Timeline" subtitle="Including their deals, newest first" className="record-main">
+              <Panel
+                title="Timeline"
+                subtitle="Including their deals, newest first"
+                className="record-main"
+              >
                 <h3 className="log-heading">Log activity</h3>
                 <LogActivity contactId={contact.id} />
-                <QueryState query={timeline}>{(entries) => <Timeline entries={entries} showDeal />}</QueryState>
+                <QueryState query={timeline}>
+                  {(entries) => <Timeline entries={entries} showDeal />}
+                </QueryState>
               </Panel>
             </div>
             <ContactFormDialog open={editing} onOpenChange={setEditing} contact={contact} />
@@ -106,7 +129,9 @@ function Contact({ id }: { id: number }) {
               open={deleting}
               onOpenChange={setDeleting}
               noun="contact"
-              loadMessage={async () => contactDeleteMessage(await fetchDeleteImpact('contacts', contact.id))}
+              loadMessage={async () =>
+                contactDeleteMessage(await fetchDeleteImpact('contacts', contact.id))
+              }
               onConfirm={async () => {
                 setDeleted(true);
                 try {

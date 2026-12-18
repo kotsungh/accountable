@@ -3,7 +3,14 @@ from sqlalchemy import delete, insert, update
 
 from backend import clock
 from backend.crm import queries
-from backend.crm.schemas import Activity, ContactCreate, ContactDetail, ContactRow, ContactUpdate, DeleteImpact
+from backend.crm.schemas import (
+    Activity,
+    ContactCreate,
+    ContactDetail,
+    ContactRow,
+    ContactUpdate,
+    DeleteImpact,
+)
 from backend.crm.tables import contacts
 from backend.db import Conn
 from backend.errors import FieldError
@@ -23,7 +30,9 @@ def _found(conn, contact_id: int) -> dict:
 def _check_organization(conn, values: dict) -> None:
     org_id = values.get("organization_id")
     if org_id is not None and not queries.organization_exists(conn, org_id):
-        raise FieldError("organization_id", "Choose an organization from the list, or leave it empty")
+        raise FieldError(
+            "organization_id", "Choose an organization from the list, or leave it empty"
+        )
 
 
 @router.get("", response_model=list[ContactRow])
@@ -36,7 +45,9 @@ def create_contact(body: ContactCreate, conn: Conn):
     values = body.model_dump()
     _check_organization(conn, values)
     now = clock.utc_now()
-    contact_id = conn.execute(insert(contacts).values(**values, created_at=now, updated_at=now)).inserted_primary_key[0]
+    contact_id = conn.execute(
+        insert(contacts).values(**values, created_at=now, updated_at=now).returning(contacts.c.id)
+    ).scalar_one()
     return _found(conn, contact_id)
 
 
@@ -51,7 +62,11 @@ def update_contact(contact_id: int, body: ContactUpdate, conn: Conn):
     changes = body.changes()
     _check_organization(conn, changes)
     if changes:
-        conn.execute(update(contacts).where(contacts.c.id == contact_id).values(**changes, updated_at=clock.utc_now()))
+        conn.execute(
+            update(contacts)
+            .where(contacts.c.id == contact_id)
+            .values(**changes, updated_at=clock.utc_now())
+        )
     return _found(conn, contact_id)
 
 

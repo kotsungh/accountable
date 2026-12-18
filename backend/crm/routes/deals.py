@@ -20,7 +20,9 @@ def _found(conn, deal_id: int) -> dict:
 
 
 def _check_links(conn, values: dict) -> None:
-    if "organization_id" in values and not queries.organization_exists(conn, values["organization_id"]):
+    if "organization_id" in values and not queries.organization_exists(
+        conn, values["organization_id"]
+    ):
         raise FieldError("organization_id", "Choose an organization")
     contact_id = values.get("contact_id")
     if contact_id is not None and not queries.contact_exists(conn, contact_id):

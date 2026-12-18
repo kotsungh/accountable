@@ -1,6 +1,6 @@
 import { addDays, format } from 'date-fns';
-import { useId, useMemo, useRef } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { useEffect, useId, useMemo } from 'react';
+import { Controller, useForm, useWatch, type UseFormRegisterReturn } from 'react-hook-form';
 import { ApiError } from '../../api/client';
 import { Button } from '../../components/Button';
 import { Dialog } from '../../components/Dialog';
@@ -16,7 +16,14 @@ import type { Deal, Stage } from '../types';
 export const NEW_DEAL_CLOSE_DAYS = 30;
 
 /** The fields the form shows an error under. A server error on any other field is shown as a message. */
-const SHOWN_ERRORS = ['name', 'organization_id', 'contact_id', 'value', 'probability', 'close_date'] as const;
+const SHOWN_ERRORS = [
+  'name',
+  'organization_id',
+  'contact_id',
+  'value',
+  'probability',
+  'close_date',
+] as const;
 
 type Values = {
   name: string;
@@ -36,7 +43,12 @@ type FormProps = {
   deal?: Deal | null;
   defaults?: DealDefaults;
   organizations: { id: number; name: string }[];
-  contacts: { id: number; name: string; organization_id: number | null; job_title?: string | null }[];
+  contacts: {
+    id: number;
+    name: string;
+    organization_id: number | null;
+    job_title?: string | null;
+  }[];
   onSubmit: (values: DealInput) => Promise<void>;
   onCancel: () => void;
   today?: Date;
@@ -59,71 +71,160 @@ function wholeDollars(value: string): true | string {
 
 function probabilityCheck(value: string): true | string {
   const number = Number(value);
-  return value.trim() && Number.isInteger(number) && number >= 0 && number <= 100 ? true : 'Enter a probability from 0 to 100';
+  return value.trim() && Number.isInteger(number) && number >= 0 && number <= 100
+    ? true
+    : 'Enter a probability from 0 to 100';
+}
+
+/** The two dates a close date starts at, as yyyy-MM-dd. */
+type StartDates = { closed: string; open: string };
+
+function startDates(today: Date): StartDates {
+  return {
+    closed: format(today, 'yyyy-MM-dd'),
+    open: format(addDays(today, NEW_DEAL_CLOSE_DAYS), 'yyyy-MM-dd'),
+  };
+}
+
+function startingValues(
+  deal: Deal | null | undefined,
+  defaults: DealDefaults | undefined,
+  dates: StartDates,
+): Values {
+  if (deal) {
+    return {
+      name: deal.name,
+      organization_id: deal.organization_id,
+      contact_id: deal.contact_id,
+      stage: deal.stage,
+      value: String(centsToDollars(deal.value_cents)),
+      probability: String(deal.probability ?? usualProbability(deal.stage)),
+      close_date: deal.close_date,
+      lost_reason: deal.lost_reason ?? '',
+      notes: deal.notes ?? '',
+    };
+  }
+  const stage = defaults?.stage ?? 'new';
+  return {
+    name: '',
+    organization_id: defaults?.organization_id ?? null,
+    contact_id: defaults?.contact_id ?? null,
+    stage,
+    value: '',
+    probability: String(usualProbability(stage)),
+    close_date: isOpenStage(stage) ? dates.open : dates.closed,
+    lost_reason: '',
+    notes: '',
+  };
+}
+
+function toInput(values: Values): DealInput {
+  const closed = !isOpenStage(values.stage);
+  return {
+    name: values.name.trim(),
+    organization_id: values.organization_id as number,
+    contact_id: values.contact_id,
+    stage: values.stage,
+    value_cents: dollarsToCents(Number(values.value)),
+    probability: closed ? null : Number(values.probability),
+    close_date: values.close_date,
+    lost_reason: values.stage === 'lost' ? blank(values.lost_reason) : null,
+    notes: blank(values.notes),
+  };
+}
+
+/**
+ * The close date after a stage change, or null to keep it. A deal that becomes won or lost closes
+ * today, as the server will record. A new deal taken back to an open stage gets the usual 30 days.
+ */
+function closeDateAfterMove(
+  from: Stage,
+  to: Stage,
+  isNewDeal: boolean,
+  dates: StartDates,
+): string | null {
+  if (!isOpenStage(to) && isOpenStage(from)) return dates.closed;
+  if (isOpenStage(to) && !isOpenStage(from) && isNewDeal) return dates.open;
+  return null;
+}
+
+/** Contacts at the chosen organization first, then everyone else. */
+function contactOptionsFor(
+  contacts: FormProps['contacts'],
+  organizations: FormProps['organizations'],
+  organizationId: number | null,
+): PickerOption[] {
+  const isAtOrg = (c: FormProps['contacts'][number]) =>
+    organizationId !== null && c.organization_id === organizationId;
+  const orgName = organizations.find((o) => o.id === organizationId)?.name;
+  const atOrg = contacts.filter(isAtOrg);
+  const others = contacts.filter((c) => !isAtOrg(c));
+  const option = (c: FormProps['contacts'][number], group?: string) => ({
+    id: c.id,
+    label: c.name,
+    hint: c.job_title,
+    group,
+  });
+  return [
+    ...atOrg.map((c) => option(c, `At ${orgName}`)),
+    ...others.map((c) => option(c, atOrg.length ? 'Other contacts' : undefined)),
+  ];
 }
 
 /** The deal form. Values are entered in whole dollars and sent as cents. */
-export function DealForm({ deal, defaults, organizations, contacts, onSubmit, onCancel, today = new Date() }: FormProps) {
+export function DealForm({
+  deal,
+  defaults,
+  organizations,
+  contacts,
+  onSubmit,
+  onCancel,
+  today = new Date(),
+}: FormProps) {
   const id = useId();
   const notify = useNotify();
-  const startStage = deal?.stage ?? defaults?.stage ?? 'new';
-  const todayDate = format(today, 'yyyy-MM-dd');
-  const openCloseDate = format(addDays(today, NEW_DEAL_CLOSE_DAYS), 'yyyy-MM-dd');
+  const dates = startDates(today);
   const {
     register,
     control,
     handleSubmit,
     setValue,
     setError,
-    watch,
+    setFocus,
     formState: { errors, isSubmitting },
-  } = useForm<Values>({
-    defaultValues: {
-      name: deal?.name ?? '',
-      organization_id: deal?.organization_id ?? defaults?.organization_id ?? null,
-      contact_id: deal ? deal.contact_id : (defaults?.contact_id ?? null),
-      stage: startStage,
-      value: deal ? String(centsToDollars(deal.value_cents)) : '',
-      probability: String(deal?.probability ?? usualProbability(startStage)),
-      close_date: deal?.close_date ?? (isOpenStage(startStage) ? openCloseDate : todayDate),
-      lost_reason: deal?.lost_reason ?? '',
-      notes: deal?.notes ?? '',
-    },
-  });
+  } = useForm<Values>({ defaultValues: startingValues(deal, defaults, dates) });
 
-  const stage = watch('stage');
-  const previousStage = useRef<Stage>(startStage);
-  const organizationId = watch('organization_id');
+  // The dialog opens on "Loading…" while the records for the pickers load, so the first field
+  // takes focus itself once the form is there.
+  useEffect(() => setFocus('name'), [setFocus]);
+
+  const stage = useWatch({ control, name: 'stage' });
+  const organizationId = useWatch({ control, name: 'organization_id' });
   const open = isOpenStage(stage);
 
-  const orgOptions: PickerOption[] = useMemo(() => organizations.map((o) => ({ id: o.id, label: o.name })), [organizations]);
-  const contactOptions: PickerOption[] = useMemo(() => {
-    const orgName = organizations.find((o) => o.id === organizationId)?.name;
-    const atOrg = contacts.filter((c) => organizationId !== null && c.organization_id === organizationId);
-    const others = contacts.filter((c) => !(organizationId !== null && c.organization_id === organizationId));
-    return [
-      ...atOrg.map((c) => ({ id: c.id, label: c.name, hint: c.job_title, group: `At ${orgName}` })),
-      ...others.map((c) => ({ id: c.id, label: c.name, hint: c.job_title, group: atOrg.length ? 'Other contacts' : undefined })),
-    ];
-  }, [contacts, organizations, organizationId]);
+  const orgOptions: PickerOption[] = useMemo(
+    () => organizations.map((o) => ({ id: o.id, label: o.name })),
+    [organizations],
+  );
+  const contactOptions = useMemo(
+    () => contactOptionsFor(contacts, organizations, organizationId),
+    [contacts, organizations, organizationId],
+  );
+
+  // `stage` is still the stage before this change: the form renders again after it.
+  function changeStage(next: Stage) {
+    setValue('probability', String(usualProbability(next)));
+    const closeDate = closeDateAfterMove(stage, next, !deal, dates);
+    if (closeDate) setValue('close_date', closeDate);
+  }
 
   const submit = handleSubmit(async (values) => {
-    const closed = !isOpenStage(values.stage);
-    const body: DealInput = {
-      name: values.name.trim(),
-      organization_id: values.organization_id as number,
-      contact_id: values.contact_id,
-      stage: values.stage,
-      value_cents: dollarsToCents(Number(values.value)),
-      probability: closed ? null : Number(values.probability),
-      close_date: values.close_date,
-      lost_reason: values.stage === 'lost' ? blank(values.lost_reason) : null,
-      notes: blank(values.notes),
-    };
     try {
-      await onSubmit(body);
+      await onSubmit(toInput(values));
     } catch (error) {
-      const handled = error instanceof ApiError && applyServerErrors(error.fieldErrors, setError, SHOWN_ERRORS, { value_cents: 'value' });
+      const handled =
+        error instanceof ApiError &&
+        applyServerErrors(error.fieldErrors, setError, SHOWN_ERRORS, { value_cents: 'value' });
       if (!handled) notify.failed(error);
     }
   });
@@ -134,12 +235,19 @@ export function DealForm({ deal, defaults, organizations, contacts, onSubmit, on
         <Field id={`${id}-name`} label="Name" required error={errors.name?.message} full>
           <input
             {...fieldAria(`${id}-name`, errors.name?.message, undefined, true)}
-            {...register('name', { validate: (v) => (v.trim() ? true : 'Enter a name'), maxLength: { value: 200, message: 'Keep the name to 200 characters or fewer' } })}
+            {...register('name', {
+              validate: (v) => (v.trim() ? true : 'Enter a name'),
+              maxLength: { value: 200, message: 'Keep the name to 200 characters or fewer' },
+            })}
             autoComplete="off"
-            autoFocus
           />
         </Field>
-        <Field id={`${id}-org`} label="Organization" required error={errors.organization_id?.message}>
+        <Field
+          id={`${id}-org`}
+          label="Organization"
+          required
+          error={errors.organization_id?.message}
+        >
           <Controller
             control={control}
             name="organization_id"
@@ -182,15 +290,7 @@ export function DealForm({ deal, defaults, organizations, contacts, onSubmit, on
           <select
             id={`${id}-stage`}
             {...register('stage', {
-              onChange: (event) => {
-                const next = event.target.value as Stage;
-                setValue('probability', String(usualProbability(next)));
-                // A deal that becomes won or lost closes today, as the server will record. A new
-                // deal taken back to an open stage gets the usual 30 days again.
-                if (!isOpenStage(next) && isOpenStage(previousStage.current)) setValue('close_date', todayDate);
-                else if (isOpenStage(next) && !isOpenStage(previousStage.current) && !deal) setValue('close_date', openCloseDate);
-                previousStage.current = next;
-              },
+              onChange: (event) => changeStage(event.target.value as Stage),
             })}
           >
             {STAGES.map((s) => (
@@ -200,7 +300,12 @@ export function DealForm({ deal, defaults, organizations, contacts, onSubmit, on
             ))}
           </select>
         </Field>
-        <Field id={`${id}-value`} label="Value in US dollars" required error={errors.value?.message}>
+        <Field
+          id={`${id}-value`}
+          label="Value in US dollars"
+          required
+          error={errors.value?.message}
+        >
           <div className="input-prefix">
             <span aria-hidden="true">$</span>
             <input
@@ -213,27 +318,20 @@ export function DealForm({ deal, defaults, organizations, contacts, onSubmit, on
             />
           </div>
         </Field>
-        <Field
+        <ProbabilityField
           id={`${id}-probability`}
-          label="Probability %"
+          stage={stage}
           error={errors.probability?.message}
-          hint={open ? undefined : `Fixed at ${usualProbability(stage)}% for ${stage === 'won' ? 'won' : 'lost'} deals`}
+          registration={register('probability', {
+            validate: (v) => (!isOpenStage(stage) ? true : probabilityCheck(v)),
+          })}
+        />
+        <Field
+          id={`${id}-close`}
+          label={open ? 'Expected close date' : 'Close date'}
+          required
+          error={errors.close_date?.message}
         >
-          <div className="input-prefix input-suffix">
-            <input
-              {...fieldAria(`${id}-probability`, errors.probability?.message, open ? undefined : 'fixed')}
-              type="number"
-              inputMode="numeric"
-              min={0}
-              max={100}
-              step={1}
-              readOnly={!open}
-              {...register('probability', { validate: (v) => (!isOpenStage(stage) ? true : probabilityCheck(v)) })}
-            />
-            <span aria-hidden="true">%</span>
-          </div>
-        </Field>
-        <Field id={`${id}-close`} label={open ? 'Expected close date' : 'Close date'} required error={errors.close_date?.message}>
           <input
             {...fieldAria(`${id}-close`, errors.close_date?.message, undefined, true)}
             type="date"
@@ -242,7 +340,11 @@ export function DealForm({ deal, defaults, organizations, contacts, onSubmit, on
         </Field>
         {stage === 'lost' && (
           <Field id={`${id}-reason`} label="Lost reason" hint="Optional">
-            <input {...fieldAria(`${id}-reason`, undefined, 'Optional')} {...register('lost_reason')} autoComplete="off" />
+            <input
+              {...fieldAria(`${id}-reason`, undefined, 'Optional')}
+              {...register('lost_reason')}
+              autoComplete="off"
+            />
           </Field>
         )}
         <Field id={`${id}-notes`} label="Notes" full>
@@ -259,6 +361,39 @@ export function DealForm({ deal, defaults, organizations, contacts, onSubmit, on
   );
 }
 
+/** The probability, which the stage fills in, and which is fixed for won and lost deals. */
+function ProbabilityField({
+  id,
+  stage,
+  error,
+  registration,
+}: {
+  id: string;
+  stage: Stage;
+  error?: string;
+  registration: UseFormRegisterReturn;
+}) {
+  const open = isOpenStage(stage);
+  const hint = open ? undefined : `Fixed at ${usualProbability(stage)}% for ${stage} deals`;
+  return (
+    <Field id={id} label="Probability %" error={error} hint={hint}>
+      <div className="input-prefix input-suffix">
+        <input
+          {...fieldAria(id, error, open ? undefined : 'fixed')}
+          type="number"
+          inputMode="numeric"
+          min={0}
+          max={100}
+          step={1}
+          readOnly={!open}
+          {...registration}
+        />
+        <span aria-hidden="true">%</span>
+      </div>
+    </Field>
+  );
+}
+
 type DialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -268,15 +403,45 @@ type DialogProps = {
   returnFocusTo?: () => HTMLElement | null | undefined;
 };
 
-export function DealFormDialog({ open, onOpenChange, deal, defaults, onSaved, returnFocusTo }: DialogProps) {
+export function DealFormDialog({
+  open,
+  onOpenChange,
+  deal,
+  defaults,
+  onSaved,
+  returnFocusTo,
+}: DialogProps) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title={deal ? 'Edit deal' : 'New deal'} wide returnFocusTo={returnFocusTo}>
-      {open && <ConnectedDealForm deal={deal} defaults={defaults} onDone={() => onOpenChange(false)} onSaved={onSaved} />}
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={deal ? 'Edit deal' : 'New deal'}
+      wide
+      returnFocusTo={returnFocusTo}
+    >
+      {open && (
+        <ConnectedDealForm
+          deal={deal}
+          defaults={defaults}
+          onDone={() => onOpenChange(false)}
+          onSaved={onSaved}
+        />
+      )}
     </Dialog>
   );
 }
 
-function ConnectedDealForm({ deal, defaults, onDone, onSaved }: { deal?: Deal | null; defaults?: DealDefaults; onDone: () => void; onSaved?: (id: number) => void }) {
+function ConnectedDealForm({
+  deal,
+  defaults,
+  onDone,
+  onSaved,
+}: {
+  deal?: Deal | null;
+  defaults?: DealDefaults;
+  onDone: () => void;
+  onSaved?: (id: number) => void;
+}) {
   const notify = useNotify();
   const organizations = useOrganizations();
   const contacts = useContacts();

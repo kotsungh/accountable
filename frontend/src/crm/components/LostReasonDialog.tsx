@@ -42,7 +42,6 @@ export function LostReasonDialog({ open, dealName, onDone, returnFocusTo }: Prop
             onChange={(event) => setReason(event.target.value)}
             placeholder="Such as: chose a cheaper supplier"
             autoComplete="off"
-            autoFocus
           />
         </div>
         <div className="dialog__footer">

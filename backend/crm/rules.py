@@ -20,7 +20,14 @@ OPEN_STAGES: tuple[str, ...] = ("new", "qualified", "proposal", "negotiation")
 CLOSED_STAGES: tuple[str, ...] = ("won", "lost")
 FUNNEL_STAGES: tuple[str, ...] = ("new", "qualified", "proposal", "negotiation", "won")
 
-USUAL_PROBABILITY = {"new": 10, "qualified": 25, "proposal": 50, "negotiation": 75, "won": 100, "lost": 0}
+USUAL_PROBABILITY = {
+    "new": 10,
+    "qualified": 25,
+    "proposal": 50,
+    "negotiation": 75,
+    "won": 100,
+    "lost": 0,
+}
 STAGE_LABELS = {
     "new": "New",
     "qualified": "Qualified",
@@ -101,7 +108,9 @@ def clean_reason(reason: str | None) -> str | None:
 def _column(conn: Connection, stage: str, exclude_id: int | None):
     return conn.execute(
         select(deals.c.id, deals.c.position, deals.c.close_date)
-        .where(deals.c.stage == stage, *([deals.c.id != exclude_id] if exclude_id is not None else []))
+        .where(
+            deals.c.stage == stage, *([deals.c.id != exclude_id] if exclude_id is not None else [])
+        )
         .order_by(deals.c.position, deals.c.id)
     ).all()
 
@@ -163,11 +172,15 @@ def make_customer(conn: Connection, contact_id: int | None, at: datetime) -> Non
     """A won deal's main contact becomes a customer, with a "Status changed" entry on them."""
     if contact_id is None:
         return
-    status = conn.execute(select(contacts.c.status).where(contacts.c.id == contact_id)).scalar_one_or_none()
+    status = conn.execute(
+        select(contacts.c.status).where(contacts.c.id == contact_id)
+    ).scalar_one_or_none()
     if status is None or status == "customer":
         return
     conn.execute(
-        update(contacts).where(contacts.c.id == contact_id).values(status="customer", updated_at=clock.utc_now())
+        update(contacts)
+        .where(contacts.c.id == contact_id)
+        .values(status="customer", updated_at=clock.utc_now())
     )
     _write_entry(
         conn,
@@ -227,7 +240,15 @@ def move_deal(
     description = f"Moved from {STAGE_LABELS[old]} to {STAGE_LABELS[stage]}"
     if reason:
         description += f". Reason: {reason}"
-    _write_entry(conn, at=at, kind="stage_change", deal_id=deal_id, description=description, from_value=old, to_value=stage)
+    _write_entry(
+        conn,
+        at=at,
+        kind="stage_change",
+        deal_id=deal_id,
+        description=description,
+        from_value=old,
+        to_value=stage,
+    )
 
     if stage == "won":
         make_customer(conn, deal.contact_id, at)
@@ -250,7 +271,8 @@ def create_deal(conn: Connection, values: dict[str, Any], at: datetime | None = 
     )
     stamp = clock.to_utc(at)
     deal_id = conn.execute(
-        insert(deals).values(
+        insert(deals)
+        .values(
             name=values["name"],
             organization_id=values["organization_id"],
             contact_id=values.get("contact_id"),
@@ -265,7 +287,8 @@ def create_deal(conn: Connection, values: dict[str, Any], at: datetime | None = 
             created_at=stamp,
             updated_at=stamp,
         )
-    ).inserted_primary_key[0]
+        .returning(deals.c.id)
+    ).scalar_one()
     _place(conn, deal_id, stage, 0)
     if stage == "won":
         make_customer(conn, values.get("contact_id"), at)
@@ -290,14 +313,22 @@ def edit_deal(conn: Connection, deal_id: int, changes: dict[str, Any]) -> None:
     probability = changes.pop("probability", _UNSET)
 
     if changes:
-        conn.execute(update(deals).where(deals.c.id == deal_id).values(**changes, updated_at=clock.utc_now()))
+        conn.execute(
+            update(deals).where(deals.c.id == deal_id).values(**changes, updated_at=clock.utc_now())
+        )
 
     if stage != deal.stage:
         move_deal(conn, deal_id, stage, None, None if lost_reason is _UNSET else lost_reason)
     elif stage == "lost" and lost_reason is not _UNSET:
         conn.execute(
-            update(deals).where(deals.c.id == deal_id).values(lost_reason=clean_reason(lost_reason), updated_at=clock.utc_now())
+            update(deals)
+            .where(deals.c.id == deal_id)
+            .values(lost_reason=clean_reason(lost_reason), updated_at=clock.utc_now())
         )
 
     if probability is not _UNSET and probability is not None and is_open(stage):
-        conn.execute(update(deals).where(deals.c.id == deal_id).values(probability=probability, updated_at=clock.utc_now()))
+        conn.execute(
+            update(deals)
+            .where(deals.c.id == deal_id)
+            .values(probability=probability, updated_at=clock.utc_now())
+        )

@@ -19,9 +19,7 @@ from backend.crm import sample_data as crm_sample_data
 AREAS = [crm_sample_data]
 
 PROMPT = "This replaces all your data with the sample data. Every change you've made will be lost. Type yes to continue: "
-NO_TERMINAL = (
-    "No terminal to ask in, so nothing was changed. To reset without being asked, run: npm run seed -- --yes"
-)
+NO_TERMINAL = "No terminal to ask in, so nothing was changed. To reset without being asked, run: npm run seed -- --yes"
 
 
 def clear_data(conn: Connection) -> None:
@@ -40,10 +38,14 @@ def reset_data(conn: Connection, size: str = "small") -> None:
     load_sample_data(conn, size)
 
 
-def main(argv: list[str] | None = None, stdin: TextIO | None = None, stdout: TextIO | None = None) -> int:
+def main(
+    argv: list[str] | None = None, stdin: TextIO | None = None, stdout: TextIO | None = None
+) -> int:
     stdin = stdin or sys.stdin
     stdout = stdout or sys.stdout
-    parser = argparse.ArgumentParser(prog="npm run seed", description="Reset the data to the sample data.")
+    parser = argparse.ArgumentParser(
+        prog="npm run seed", description="Reset the data to the sample data."
+    )
     parser.add_argument("--yes", action="store_true", help="reset without asking")
     args = parser.parse_args(argv)
 

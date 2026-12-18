@@ -7,14 +7,24 @@ import type { Dashboard } from '../types';
 /** One bar split into the four open stages by their share of the open value, with a table under it. */
 export function PipelineByStage({ data }: { data: Dashboard }) {
   const total = data.open.value_cents;
-  const summary = data.by_stage.map((s) => `${stageInfo(s.stage).label} ${formatMoney(s.value_cents)}`).join(', ');
+  const summary = data.by_stage
+    .map((s) => `${stageInfo(s.stage).label} ${formatMoney(s.value_cents)}`)
+    .join(', ');
   return (
     <Panel title="Open pipeline by stage" subtitle="Share of the open value">
-      <div className="ribbon ribbon--tall" role="img" aria-label={`Open value by stage: ${summary}`}>
+      <div
+        className="ribbon ribbon--tall"
+        role="img"
+        aria-label={`Open value by stage: ${summary}`}
+      >
         {data.by_stage
           .filter((s) => s.value_cents > 0)
           .map((s) => (
-            <span key={s.stage} style={{ flexGrow: s.value_cents, background: stageInfo(s.stage).colors.solid }} title={`${stageInfo(s.stage).label}: ${formatMoney(s.value_cents)}`} />
+            <span
+              key={s.stage}
+              style={{ flexGrow: s.value_cents, background: stageInfo(s.stage).colors.solid }}
+              title={`${stageInfo(s.stage).label}: ${formatMoney(s.value_cents)}`}
+            />
           ))}
         {total === 0 && <span className="ribbon__empty" />}
       </div>
@@ -35,7 +45,11 @@ export function PipelineByStage({ data }: { data: Dashboard }) {
               <tr key={s.stage}>
                 <th scope="row">
                   <Link to="/pipeline" className="stage-table__name">
-                    <span className="dot" style={{ background: info.colors.solid }} aria-hidden="true" />
+                    <span
+                      className="dot"
+                      style={{ background: info.colors.solid }}
+                      aria-hidden="true"
+                    />
                     {info.label}
                     <small className="num" aria-label={`${s.count} deals`}>
                       {s.count}
@@ -43,7 +57,9 @@ export function PipelineByStage({ data }: { data: Dashboard }) {
                   </Link>
                 </th>
                 <td className="num">{formatMoney(s.value_cents)}</td>
-                <td className="num stage-table__expected">{formatMoney(s.expected_revenue_cents)}</td>
+                <td className="num stage-table__expected">
+                  {formatMoney(s.expected_revenue_cents)}
+                </td>
               </tr>
             );
           })}

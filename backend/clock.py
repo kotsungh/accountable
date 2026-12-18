@@ -3,7 +3,7 @@
 Times are the computer's local time. Stored times are UTC. Tests fix the clock with `set_now`.
 """
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 _fixed_now: datetime | None = None
 
@@ -39,7 +39,7 @@ def to_utc(value: datetime) -> datetime:
     """Convert to UTC for storing. A naive datetime is taken as local time."""
     if value.tzinfo is None:
         value = value.astimezone()
-    return value.astimezone(timezone.utc)
+    return value.astimezone(UTC)
 
 
 def from_stored(value: datetime | None) -> datetime | None:
@@ -47,8 +47,8 @@ def from_stored(value: datetime | None) -> datetime | None:
     if value is None:
         return None
     if value.tzinfo is None:
-        return value.replace(tzinfo=timezone.utc)
-    return value.astimezone(timezone.utc)
+        return value.replace(tzinfo=UTC)
+    return value.astimezone(UTC)
 
 
 def local_midnight_utc(day: date) -> datetime:

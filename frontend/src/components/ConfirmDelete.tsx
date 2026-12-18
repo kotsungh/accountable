@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { useNotify } from '../lib/notify';
 import { Button } from './Button';
 import { Dialog } from './Dialog';
@@ -16,27 +16,7 @@ type Props = {
 /** Asks before deleting, and says what happens to the linked records. */
 export function ConfirmDelete({ open, onOpenChange, noun, loadMessage, onConfirm }: Props) {
   const notify = useNotify();
-  const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-    let current = true;
-    setMessage(null);
-    loadMessage().then(
-      (text) => current && setMessage(text),
-      (error) => {
-        if (!current) return;
-        notify.failed(error);
-        onOpenChange(false);
-      },
-    );
-    return () => {
-      current = false;
-    };
-    // Load once each time the dialog opens.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
 
   async function confirm() {
     setBusy(true);
@@ -50,19 +30,70 @@ export function ConfirmDelete({ open, onOpenChange, noun, loadMessage, onConfirm
     }
   }
 
+  function loadFailed(error: unknown) {
+    notify.failed(error);
+    onOpenChange(false);
+  }
+
   return (
-    <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)} title={`Delete ${noun}`}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => !busy && onOpenChange(next)}
+      title={`Delete ${noun}`}
+    >
+      <ConfirmDeleteBody
+        loadMessage={loadMessage}
+        onLoadFailed={loadFailed}
+        busy={busy}
+        onCancel={() => onOpenChange(false)}
+        onConfirm={confirm}
+      />
+    </Dialog>
+  );
+}
+
+/** The dialog's content, mounted each time it opens, so the message is loaded afresh. */
+function ConfirmDeleteBody({
+  loadMessage,
+  onLoadFailed,
+  busy,
+  onCancel,
+  onConfirm,
+}: {
+  loadMessage: () => Promise<string>;
+  onLoadFailed: (error: unknown) => void;
+  busy: boolean;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  const [message, setMessage] = useState<string | null>(null);
+  const load = useEffectEvent(loadMessage);
+  const failed = useEffectEvent(onLoadFailed);
+
+  useEffect(() => {
+    let current = true;
+    load().then(
+      (text) => current && setMessage(text),
+      (error) => current && failed(error),
+    );
+    return () => {
+      current = false;
+    };
+  }, []);
+
+  return (
+    <>
       <p className="confirm__message" aria-live="polite">
         {message ?? 'Checking what else this deletes…'}
       </p>
       <div className="dialog__footer">
-        <Button onClick={() => onOpenChange(false)} disabled={busy}>
+        <Button onClick={onCancel} disabled={busy}>
           Cancel
         </Button>
-        <Button variant="danger" onClick={confirm} disabled={busy || message === null}>
+        <Button variant="danger" onClick={onConfirm} disabled={busy || message === null}>
           Delete
         </Button>
       </div>
-    </Dialog>
+    </>
   );
 }

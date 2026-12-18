@@ -14,15 +14,26 @@ const LIMIT_MS = 1_000;
 
 const pages = [
   { name: 'Dashboard', path: '/', ready: (page: Page) => page.getByTestId('figure-open') },
-  { name: 'Organizations', path: '/organizations', ready: (page: Page) => page.getByText('Showing 1–50 of 3,000') },
-  { name: 'Contacts', path: '/contacts', ready: (page: Page) => page.getByText('Showing 1–50 of 3,000') },
+  {
+    name: 'Organizations',
+    path: '/organizations',
+    ready: (page: Page) => page.getByText('Showing 1–50 of 3,000'),
+  },
+  {
+    name: 'Contacts',
+    path: '/contacts',
+    ready: (page: Page) => page.getByText('Showing 1–50 of 3,000'),
+  },
   { name: 'Deals', path: '/deals', ready: (page: Page) => page.getByText('Showing 1–50 of 3,000') },
   { name: 'Pipeline', path: '/pipeline', ready: (page: Page) => page.locator('.card').first() },
 ];
 
 test.describe.configure({ timeout: 120_000 });
 
-test('with the large data set, every page, record pages included, shows its content and every search answers in under a second', async ({ page, request }) => {
+test('with the large data set, every page, record pages included, shows its content and every search answers in under a second', async ({
+  page,
+  request,
+}) => {
   await resetData(request, 'large');
   // Visit each page once first: the development server compiles each module on its first use.
   for (const target of pages) {
@@ -42,19 +53,34 @@ test('with the large data set, every page, record pages included, shows its cont
     await page.goto('/organizations/1');
     await expect(page.locator('#page-heading')).not.toHaveText('');
     start = Date.now();
-    await page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: target.name }).click();
+    await page
+      .getByRole('navigation', { name: 'Sections' })
+      .getByRole('link', { name: target.name })
+      .click();
     await expect(target.ready(page)).toBeVisible();
     timings[`go to ${target.name}`] = Date.now() - start;
   }
 
   // Each kind of record's page, for the record with the most linked records.
-  const deals = await api<{ id: number; name: string; organization_id: number; contact_id: number | null }[]>(request, '/deals');
+  const deals = await api<
+    { id: number; name: string; organization_id: number; contact_id: number | null }[]
+  >(request, '/deals');
   const orgId = busiest(deals.map((d) => d.organization_id));
   const contactId = busiest(deals.map((d) => d.contact_id));
   const deal = deals.find((d) => d.contact_id === contactId)!;
   const records = [
-    { name: 'organization', path: `/organizations/${orgId}`, title: (await api<{ name: string }>(request, `/organizations/${orgId}`)).name, timeline: false },
-    { name: 'contact', path: `/contacts/${contactId}`, title: (await api<{ name: string }>(request, `/contacts/${contactId}`)).name, timeline: true },
+    {
+      name: 'organization',
+      path: `/organizations/${orgId}`,
+      title: (await api<{ name: string }>(request, `/organizations/${orgId}`)).name,
+      timeline: false,
+    },
+    {
+      name: 'contact',
+      path: `/contacts/${contactId}`,
+      title: (await api<{ name: string }>(request, `/contacts/${contactId}`)).name,
+      timeline: true,
+    },
     { name: 'deal', path: `/deals/${deal.id}`, title: deal.name, timeline: true },
   ];
   for (const record of records) {
@@ -65,7 +91,10 @@ test('with the large data set, every page, record pages included, shows its cont
     const start = Date.now();
     await page.goto(record.path);
     await expect(page.locator('#page-heading')).toHaveText(record.title);
-    if (record.timeline) await expect(page.getByRole('list', { name: 'Timeline' }).getByRole('listitem').first()).toBeVisible();
+    if (record.timeline)
+      await expect(
+        page.getByRole('list', { name: 'Timeline' }).getByRole('listitem').first(),
+      ).toBeVisible();
     timings[`open the ${record.name} page`] = Date.now() - start;
   }
 
@@ -83,7 +112,11 @@ test('with the large data set, every page, record pages included, shows its cont
     timings[`search ${noun}`] = Date.now() - start;
   }
 
-  console.log(Object.entries(timings).map(([k, v]) => `${k}: ${v} ms`).join('\n'));
+  console.log(
+    Object.entries(timings)
+      .map(([k, v]) => `${k}: ${v} ms`)
+      .join('\n'),
+  );
   const slow = Object.fromEntries(Object.entries(timings).filter(([, v]) => v >= LIMIT_MS));
   expect(slow).toEqual({});
 });

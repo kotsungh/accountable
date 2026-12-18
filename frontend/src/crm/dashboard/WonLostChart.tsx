@@ -13,10 +13,12 @@ function WonLostTooltip({ active, payload }: { active?: boolean; payload?: { pay
     <div className="chart-tooltip chart-tooltip--light">
       <p className="chart-tooltip__title">{point.month}</p>
       <p>
-        <span className="dot" style={{ background: 'var(--series-won)' }} /> Won <b className="num">{point.won}</b>
+        <span className="dot" style={{ background: 'var(--series-won)' }} /> Won{' '}
+        <b className="num">{point.won}</b>
       </p>
       <p>
-        <span className="dot" style={{ background: 'var(--series-lost)' }} /> Lost <b className="num">{point.lost}</b>
+        <span className="dot" style={{ background: 'var(--series-lost)' }} /> Lost{' '}
+        <b className="num">{point.lost}</b>
       </p>
     </div>
   );
@@ -55,9 +57,21 @@ export function WonLostChart({ data }: { data: Dashboard }) {
           {points.map((p) => `${p.month}: ${p.won} won, ${p.lost} lost.`).join(' ')}
         </p>
         <ResponsiveContainer width="100%" height={214}>
-          <BarChart data={points} barGap={2} barCategoryGap="16%" margin={{ top: 8, right: 0, bottom: 0, left: -24 }} accessibilityLayer>
+          <BarChart
+            data={points}
+            barGap={2}
+            barCategoryGap="16%"
+            margin={{ top: 8, right: 0, bottom: 0, left: -24 }}
+            accessibilityLayer
+          >
             <CartesianGrid vertical={false} stroke={token('--chart-grid')} />
-            <XAxis dataKey="label" tickLine={false} axisLine={false} interval={0} tick={{ fill: muted, fontSize: 10.5, fontFamily: 'JetBrains Mono' }} />
+            <XAxis
+              dataKey="label"
+              tickLine={false}
+              axisLine={false}
+              interval={0}
+              tick={{ fill: muted, fontSize: 10.5, fontFamily: 'JetBrains Mono' }}
+            />
             <YAxis
               allowDecimals={false}
               domain={ticks ? [0, top] : [0, 'auto']}
@@ -67,8 +81,22 @@ export function WonLostChart({ data }: { data: Dashboard }) {
               tick={{ fill: muted, fontSize: 11, fontFamily: 'JetBrains Mono' }}
             />
             <Tooltip content={<WonLostTooltip />} cursor={{ fill: token('--panel-hover') }} />
-            <Bar dataKey="won" name="Won" fill={token('--series-won')} radius={[4, 4, 0, 0]} maxBarSize={9} isAnimationActive={false} />
-            <Bar dataKey="lost" name="Lost" fill={token('--series-lost')} radius={[4, 4, 0, 0]} maxBarSize={9} isAnimationActive={false} />
+            <Bar
+              dataKey="won"
+              name="Won"
+              fill={token('--series-won')}
+              radius={[4, 4, 0, 0]}
+              maxBarSize={9}
+              isAnimationActive={false}
+            />
+            <Bar
+              dataKey="lost"
+              name="Lost"
+              fill={token('--series-lost')}
+              radius={[4, 4, 0, 0]}
+              maxBarSize={9}
+              isAnimationActive={false}
+            />
           </BarChart>
         </ResponsiveContainer>
       </figure>

@@ -1,13 +1,18 @@
 import { format } from 'date-fns';
 import { useId } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { Button } from '../../components/Button';
 import { Field, fieldAria } from '../../components/Field';
 import type { ActivityInput } from '../api';
 import { KIND_LABELS } from '../stages';
 import type { Activity, LoggedKind } from '../types';
 
-type Values = { kind: LoggedKind; description: string; occurred_at: string; follow_up_date: string };
+type Values = {
+  kind: LoggedKind;
+  description: string;
+  occurred_at: string;
+  follow_up_date: string;
+};
 
 const KINDS: LoggedKind[] = ['note', 'call', 'email', 'meeting'];
 
@@ -25,7 +30,13 @@ type Props = {
 };
 
 /** Type, description, when it happened (starts as now) and an optional follow-up date. */
-export function ActivityForm({ activity, onSubmit, onCancel, submitLabel = 'Save', compact }: Props) {
+export function ActivityForm({
+  activity,
+  onSubmit,
+  onCancel,
+  submitLabel = 'Save',
+  compact,
+}: Props) {
   const id = useId();
   const startValues = (): Values => ({
     kind: (activity?.kind as LoggedKind) ?? 'note',
@@ -37,10 +48,10 @@ export function ActivityForm({ activity, onSubmit, onCancel, submitLabel = 'Save
     register,
     handleSubmit,
     reset,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<Values>({ defaultValues: startValues() });
-  const kind = watch('kind');
+  const kind = useWatch({ control, name: 'kind' });
 
   const submit = handleSubmit(async (values) => {
     const saved = await onSubmit({
@@ -53,7 +64,11 @@ export function ActivityForm({ activity, onSubmit, onCancel, submitLabel = 'Save
   });
 
   return (
-    <form onSubmit={submit} noValidate className={compact ? 'activity-form activity-form--compact' : 'activity-form'}>
+    <form
+      onSubmit={submit}
+      noValidate
+      className={compact ? 'activity-form activity-form--compact' : 'activity-form'}
+    >
       <fieldset className="kind-choice">
         <legend className="visually-hidden">Type</legend>
         {KINDS.map((k) => (
@@ -63,12 +78,24 @@ export function ActivityForm({ activity, onSubmit, onCancel, submitLabel = 'Save
           </label>
         ))}
       </fieldset>
-      <Field id={`${id}-description`} label="Description" required error={errors.description?.message} full>
+      <Field
+        id={`${id}-description`}
+        label="Description"
+        required
+        error={errors.description?.message}
+        full
+      >
         <textarea
           {...fieldAria(`${id}-description`, errors.description?.message, undefined, true)}
           rows={2}
-          placeholder={kind === 'note' ? 'What happened, or what to remember' : `What the ${KIND_LABELS[kind].toLowerCase()} was about`}
-          {...register('description', { validate: (v) => (v.trim() ? true : 'Enter a description') })}
+          placeholder={
+            kind === 'note'
+              ? 'What happened, or what to remember'
+              : `What the ${KIND_LABELS[kind].toLowerCase()} was about`
+          }
+          {...register('description', {
+            validate: (v) => (v.trim() ? true : 'Enter a description'),
+          })}
         />
       </Field>
       <div className="activity-form__row">

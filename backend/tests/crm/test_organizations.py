@@ -1,5 +1,10 @@
 def test_add_read_edit_and_delete(api, client):
-    created = api.org("Harbour Logistics", website="harbourlogistics.example", industry="Logistics", notes="Three depots")
+    created = api.org(
+        "Harbour Logistics",
+        website="harbourlogistics.example",
+        industry="Logistics",
+        notes="Three depots",
+    )
     assert created["name"] == "Harbour Logistics"
     assert created["website"] == "harbourlogistics.example"
     assert created["contacts"] == [] and created["deals"] == []
@@ -8,7 +13,9 @@ def test_add_read_edit_and_delete(api, client):
     read = api.get(f"/organizations/{org_id}")
     assert (read["industry"], read["notes"]) == ("Logistics", "Three depots")
 
-    edited = api.ok(client.patch(f"/api/organizations/{org_id}", json={"name": "Harbour Freight", "notes": ""}))
+    edited = api.ok(
+        client.patch(f"/api/organizations/{org_id}", json={"name": "Harbour Freight", "notes": ""})
+    )
     assert edited["name"] == "Harbour Freight"
     assert edited["notes"] is None  # a blank field is saved as empty
     assert edited["industry"] == "Logistics"  # fields not sent stay as they were
@@ -54,10 +61,20 @@ def test_the_list_counts_contacts_open_deals_and_open_value(api):
 
     rows = {o["name"]: o for o in api.get("/organizations")}
     assert list(rows) == ["Empty Co", "Harbour Logistics", "Kestrel Pharmacies"]
-    assert (rows["Harbour Logistics"]["contact_count"], rows["Harbour Logistics"]["open_deal_count"]) == (3, 2)
+    assert (
+        rows["Harbour Logistics"]["contact_count"],
+        rows["Harbour Logistics"]["open_deal_count"],
+    ) == (3, 2)
     assert rows["Harbour Logistics"]["open_value_cents"] == 3_500_000
-    assert (rows["Kestrel Pharmacies"]["contact_count"], rows["Kestrel Pharmacies"]["open_value_cents"]) == (1, 500_000)
-    assert (rows["Empty Co"]["contact_count"], rows["Empty Co"]["open_deal_count"], rows["Empty Co"]["open_value_cents"]) == (0, 0, 0)
+    assert (
+        rows["Kestrel Pharmacies"]["contact_count"],
+        rows["Kestrel Pharmacies"]["open_value_cents"],
+    ) == (1, 500_000)
+    assert (
+        rows["Empty Co"]["contact_count"],
+        rows["Empty Co"]["open_deal_count"],
+        rows["Empty Co"]["open_value_cents"],
+    ) == (0, 0, 0)
 
 
 def test_one_organization_lists_its_contacts_and_deals_with_its_figures(api):

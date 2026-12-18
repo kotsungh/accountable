@@ -26,7 +26,13 @@ export function StageBar({ stage, onChoose, disabled }: Props) {
             data-reached={reached || undefined}
             aria-pressed={isCurrent}
             disabled={disabled}
-            style={{ '--step-solid': info.colors.solid, '--step-tint': info.colors.tint, '--step-ink': info.colors.ink } as CSSProperties}
+            style={
+              {
+                '--step-solid': info.colors.solid,
+                '--step-tint': info.colors.tint,
+                '--step-ink': info.colors.ink,
+              } as CSSProperties
+            }
             onClick={() => !isCurrent && onChoose(info.key)}
             aria-label={isCurrent ? `${info.label}, the current stage` : `Move to ${info.label}`}
           >

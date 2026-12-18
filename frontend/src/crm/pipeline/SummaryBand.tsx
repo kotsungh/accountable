@@ -5,7 +5,10 @@ import type { Pipeline } from '../types';
 /** The Midnight panel over the board: the open pipeline's figures, and its value split by stage. */
 export function SummaryBand({ board }: { board: Pipeline }) {
   const { totals } = board;
-  const byStage = OPEN_STAGES.map((info) => ({ info, value: board.columns.find((c) => c.stage === info.key)?.value_cents ?? 0 }));
+  const byStage = OPEN_STAGES.map((info) => ({
+    info,
+    value: board.columns.find((c) => c.stage === info.key)?.value_cents ?? 0,
+  }));
   const summary = byStage.map((s) => `${s.info.label} ${formatMoney(s.value)}`).join(', ');
   return (
     <section className="summary-band" aria-label="Open pipeline">
@@ -41,7 +44,10 @@ export function SummaryBand({ board }: { board: Pipeline }) {
           {byStage
             .filter((s) => s.value > 0)
             .map((s) => (
-              <span key={s.info.key} style={{ flexGrow: s.value, background: s.info.colors.solid }} />
+              <span
+                key={s.info.key}
+                style={{ flexGrow: s.value, background: s.info.colors.solid }}
+              />
             ))}
         </div>
         <ul className="summary-band__keys" aria-hidden="true">

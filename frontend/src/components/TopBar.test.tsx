@@ -15,8 +15,12 @@ function renderAt(path: string) {
 describe('TopBar', () => {
   it('shows every entry in sections.ts, in order', () => {
     const nav = renderAt('/');
-    expect(nav.getAllByRole('link').map((link) => link.textContent)).toEqual(sections.map((s) => s.name));
-    expect(nav.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(sections.map((s) => s.path));
+    expect(nav.getAllByRole('link').map((link) => link.textContent)).toEqual(
+      sections.map((s) => s.name),
+    );
+    expect(nav.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(
+      sections.map((s) => s.path),
+    );
   });
 
   it('marks the current section', () => {

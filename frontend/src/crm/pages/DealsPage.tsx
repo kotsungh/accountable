@@ -20,11 +20,24 @@ import { DealFormDialog } from '../forms/DealForm';
 import { STAGES, stageLabel } from '../stages';
 import type { Deal } from '../types';
 
-const searchFields: SearchField<Deal>[] = [(d) => d.name, (d) => d.organization_name, (d) => d.contact_name, (d) => stageLabel(d.stage)];
+const searchFields: SearchField<Deal>[] = [
+  (d) => d.name,
+  (d) => d.organization_name,
+  (d) => d.contact_name,
+  (d) => stageLabel(d.stage),
+];
 const STAGE_ORDER = Object.fromEntries(STAGES.map((s, i) => [s.key, i]));
 
 /** The columns every deals table shares: on the Deals page and on an organization's page. */
-export function dealColumns({ onEdit, onDelete, showOrganization = true }: { onEdit: (d: Deal) => void; onDelete: (d: Deal) => void; showOrganization?: boolean }): ColumnDef<Deal>[] {
+export function dealColumns({
+  onEdit,
+  onDelete,
+  showOrganization = true,
+}: {
+  onEdit: (d: Deal) => void;
+  onDelete: (d: Deal) => void;
+  showOrganization?: boolean;
+}): ColumnDef<Deal>[] {
   const columns: (ColumnDef<Deal> | false)[] = [
     {
       id: 'name',
@@ -37,18 +50,43 @@ export function dealColumns({ onEdit, onDelete, showOrganization = true }: { onE
       id: 'organization',
       accessorKey: 'organization_name',
       header: 'Organization',
-      cell: ({ row }) => <Link to={`/organizations/${row.original.organization_id}`}>{row.original.organization_name}</Link>,
+      cell: ({ row }) => (
+        <Link to={`/organizations/${row.original.organization_id}`}>
+          {row.original.organization_name}
+        </Link>
+      ),
     },
     {
       id: 'contact',
       accessorFn: (d) => d.contact_name ?? '',
       header: 'Main contact',
       cell: ({ row }) =>
-        row.original.contact_id ? <Link to={`/contacts/${row.original.contact_id}`}>{row.original.contact_name}</Link> : <span className="muted">None</span>,
+        row.original.contact_id ? (
+          <Link to={`/contacts/${row.original.contact_id}`}>{row.original.contact_name}</Link>
+        ) : (
+          <span className="muted">None</span>
+        ),
     },
-    { id: 'stage', accessorFn: (d) => STAGE_ORDER[d.stage], header: 'Stage', cell: ({ row }) => <StageBadge stage={row.original.stage} /> },
-    { id: 'value', accessorKey: 'value_cents', header: 'Value', meta: { numeric: true }, cell: ({ getValue }) => <span className="num">{formatMoney(getValue<number>())}</span> },
-    { id: 'probability', accessorKey: 'probability', header: 'Probability', meta: { numeric: true }, cell: ({ getValue }) => <span className="num">{formatPercent(getValue<number>())}</span> },
+    {
+      id: 'stage',
+      accessorFn: (d) => STAGE_ORDER[d.stage],
+      header: 'Stage',
+      cell: ({ row }) => <StageBadge stage={row.original.stage} />,
+    },
+    {
+      id: 'value',
+      accessorKey: 'value_cents',
+      header: 'Value',
+      meta: { numeric: true },
+      cell: ({ getValue }) => <span className="num">{formatMoney(getValue<number>())}</span>,
+    },
+    {
+      id: 'probability',
+      accessorKey: 'probability',
+      header: 'Probability',
+      meta: { numeric: true },
+      cell: ({ getValue }) => <span className="num">{formatPercent(getValue<number>())}</span>,
+    },
     {
       id: 'expected',
       accessorKey: 'expected_revenue_cents',
@@ -72,7 +110,13 @@ export function dealColumns({ onEdit, onDelete, showOrganization = true }: { onE
       header: () => <span className="visually-hidden">Actions</span>,
       enableSorting: false,
       meta: { width: '80px' },
-      cell: ({ row }) => <RowActions name={row.original.name} onEdit={() => onEdit(row.original)} onDelete={() => onDelete(row.original)} />,
+      cell: ({ row }) => (
+        <RowActions
+          name={row.original.name}
+          onEdit={() => onEdit(row.original)}
+          onDelete={() => onDelete(row.original)}
+        />
+      ),
     },
   ];
   return columns.filter(Boolean) as ColumnDef<Deal>[];
@@ -93,7 +137,11 @@ export function DealsPage() {
         title="Deals"
         subtitle="Every sale in progress, won or lost"
         actions={
-          <Button variant="primary" icon={<Plus size={16} aria-hidden="true" />} onClick={() => setEditing('new')}>
+          <Button
+            variant="primary"
+            icon={<Plus size={16} aria-hidden="true" />}
+            onClick={() => setEditing('new')}
+          >
             New deal
           </Button>
         }
@@ -101,11 +149,22 @@ export function DealsPage() {
       <Panel>
         <QueryState query={query}>
           {(deals) => (
-            <DataTable data={deals} columns={columns} noun="deals" label="Deals" getRowId={(d) => String(d.id)} searchFields={searchFields} />
+            <DataTable
+              data={deals}
+              columns={columns}
+              noun="deals"
+              label="Deals"
+              getRowId={(d) => String(d.id)}
+              searchFields={searchFields}
+            />
           )}
         </QueryState>
       </Panel>
-      <DealFormDialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)} deal={editing === 'new' ? null : editing} />
+      <DealFormDialog
+        open={editing !== null}
+        onOpenChange={(open) => !open && setEditing(null)}
+        deal={editing === 'new' ? null : editing}
+      />
       <ConfirmDelete
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}

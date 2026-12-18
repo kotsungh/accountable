@@ -34,11 +34,27 @@ def test_the_counts(sample):
 
 
 def test_every_status_stage_and_type(sample):
-    assert Counter(c["status"] for c in sample.get("/contacts")) == {"lead": 18, "qualified": 12, "customer": 15}
-    assert Counter(d["stage"] for d in sample.get("/deals")) == {
-        "new": 5, "qualified": 5, "proposal": 5, "negotiation": 4, "won": 10, "lost": 6,
+    assert Counter(c["status"] for c in sample.get("/contacts")) == {
+        "lead": 18,
+        "qualified": 12,
+        "customer": 15,
     }
-    assert {a["kind"] for a in _rows(activities)} == {"note", "call", "email", "meeting", "stage_change", "status_change"}
+    assert Counter(d["stage"] for d in sample.get("/deals")) == {
+        "new": 5,
+        "qualified": 5,
+        "proposal": 5,
+        "negotiation": 4,
+        "won": 10,
+        "lost": 6,
+    }
+    assert {a["kind"] for a in _rows(activities)} == {
+        "note",
+        "call",
+        "email",
+        "meeting",
+        "stage_change",
+        "status_change",
+    }
 
 
 def test_late_deals_missing_contacts_and_lost_reasons(sample):
@@ -58,7 +74,10 @@ def test_every_won_deals_contact_is_a_customer(sample):
 
 def test_follow_ups(sample, fixed_clock):
     today = fixed_clock.today()
-    states = Counter(rules.follow_up_state(a["follow_up_date"], a["follow_up_done"], today) for a in _rows(activities))
+    states = Counter(
+        rules.follow_up_state(a["follow_up_date"], a["follow_up_done"], today)
+        for a in _rows(activities)
+    )
     assert states["upcoming"] == 6
     assert states["overdue"] == 4
     assert states["later"] == 5
@@ -74,9 +93,16 @@ def test_history_matches_each_deals_stage(sample):
             assert moves == []
         else:
             assert moves[0]["to_value"] == deal["stage"]
-            assert rules.FUNNEL_STAGES.index(deal["furthest_stage"]) >= max(
-                rules.FUNNEL_STAGES.index(m["to_value"]) for m in moves if m["to_value"] != "lost"
-            ) if any(m["to_value"] != "lost" for m in moves) else True
+            assert (
+                rules.FUNNEL_STAGES.index(deal["furthest_stage"])
+                >= max(
+                    rules.FUNNEL_STAGES.index(m["to_value"])
+                    for m in moves
+                    if m["to_value"] != "lost"
+                )
+                if any(m["to_value"] != "lost" for m in moves)
+                else True
+            )
         if deal["stage"] == "won":
             assert deal["furthest_stage"] == "won"
 
@@ -103,8 +129,24 @@ def _snapshot():
     keep = {
         organizations: ("name", "website", "industry"),
         contacts: ("name", "email", "status", "organization_id"),
-        deals: ("name", "stage", "value_cents", "close_date", "position", "furthest_stage", "contact_id", "lost_reason"),
-        activities: ("kind", "description", "follow_up_date", "follow_up_done", "contact_id", "deal_id"),
+        deals: (
+            "name",
+            "stage",
+            "value_cents",
+            "close_date",
+            "position",
+            "furthest_stage",
+            "contact_id",
+            "lost_reason",
+        ),
+        activities: (
+            "kind",
+            "description",
+            "follow_up_date",
+            "follow_up_done",
+            "contact_id",
+            "deal_id",
+        ),
     }
     return {t.name: [tuple(r[c] for c in cols) for r in _rows(t)] for t, cols in keep.items()}
 
@@ -122,5 +164,7 @@ def test_dates_move_with_today(sample, fixed_clock):
     after = {d["name"]: d["close_date"] for d in sample.get("/deals")}
     shift = (datetime(2027, 3, 3) - datetime(2026, 6, 17)).days
     for name, close in before.items():
-        assert datetime.fromisoformat(after[name]) - datetime.fromisoformat(close) == timedelta(days=shift), name
+        assert datetime.fromisoformat(after[name]) - datetime.fromisoformat(close) == timedelta(
+            days=shift
+        ), name
     assert len([d for d in sample.get("/deals") if d["is_late"]]) == 3

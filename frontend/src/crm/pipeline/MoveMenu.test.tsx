@@ -5,7 +5,9 @@ import type { Stage } from '../types';
 
 async function openMenu(stage: Stage, index: number, count: number) {
   const onMove = vi.fn();
-  render(<MoveMenu dealName="Store rollout" stage={stage} index={index} count={count} onMove={onMove} />);
+  render(
+    <MoveMenu dealName="Store rollout" stage={stage} index={index} count={count} onMove={onMove} />,
+  );
   const user = userEvent.setup();
   await user.click(screen.getByRole('button', { name: 'Move Store rollout' }));
   await screen.findByRole('menu');
@@ -31,7 +33,9 @@ describe('MoveMenu', () => {
   it('makes "Move up" unavailable at the top', async () => {
     await openMenu('new', 0, 3);
     expect(screen.getByRole('menuitem', { name: 'Move up' })).toHaveAttribute('data-disabled');
-    expect(screen.getByRole('menuitem', { name: 'Move down' })).not.toHaveAttribute('data-disabled');
+    expect(screen.getByRole('menuitem', { name: 'Move down' })).not.toHaveAttribute(
+      'data-disabled',
+    );
   });
 
   it('makes "Move down" unavailable at the bottom', async () => {

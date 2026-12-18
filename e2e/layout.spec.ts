@@ -24,7 +24,9 @@ for (const width of WIDTHS) {
       await page.goto(target.path);
       await expect(heading(page)).toHaveText(target.heading);
       await page.waitForLoadState('networkidle');
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
       expect(overflow).toBeLessThanOrEqual(0);
       await page.screenshot({ path: join(SHOTS, `${target.name}-${width}.png`), fullPage: true });
     });

@@ -14,8 +14,14 @@ export function RecentActivity({ data }: { data: Dashboard }) {
       ) : (
         <ol className="recent" aria-label="Recent activity">
           {data.recent.map((entry) => (
-            <li key={entry.id} className={entry.is_system ? 'recent__row recent__row--system' : 'recent__row'}>
-              <span className="recent__icon" style={entry.is_system ? systemIconStyle(entry) : undefined}>
+            <li
+              key={entry.id}
+              className={entry.is_system ? 'recent__row recent__row--system' : 'recent__row'}
+            >
+              <span
+                className="recent__icon"
+                style={entry.is_system ? systemIconStyle(entry) : undefined}
+              >
                 <KindIcon kind={entry.kind} size={15} />
               </span>
               <div className="recent__body">

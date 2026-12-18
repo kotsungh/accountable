@@ -4,7 +4,7 @@ from alembic.script import ScriptDirectory
 from sqlalchemy import inspect
 
 from backend import db
-from backend.crm import tables  # noqa: F401  (fills the shared MetaData)
+from backend.crm import tables
 
 
 def test_migrations_build_exactly_the_shared_metadata(tmp_path, monkeypatch):
@@ -12,9 +12,16 @@ def test_migrations_build_exactly_the_shared_metadata(tmp_path, monkeypatch):
     db.dispose_engine()
     assert db.upgrade() is True
     with db.get_engine().connect() as conn:
-        context = MigrationContext.configure(conn, opts={"compare_type": True, "render_as_batch": True})
-        assert compare_metadata(context, db.metadata) == []
-        assert set(inspect(conn).get_table_names()) >= {"organizations", "contacts", "deals", "activities"}
+        context = MigrationContext.configure(
+            conn, opts={"compare_type": True, "render_as_batch": True}
+        )
+        assert compare_metadata(context, tables.metadata) == []
+        assert set(inspect(conn).get_table_names()) >= {
+            "organizations",
+            "contacts",
+            "deals",
+            "activities",
+        }
     db.dispose_engine()
 
 

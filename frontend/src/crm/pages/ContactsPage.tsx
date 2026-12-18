@@ -19,7 +19,13 @@ import { ContactFormDialog } from '../forms/ContactForm';
 import { STATUSES } from '../stages';
 import type { Contact, Status } from '../types';
 
-const searchFields: SearchField<Contact>[] = [(c) => c.name, (c) => c.organization_name, (c) => c.job_title, (c) => c.email, (c) => c.phone];
+const searchFields: SearchField<Contact>[] = [
+  (c) => c.name,
+  (c) => c.organization_name,
+  (c) => c.job_title,
+  (c) => c.email,
+  (c) => c.phone,
+];
 const STATUS_ORDER: Record<Status, number> = { lead: 0, qualified: 1, customer: 2 };
 
 function StatusFilter({ contacts, current }: { contacts: Contact[]; current: Status | null }) {
@@ -28,11 +34,19 @@ function StatusFilter({ contacts, current }: { contacts: Contact[]; current: Sta
     for (const contact of contacts) byStatus[contact.status] = (byStatus[contact.status] ?? 0) + 1;
     return byStatus;
   }, [contacts]);
-  const options = [{ key: null, label: 'All', count: contacts.length }, ...STATUSES.map((s) => ({ key: s.key, label: s.plural, count: counts[s.key] ?? 0 }))];
+  const options = [
+    { key: null, label: 'All', count: contacts.length },
+    ...STATUSES.map((s) => ({ key: s.key, label: s.plural, count: counts[s.key] ?? 0 })),
+  ];
   return (
     <nav className="segmented" aria-label="Filter by status">
       {options.map((option) => (
-        <Link key={option.label} to={option.key ? `/contacts?status=${option.key}` : '/contacts'} aria-current={option.key === current ? 'true' : undefined} replace>
+        <Link
+          key={option.label}
+          to={option.key ? `/contacts?status=${option.key}` : '/contacts'}
+          aria-current={option.key === current ? 'true' : undefined}
+          replace
+        >
           {option.label}
           <span className="count">{option.count}</span>
         </Link>
@@ -55,41 +69,61 @@ export function ContactsPage() {
   // Made once: new cell functions on every render would remount every cell, and focus with them.
   const columns = useMemo<ColumnDef<Contact>[]>(
     () => [
-    {
-      id: 'name',
-      accessorKey: 'name',
-      header: 'Name',
-      meta: { isName: true },
-      cell: ({ row }) => <Link to={`/contacts/${row.original.id}`}>{row.original.name}</Link>,
-    },
-    {
-      id: 'organization',
-      accessorFn: (c) => c.organization_name ?? '',
-      header: 'Organization',
-      cell: ({ row }) =>
-        row.original.organization_id ? <Link to={`/organizations/${row.original.organization_id}`}>{row.original.organization_name}</Link> : <span className="muted">None</span>,
-    },
-    { id: 'job_title', accessorFn: (c) => c.job_title ?? '', header: 'Job title' },
-    {
-      id: 'email',
-      accessorFn: (c) => c.email ?? '',
-      header: 'Email',
-      cell: ({ row }) => (row.original.email ? <a href={`mailto:${row.original.email}`}>{row.original.email}</a> : null),
-    },
-    { id: 'phone', accessorFn: (c) => c.phone ?? '', header: 'Phone', cell: ({ getValue }) => <span className="nowrap">{getValue<string>()}</span> },
-    {
-      id: 'status',
-      accessorFn: (c) => STATUS_ORDER[c.status],
-      header: 'Status',
-      cell: ({ row }) => <StatusBadge status={row.original.status} />,
-    },
-    {
-      id: 'actions',
-      header: () => <span className="visually-hidden">Actions</span>,
-      enableSorting: false,
-      meta: { width: '80px' },
-      cell: ({ row }) => <RowActions name={row.original.name} onEdit={() => setEditing(row.original)} onDelete={() => setDeleting(row.original)} />,
-    },
+      {
+        id: 'name',
+        accessorKey: 'name',
+        header: 'Name',
+        meta: { isName: true },
+        cell: ({ row }) => <Link to={`/contacts/${row.original.id}`}>{row.original.name}</Link>,
+      },
+      {
+        id: 'organization',
+        accessorFn: (c) => c.organization_name ?? '',
+        header: 'Organization',
+        cell: ({ row }) =>
+          row.original.organization_id ? (
+            <Link to={`/organizations/${row.original.organization_id}`}>
+              {row.original.organization_name}
+            </Link>
+          ) : (
+            <span className="muted">None</span>
+          ),
+      },
+      { id: 'job_title', accessorFn: (c) => c.job_title ?? '', header: 'Job title' },
+      {
+        id: 'email',
+        accessorFn: (c) => c.email ?? '',
+        header: 'Email',
+        cell: ({ row }) =>
+          row.original.email ? (
+            <a href={`mailto:${row.original.email}`}>{row.original.email}</a>
+          ) : null,
+      },
+      {
+        id: 'phone',
+        accessorFn: (c) => c.phone ?? '',
+        header: 'Phone',
+        cell: ({ getValue }) => <span className="nowrap">{getValue<string>()}</span>,
+      },
+      {
+        id: 'status',
+        accessorFn: (c) => STATUS_ORDER[c.status],
+        header: 'Status',
+        cell: ({ row }) => <StatusBadge status={row.original.status} />,
+      },
+      {
+        id: 'actions',
+        header: () => <span className="visually-hidden">Actions</span>,
+        enableSorting: false,
+        meta: { width: '80px' },
+        cell: ({ row }) => (
+          <RowActions
+            name={row.original.name}
+            onEdit={() => setEditing(row.original)}
+            onDelete={() => setDeleting(row.original)}
+          />
+        ),
+      },
     ],
     [],
   );
@@ -100,7 +134,11 @@ export function ContactsPage() {
         title="Contacts"
         subtitle="The people you deal with: leads, qualified contacts and customers"
         actions={
-          <Button variant="primary" icon={<Plus size={16} aria-hidden="true" />} onClick={() => setEditing('new')}>
+          <Button
+            variant="primary"
+            icon={<Plus size={16} aria-hidden="true" />}
+            onClick={() => setEditing('new')}
+          >
             New contact
           </Button>
         }
@@ -109,7 +147,9 @@ export function ContactsPage() {
         <QueryState query={query}>
           {(contacts) => {
             const shown = status ? contacts.filter((c) => c.status === status) : contacts;
-            const label = status ? STATUSES.find((s) => s.key === status)!.plural.toLowerCase() : 'contacts';
+            const label = status
+              ? STATUSES.find((s) => s.key === status)!.plural.toLowerCase()
+              : 'contacts';
             return (
               <DataTable
                 key={status ?? 'all'}
@@ -135,7 +175,9 @@ export function ContactsPage() {
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}
         noun="contact"
-        loadMessage={async () => contactDeleteMessage(await fetchDeleteImpact('contacts', deleting!.id))}
+        loadMessage={async () =>
+          contactDeleteMessage(await fetchDeleteImpact('contacts', deleting!.id))
+        }
         onConfirm={async () => {
           await remove.mutateAsync(deleting!.id);
           notify.saved('Contact deleted');

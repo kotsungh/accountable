@@ -44,7 +44,12 @@ export function CardBody({ deal }: { deal: Deal }) {
       </div>
       {open && (
         <div className="card__meter" aria-hidden="true">
-          <span style={{ width: `${deal.probability}%`, background: stageInfo(deal.stage).colors.solid }} />
+          <span
+            style={{
+              width: `${deal.probability}%`,
+              background: stageInfo(deal.stage).colors.solid,
+            }}
+          />
         </div>
       )}
     </>
@@ -53,7 +58,8 @@ export function CardBody({ deal }: { deal: Deal }) {
 
 function cardLabel(deal: Deal): string {
   const parts = [deal.name, deal.organization_name, formatMoney(deal.value_cents)];
-  if (isOpenStage(deal.stage)) parts.push(`${deal.probability}% probability`, `closes ${formatDate(deal.close_date)}`);
+  if (isOpenStage(deal.stage))
+    parts.push(`${deal.probability}% probability`, `closes ${formatDate(deal.close_date)}`);
   else parts.push(`${stageLabel(deal.stage)} ${formatDate(deal.close_date)}`);
   if (deal.is_late) parts.push('late');
   if (deal.lost_reason && deal.stage === 'lost') parts.push(`reason: ${deal.lost_reason}`);
@@ -69,14 +75,24 @@ type Props = {
 };
 
 export function DealCard({ deal, index, count, onOpen, onMenuMove }: Props) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: deal.id, data: { type: 'card' } });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: deal.id,
+    data: { type: 'card' },
+  });
   const style: CSSProperties = { transform: CSS.Translate.toString(transform), transition };
 
   return (
-    <div ref={setNodeRef} style={style} className={isDragging ? 'card-shell card-shell--placeholder' : 'card-shell'} data-deal-id={deal.id}>
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={isDragging ? 'card-shell card-shell--placeholder' : 'card-shell'}
+      data-deal-id={deal.id}
+    >
       <div
         {...attributes}
         {...listeners}
+        role="button"
+        tabIndex={0}
         id={cardElementId(deal.id)}
         className={deal.is_late ? 'card card--late' : 'card'}
         aria-roledescription="deal card"

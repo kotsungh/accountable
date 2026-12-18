@@ -93,6 +93,7 @@ def conn(database):
     with db.get_engine().begin() as connection:
         yield connection
 
+
 class Api:
     """Short ways to make records and read them through the API."""
 
@@ -112,15 +113,24 @@ class Api:
     def contact(self, name="Maria Lopez", **values) -> dict:
         return self.ok(self.client.post("/api/contacts", json={"name": name, **values}), 201)
 
-    def deal(self, organization_id: int, name="Support renewal", value_cents=4_800_000, **values) -> dict:
-        body = {"name": name, "organization_id": organization_id, "value_cents": value_cents, **values}
+    def deal(
+        self, organization_id: int, name="Support renewal", value_cents=4_800_000, **values
+    ) -> dict:
+        body = {
+            "name": name,
+            "organization_id": organization_id,
+            "value_cents": value_cents,
+            **values,
+        }
         return self.ok(self.client.post("/api/deals", json=body), 201)
 
     def activity(self, description="Called about the renewal", kind="call", **values) -> dict:
         body = {"kind": kind, "description": description, **values}
         return self.ok(self.client.post("/api/activities", json=body), 201)
 
-    def move(self, deal_id: int, stage: str, index: int | None = None, lost_reason: str | None = None) -> dict:
+    def move(
+        self, deal_id: int, stage: str, index: int | None = None, lost_reason: str | None = None
+    ) -> dict:
         body: dict = {"stage": stage}
         if index is not None:
             body["index"] = index

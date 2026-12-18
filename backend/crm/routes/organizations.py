@@ -3,7 +3,13 @@ from sqlalchemy import delete, insert, select, update
 
 from backend import clock
 from backend.crm import queries, rules
-from backend.crm.schemas import DeleteImpact, OrganizationCreate, OrganizationDetail, OrganizationRow, OrganizationUpdate
+from backend.crm.schemas import (
+    DeleteImpact,
+    OrganizationCreate,
+    OrganizationDetail,
+    OrganizationRow,
+    OrganizationUpdate,
+)
 from backend.crm.tables import deals, organizations
 from backend.db import Conn
 
@@ -33,8 +39,10 @@ def list_industries(conn: Conn):
 def create_organization(body: OrganizationCreate, conn: Conn):
     now = clock.utc_now()
     org_id = conn.execute(
-        insert(organizations).values(**body.model_dump(), created_at=now, updated_at=now)
-    ).inserted_primary_key[0]
+        insert(organizations)
+        .values(**body.model_dump(), created_at=now, updated_at=now)
+        .returning(organizations.c.id)
+    ).scalar_one()
     return _found(conn, org_id)
 
 
@@ -49,7 +57,9 @@ def update_organization(org_id: int, body: OrganizationUpdate, conn: Conn):
     changes = body.changes()
     if changes:
         conn.execute(
-            update(organizations).where(organizations.c.id == org_id).values(**changes, updated_at=clock.utc_now())
+            update(organizations)
+            .where(organizations.c.id == org_id)
+            .values(**changes, updated_at=clock.utc_now())
         )
     return _found(conn, org_id)
 
@@ -68,7 +78,11 @@ def delete_organization(org_id: int, conn: Conn):
 
     The columns its deals leave close up, as they do when one deal is deleted.
     """
-    stages = conn.execute(select(deals.c.stage).where(deals.c.organization_id == org_id).distinct()).scalars().all()
+    stages = (
+        conn.execute(select(deals.c.stage).where(deals.c.organization_id == org_id).distinct())
+        .scalars()
+        .all()
+    )
     if conn.execute(delete(organizations).where(organizations.c.id == org_id)).rowcount == 0:
         raise HTTPException(404, NOT_FOUND)
     for stage in stages:
