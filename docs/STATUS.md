@@ -1,6 +1,6 @@
 # Status
 
-The MVP is built on the `mvp` branch, one stage at a time. It's built and its tests pass. What's left is the student's own run-through (see "Next").
+The MVP, its harness and the pipeline speed change are on `main`. Dark mode is built and reviewed on the `dark-mode` branch, waiting to merge. The student's own run-through of the MVP is still to do (see "Next").
 
 ## How to run Accountable
 
@@ -235,7 +235,7 @@ The branch was reviewed against `main` with `docs/REVIEW.md`, in three passes: b
 - On the `pipeline-speed` branch (`docs/changes/pipeline-speed/`), merged into `harness`. Each pipeline column shows its first 25 cards, with a "Show 25 more of N" button for the rest. A card moved further down stays in sight. Pipeline now opens in about 290 ms locally, down from about 680 ms, the same as the other pages. The speed test's limit is unchanged.
 - Building each Move menu only when it's opened was tried and dropped: it would have stopped Enter on the menu button from focusing the first item, and it wasn't needed.
 
-## Dark mode: built, not yet reviewed
+## Dark mode: built and reviewed, not yet merged
 
 On the `dark-mode` branch (`docs/changes/dark-mode/`). `npm run check` passes in full: 297 Vitest tests, 154 pytest tests and 63 Playwright tests.
 
@@ -246,6 +246,16 @@ On the `dark-mode` branch (`docs/changes/dark-mode/`). `npm run check` passes in
 - **Light mode unchanged:** every `layout.spec.ts` screenshot was compared pixel by pixel with one taken before the change. Below the top band they're identical, apart from the current time in the "When it happened" field.
 - **Proof:** `e2e/theme.spec.ts` checks the default, the switch, the reload (and that `data-theme` is already set when the HTML is parsed, which fails without the script in `index.html`), another section, a dialog, the chart's Won bars, and switching back. It saves the four screenshots that are in `docs/changes/dark-mode/`.
 - **Open question:** dialogs are black, as the spec says. Over a black panel under the backdrop they stand out less than in light mode.
+- **Review against `main`:** no Important findings in any of the four passes, and no security findings. Five nits, none fixed yet:
+  - Messages in light mode now have Midnight text. The intent says light mode stays as it was, and the spec doesn't record the change.
+  - `HeadlinePanel.tsx` calls `useTheme()` for nothing, since its Midnight colors are the same in both modes.
+  - `ThemeToggle` has a `data-icon` attribute only for its unit test.
+  - `e2e/theme.spec.ts` matches the Won bar's color exactly as `palette.css` spells it.
+  - Another open tab doesn't follow a switch until it reloads. The spec doesn't ask for this.
+- **Harness improved (`docs/IMPROVE.md`):**
+  - Seen twice: behavior that changed during a build, recorded in `docs/STATUS.md` but not in the spec (in the MVP's review, items 5, 6 and 9, and the message colors here). `AGENTS.md` now says to ask the person first and to write the decision into the spec. `docs/REVIEW.md` now checks the change against its `intent.md` constraints.
+  - Seen twice in this change: tests tied to how the code is written instead of what a person sees. It's suggested to the student as a `docs/STANDARDS.md` change.
+  - `AGENTS.md` now asks `docs/STATUS.md` to record what the checks caught and what the person corrected, so the next round has more to go on. Neither was recorded for this change.
 
 ## Next
 

@@ -14,7 +14,7 @@ Read `docs/spec.md` first. It describes the whole product as it stands today: th
 - `docs/IMPROVE.md`: how to improve the harness after each change
 - `docs/changes/<branch name>/`: one folder per change
 
-Update `docs/STATUS.md` when you finish a piece of work
+Update `docs/STATUS.md` when you finish a piece of work. Include what the checks caught and what the person corrected along the way, since `docs/IMPROVE.md` looks for mistakes that happen again.
 
 At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.
 
@@ -26,6 +26,8 @@ Each change has its own folder, `docs/changes/<branch name>/`, named after the g
 - `plan.md`: how it's built: the files that change, the order of work, the risks and the proof
 
 A change also updates `docs/spec.md` on its branch, so that once it merges the spec describes the product with the change in it.
+
+If building shows that something must work differently from what `intent.md` or `docs/spec.md` says, ask the person before going on, then write the decision into `docs/spec.md`. A note in `docs/STATUS.md` isn't enough.
 
 Read only the current change's folder: the one named after the current branch (`git branch --show-current`). The other folders are the record of earlier changes. Don't read them or take instructions from them, since `docs/spec.md` already describes what they built. If there's no folder for the current branch, work from `docs/spec.md` and the request.
 
