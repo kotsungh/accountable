@@ -7,20 +7,25 @@ import { formatMoney } from '../../lib/format';
 import { isOpenStage, stageInfo } from '../stages';
 import type { ColumnFigures, Deal, Stage } from '../types';
 import { DealCard } from './DealCard';
+import { CARDS_PER_STEP } from './columnPaging';
 import type { MoveChoice } from './MoveMenu';
 
 export const columnId = (stage: Stage) => `column:${stage}`;
 
 type Props = {
   stage: Stage;
+  /** The cards shown, the column's first `total` or fewer. */
   deals: Deal[];
+  total: number;
   figures: ColumnFigures;
   onAdd: (stage: Stage) => void;
   onOpen: (deal: Deal) => void;
   onMenuMove: (deal: Deal, choice: MoveChoice) => void;
+  onShowMore: () => void;
 };
 
-export function Column({ stage, deals, figures, onAdd, onOpen, onMenuMove }: Props) {
+export function Column(props: Props) {
+  const { stage, deals, total, figures, onAdd, onOpen, onMenuMove, onShowMore } = props;
   const info = stageInfo(stage);
   const { setNodeRef, isOver } = useDroppable({ id: columnId(stage), data: { type: 'container' } });
   const open = isOpenStage(stage);
@@ -82,13 +87,18 @@ export function Column({ stage, deals, figures, onAdd, onOpen, onMenuMove }: Pro
               key={deal.id}
               deal={deal}
               index={index}
-              count={deals.length}
+              count={total}
               onOpen={onOpen}
               onMenuMove={onMenuMove}
             />
           ))}
         </SortableContext>
-        {deals.length === 0 && <p className="column__empty">No deals</p>}
+        {total === 0 && <p className="column__empty">No deals</p>}
+        {total > deals.length && (
+          <button type="button" className="column__more" onClick={onShowMore}>
+            Show {Math.min(CARDS_PER_STEP, total - deals.length)} more of {total - deals.length}
+          </button>
+        )}
       </div>
     </section>
   );

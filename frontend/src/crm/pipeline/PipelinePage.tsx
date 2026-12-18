@@ -16,17 +16,11 @@ import { findCard, moveOnBoard } from '../rules';
 import type { Deal, Pipeline, Stage } from '../types';
 import { announcements } from './announcements';
 import { Board } from './Board';
-import { cardElementId } from './DealCard';
+import { cardElementId, focusCardSoon } from './DealCard';
 import type { MoveChoice } from './MoveMenu';
 import { SummaryBand } from './SummaryBand';
 
 type PendingLost = { deal: Deal; index: number };
-
-function focusCardSoon(dealId: number) {
-  requestAnimationFrame(() =>
-    requestAnimationFrame(() => document.getElementById(cardElementId(dealId))?.focus()),
-  );
-}
 
 export function PipelinePage() {
   useDocumentTitle('Pipeline');

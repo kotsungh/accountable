@@ -322,6 +322,7 @@ The contacts table has a status filter above it: All, Leads, Qualified and Custo
 - **A drop on Lost** is the one exception to telling the server at once: the server is told when the reason dialog closes, so the reason is part of the single "Moved to Lost" entry, which can't be edited later. Escape counts as Skip, which sends the move.
 - **Lost:** dropping a card on Lost leaves it there and opens a dialog: "Why was this deal lost?" It has a text box and two buttons, "Save reason" and "Skip". Escape means Skip. Either way the deal is Lost.
 - **Empty columns:** a column with no cards says "No deals" and still takes drops.
+- **Long columns:** a column shows its first 25 cards, so a board with hundreds of deals still opens quickly. Under them, a button such as "Show 25 more of 60" shows the next 25 and moves focus to the first of them. A card moved by dragging or by its Move menu to a place further down stays in sight. The column's count and figures always cover all its deals, and the keyboard's arrow keys move a card among the cards shown.
 
 ### Forms
 
@@ -528,6 +529,7 @@ JSON under `/api`. Bad input gets a 422 with a message for each field. A missing
 
 - The list requests return all the rows a table needs in one response. The browser searches, sorts and pages them, so typing in the search box doesn't wait on the server.
 - The dashboard and pipeline figures are worked out by the database, using the indexes above.
+- The pipeline draws at most 25 cards a column until more are asked for (section 4, Long columns). Drawing every card, over 500 with the large data set, made it the one page slower than a second on a slower computer.
 - The target, with 3,000 of each kind of record: every request answers in under 300 milliseconds, and every page is drawn in under a second.
 
 ## 8. Sample data
@@ -559,6 +561,7 @@ The tests also use a large data set, 3,000 of each kind of record, to check the 
   - The client-side search.
   - Each page's lists, forms, field errors, deletes and messages, and what each sends to the server.
   - The pipeline's Move menu, the lost reason, a refused move going back, and the keyboard announcements.
+  - A long pipeline column: its first 25 cards, "Show more", and a card moved below the cards shown staying in sight.
   - The board's order rules for a drop and for the arrow keys.
 - **Coverage:** the Vitest and pytest tests each cover at least 80% of their code's lines, statements, functions and branches.
 - **pytest (backend):**

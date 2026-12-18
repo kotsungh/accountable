@@ -26,6 +26,7 @@ import type { Deal, Pipeline, Stage } from '../types';
 import { announcements, SCREEN_READER_INSTRUCTIONS, type Place } from './announcements';
 import { CardBody } from './DealCard';
 import { Column, columnId } from './Column';
+import { useColumnPaging } from './columnPaging';
 import type { MoveChoice } from './MoveMenu';
 import {
   ARROW_KEYS,
@@ -75,6 +76,7 @@ export function Board({ board, onMove, onMenuMove, onAdd, onOpen }: Props) {
     [board],
   );
   const [activeId, setActiveId] = useState<number | null>(null);
+  const { visibleIds, showUpTo, showMore } = useColumnPaging();
   const origin = useRef<{ stage: Stage; index: number } | null>(null);
   const lastOverId = useRef<UniqueIdentifier | null>(null);
   const movedToNewColumn = useRef(false);
@@ -220,7 +222,15 @@ export function Board({ board, onMove, onMenuMove, onAdd, onOpen }: Props) {
     const deal = deals.get(id);
     if (!dropped || !start || !deal) return;
     const index = dropped.order[dropped.stage].indexOf(id);
-    if (dropped.stage !== start.stage || index !== start.index) onMove(deal, dropped.stage, index);
+    if (dropped.stage === start.stage && index === start.index) return;
+    showUpTo(dropped.stage, index);
+    onMove(deal, dropped.stage, index);
+  }
+
+  function moveWithMenu(deal: Deal, choice: MoveChoice) {
+    // A move to another stage, with no place chosen, goes to the top.
+    showUpTo(choice.stage, choice.index ?? 0);
+    onMenuMove(deal, choice);
   }
 
   // `origin` stays until the next drag: dnd-kit asks for the cancel announcement, which names
@@ -276,7 +286,8 @@ export function Board({ board, onMove, onMenuMove, onAdd, onOpen }: Props) {
     >
       <div className="board">
         {board.columns.map((column) => {
-          const cards = order[column.stage]
+          const ids = order[column.stage];
+          const cards = visibleIds(column.stage, ids, activeId)
             .map((id) => deals.get(id))
             .filter((d): d is Deal => d !== undefined);
           return (
@@ -284,10 +295,12 @@ export function Board({ board, onMove, onMenuMove, onAdd, onOpen }: Props) {
               key={column.stage}
               stage={column.stage}
               deals={cards}
+              total={ids.length}
               figures={column}
               onAdd={onAdd}
               onOpen={onOpen}
-              onMenuMove={onMenuMove}
+              onMenuMove={moveWithMenu}
+              onShowMore={() => showMore(column.stage, ids)}
             />
           );
         })}

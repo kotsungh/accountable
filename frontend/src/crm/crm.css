@@ -492,6 +492,21 @@
   font-size: var(--text-small);
 }
 
+.column__more {
+  border: 0;
+  border-radius: var(--radius-control);
+  padding: 8px;
+  font: inherit;
+  font-size: var(--text-small);
+  color: var(--ink);
+  background: var(--panel);
+  box-shadow: var(--shadow-soft);
+}
+
+.column__more:hover {
+  background: var(--panel-hover);
+}
+
 .card-shell {
   position: relative;
 }

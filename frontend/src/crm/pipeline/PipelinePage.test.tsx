@@ -165,3 +165,42 @@ describe('the pipeline', () => {
     expect(await within(dialog).findByLabelText('Stage')).toHaveValue('negotiation');
   });
 });
+
+describe('a long column', () => {
+  const newDeals = Array.from({ length: 30 }, (_, i) =>
+    aDeal({ id: 200 + i, name: `Deal ${i + 1}`, stage: 'new', position: i }),
+  );
+
+  /** A server that takes one move: Deal 25 down a place. */
+  function longColumnServer() {
+    let deals = newDeals;
+    return fakeServer({
+      'GET /api/pipeline': () => ({ body: aPipeline(deals) }),
+      'POST /api/deals/224/move': () => {
+        deals = [...newDeals.slice(0, 24), newDeals[25], newDeals[24], ...newDeals.slice(26)];
+        return { body: newDeals[24] };
+      },
+    });
+  }
+
+  it('shows its first 25 cards, then the rest on request, focusing the first new one', async () => {
+    longColumnServer();
+    const { user } = renderApp('/pipeline');
+    await screen.findByRole('region', { name: /^New/ });
+    expect(cardsIn('New')).toHaveLength(25);
+    expect(within(column('New')).getByLabelText('30 deals')).toBeInTheDocument();
+    await user.click(within(column('New')).getByRole('button', { name: 'Show 5 more of 5' }));
+    expect(cardsIn('New')).toHaveLength(30);
+    expect(within(column('New')).queryByRole('button', { name: /^Show/ })).toBeNull();
+    await waitFor(() => expect(screen.getByRole('button', { name: /^Deal 26,/ })).toHaveFocus());
+  });
+
+  it('keeps a card in sight when it moves below the cards shown', async () => {
+    longColumnServer();
+    const { user } = renderApp('/pipeline');
+    await screen.findByRole('region', { name: /^New/ });
+    await user.click(screen.getByRole('button', { name: 'Move Deal 25' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Move down' }));
+    await waitFor(() => expect(cardsIn('New').slice(-2)).toEqual(['Deal 26', 'Deal 25']));
+  });
+});

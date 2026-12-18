@@ -10,6 +10,13 @@ import { MoveMenu, type MoveChoice } from './MoveMenu';
 
 export const cardElementId = (dealId: number) => `deal-card-${dealId}`;
 
+/** Focuses a card once React has drawn it, such as after a move or "Show more". */
+export function focusCardSoon(dealId: number) {
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => document.getElementById(cardElementId(dealId))?.focus()),
+  );
+}
+
 /** What a card shows: name, organization, main contact, value and close date. */
 export function CardBody({ deal }: { deal: Deal }) {
   const open = isOpenStage(deal.stage);

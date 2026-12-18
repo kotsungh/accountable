@@ -225,10 +225,15 @@ The branch was reviewed against `main` with `docs/REVIEW.md`, in three passes: b
   - `PreToolUse` runs `.claude/hooks/protect-env.mjs` before Edit, Write, MultiEdit, NotebookEdit, Bash and PowerShell. It denies any change to `.env` or `.env.*` (not `.env.example`) in any folder, and any shell command that names one, since a command can't be read reliably enough to tell a read from a write. If the hook can't run, the edit is blocked. Tested with 18 cases (10 blocked, 8 allowed, such as `.venv`, `.envrc` and `process.env`), and live: it blocked a Write to `tmp/hooktest/.env.local` and a Bash command naming `.env`.
 - Claude Code reads its PATH when it starts, so after installing gitleaks, restart it from a new terminal, or the Stop hook reports gitleaks as missing.
 
-## CI: written, not yet run on GitHub
+## CI: done
 
 - **`.github/workflows/ci.yml`:** one job, `check`, on every push to any branch, on `ubuntu-latest`, with read-only access and no secrets. It checks out every branch's full history, installs gitleaks 8.30.1 from its GitHub release (the download's SHA-256 is checked), and scans the history and the working folder before anything else is installed, so a leaked secret fails the run at once. Then it installs Node 26 (npm cache) and the latest uv (`astral-sh/setup-uv@v10.4.2`, which has no major version tags), runs `npm ci` and `npm run check`. The end-to-end tests use the Google Chrome already on GitHub's runner. If the run fails, the Playwright report is uploaded as the `playwright-report` artifact, kept 14 days.
-- Checked locally: the YAML parses, gitleaks finds nothing in the history or the working folder, and `npm run check:quick` passes. It hasn't run on GitHub yet: the first push of this branch will show whether it passes there.
+- The first run on GitHub failed one test: with the large data set, Pipeline took 1,216 ms to open, over the one-second limit. The runner is slower than a laptop, and Pipeline drew all 519 cards at once.
+
+## Pipeline speed: done
+
+- On the `pipeline-speed` branch (`docs/changes/pipeline-speed/`), merged into `harness`. Each pipeline column shows its first 25 cards, with a "Show 25 more of N" button for the rest. A card moved further down stays in sight. Pipeline now opens in about 290 ms locally, down from about 680 ms, the same as the other pages. The speed test's limit is unchanged.
+- Building each Move menu only when it's opened was tried and dropped: it would have stopped Enter on the menu button from focusing the first item, and it wasn't needed.
 
 ## Next
 
