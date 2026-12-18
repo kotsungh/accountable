@@ -20,6 +20,8 @@ Commands are npm scripts in a `package.json` at the repo root, with `frontend/` 
 - `npm run check` runs the formatters, linters, type checkers, the secrets scan and all the tests, and fails if any of them fails
 - `npm run seed` resets the database to the sample data
 
+Git hooks come from lefthook, an npm dev dependency set up in `lefthook.yml`. Claude Code's hooks are Node scripts in `.claude/hooks/`, set up in `.claude/settings.json`.
+
 `docs/STATUS.md` says how to run the app. `README.md` is the course's own guide, so leave it as it is.
 
 Testing will cover:

@@ -217,6 +217,14 @@ The branch was reviewed against `main` with `docs/REVIEW.md`, in three passes: b
   - Without `autoFocus`, the deal form, which opens on "Loading…" while its records load, would have left focus on the dialog. It now moves focus to Name once it's there.
 - `AGENTS.md` now says to run `npm run check`, and `docs/spec.md` and `docs/TECH_STACK.md` list the new commands.
 
+## Hooks: done
+
+- **Git pre-commit, `lefthook.yml`:** formats the staged files (Prettier, ruff format) and stages the result, then runs ESLint and ruff check on the staged files, tsc and ty, and gitleaks on what's staged, in about 4 seconds. No tests. `npm install` sets it up through the `prepare` script. Tested with real `git commit`s: a lint error, a type error, a ruff error and a fake GitHub token each stopped the commit; badly formatted files were fixed and staged; and in a half-staged file, only the staged part was formatted and committed.
+- **Claude Code, `.claude/settings.json`:**
+  - `Stop` runs `.claude/hooks/check-on-stop.mjs`: `npm run check:quick`, and on failure it blocks the stop with the failing steps' output. When Claude Code says a stop hook has already blocked (`stop_hook_active`), it lets Claude stop, so it never loops. Tested by feeding it Claude Code's input: it blocked with the Prettier, ESLint and tsc output for a broken file; it let Claude stop at once after a block; it was silent on a clean repo; and it reported a missing gitleaks. Testing it found that ESLint didn't know the hook scripts run in Node, now fixed.
+  - `PreToolUse` runs `.claude/hooks/protect-env.mjs` before Edit, Write, MultiEdit, NotebookEdit, Bash and PowerShell. It denies any change to `.env` or `.env.*` (not `.env.example`) in any folder, and any shell command that names one, since a command can't be read reliably enough to tell a read from a write. If the hook can't run, the edit is blocked. Tested with 18 cases (10 blocked, 8 allowed, such as `.venv`, `.envrc` and `process.env`), and live: it blocked a Write to `tmp/hooktest/.env.local` and a Bash command naming `.env`.
+- Claude Code reads its PATH when it starts, so after installing gitleaks, restart it from a new terminal, or the Stop hook reports gitleaks as missing.
+
 ## Next
 
 - **The student's own run-through** (intent criterion 10): use every section and action as a salesperson would, in Chrome, with the console open, at 1280 and 1920 pixels wide. Then try `npm run dev` from a fresh clone, Ctrl+C, and `npm run seed`.

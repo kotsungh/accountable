@@ -495,6 +495,10 @@ Left for later changes, because the structure above makes them additions:
 - **`npm run check`:** runs every check, and fails if any of them fails: Prettier and ESLint for the frontend, ruff format and ruff check for the backend, at most 15 paths through any function, tsc and ty, gitleaks for secrets in the repo and its history (the git-ignored `.env` is allowed), then `npm test`. Needs gitleaks, installed once.
 - **`npm run check:quick`:** the same checks without the end-to-end tests.
 - **`npm run format`:** fixes the formatting, with Prettier and ruff format.
+- **Hooks:**
+  - **Git pre-commit** (lefthook, installed by `npm install`): formats the staged files with Prettier and ruff format and stages the result, leaving any unstaged changes out. Then it runs ESLint and ruff check on the staged files, tsc and ty on the whole project, and gitleaks on what's staged. Any failure stops the commit. It skips the tests to stay quick.
+  - **Claude Code, when Claude finishes a turn:** runs `npm run check:quick`. If it fails, Claude is sent the failing steps' output and keeps working. It blocks only once in a row, so Claude can always stop.
+  - **Claude Code, before a file edit or shell command:** blocks any change to `.env`, or to `.env.*` except `.env.example`, and any shell command that names one.
 
 ### API
 

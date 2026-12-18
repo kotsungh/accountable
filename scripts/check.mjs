@@ -13,7 +13,10 @@ const gitleaks = {
 };
 
 const staticChecks = [
-  { name: 'Frontend formatting (Prettier)', command: 'prettier --check frontend e2e scripts *.js' },
+  {
+    name: 'Frontend formatting (Prettier)',
+    command: 'prettier --check frontend e2e scripts .claude/hooks *.js',
+  },
   { name: 'Frontend lint (ESLint)', command: 'eslint .' },
   { name: 'Frontend types (tsc)', command: 'npm run typecheck --workspace frontend' },
   { name: 'Backend formatting (ruff format)', command: 'uv run ruff format --check backend' },
