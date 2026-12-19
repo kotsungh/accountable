@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 /*
  * Works out each role's color in each mode from palette.css and tokens.css, and checks the text
- * and background pairs from spec section 5.
+ * and background pairs from docs/specs/look-and-feel.md.
  */
 
 type Declarations = Record<string, string>;

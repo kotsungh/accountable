@@ -67,7 +67,7 @@ export function usualProbability(stage: Stage): number {
 
 export type StatusInfo = { key: Status; label: string; plural: string; colors: RoleColors };
 
-// Lead takes Proposal's colors, Qualified takes Qualified's and Customer takes New's (spec section 5).
+// Lead takes Proposal's colors, Qualified takes Qualified's and Customer takes New's (docs/specs/look-and-feel.md).
 export const STATUSES: StatusInfo[] = [
   { key: 'lead', label: 'Lead', plural: 'Leads', colors: colors('proposal') },
   { key: 'qualified', label: 'Qualified', plural: 'Qualified', colors: colors('qualified') },

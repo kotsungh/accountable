@@ -1,4 +1,4 @@
-"""The CRM's rules: stages, the move rules from spec section 3, and the late, overdue and upcoming tests.
+"""The CRM's rules: stages, the move rules in docs/specs/deals.md, and the late, overdue and upcoming tests.
 
 `move_deal` is the one way a deal changes stage or place. Dragging, the keyboard, the Move menu,
 the stage bar, the edit form and the sample data all go through it.
@@ -218,7 +218,7 @@ def move_deal(
     at: datetime | None = None,
     by: int | None = None,
 ) -> None:
-    """Move a deal to a stage and a place in its column, following every move rule in spec section 3.
+    """Move a deal to a stage and a place in its column, following every move rule in docs/specs/deals.md.
 
     Moving within the same column changes only positions and writes no entry. Either way, only
     the deal moved is marked as changed, not the cards that shift to make room.

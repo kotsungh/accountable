@@ -1,10 +1,12 @@
 # Status
 
-The MVP, its harness, the pipeline speed change, the subagents and dark mode are on `main`. The student's own run-through of the MVP is still to do (see "Next").
+The MVP, its harness, the pipeline speed change, the subagents and dark mode are on `main`. Sign-in, search and the user menu (the `multi-user` branch) are built and committed, and still need their checks by hand and the deploy before they merge (see "Next").
 
 ## How to run Accountable
 
 **Once, to set up:** install [Node.js](https://nodejs.org) 24 or later and [uv](https://docs.astral.sh/uv/getting-started/installation/). Use Google Chrome to open the app. For `npm run check`, also install [gitleaks](https://github.com/gitleaks/gitleaks) (Windows: `winget install Gitleaks.Gitleaks`, Mac: `brew install gitleaks`) and open a new terminal.
+
+**The settings:** copy `.env.example` to `.env` and fill in `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from the Supabase project, and `DATABASE_URL` with the session pooler's address (not the direct one, which Render can't reach, and not the transaction pooler). Without `DATABASE_URL`, the data stays in `data/accountable.db`. People are added in Supabase's dashboard.
 
 **To start it:** in the `accountable` folder, run
 
@@ -12,13 +14,17 @@ The MVP, its harness, the pipeline speed change, the subagents and dark mode are
 npm run dev
 ```
 
-The first time, it installs the app's packages, which needs an internet connection, and makes the database at `data/accountable.db` with the sample data. Then it opens the dashboard at http://localhost:5173. Press Ctrl+C to stop it. After the first time it works offline, and every change is still there the next time it starts.
+The first time, it installs the app's packages, and a new database gets the sample data. Then it opens the dashboard at http://localhost:5173, where you sign in with your Supabase account. Press Ctrl+C to stop it. It needs an internet connection, for Supabase.
+
+**Without Supabase:** `npm run dev:test` starts the same app with the test sign-in, on `data/accountable.db`, whatever `.env` says. Sign in as `alex@tester.example` or `sam@tester.example`, password `test-sign-in`. ui-check uses it.
 
 **Other commands:**
 
 - `npm test` runs every test: Vitest, then pytest, then Playwright in Chrome. It runs all three even if one fails, ends with a PASS/FAIL line for each, and fails if any test failed or a stray `.only` is left in. The tests use their own database and ports (8001 and 5174), so they never touch your data and can run while `npm run dev` is running.
 - `npm run check` runs every check before work is called done: Prettier, ESLint, tsc, ruff format, ruff check, ty, gitleaks and `npm test`. It runs them all even if one fails, ends with a PASS/FAIL line for each, and fails if any failed. `npm run check:quick` leaves out the end-to-end tests. `npm run format` fixes the formatting.
-- `npm run seed` replaces all your data with the sample data. It asks first, and changes nothing unless you type `yes`. `npm run seed -- --yes` doesn't ask.
+- `npm run seed` replaces all the data with the sample data. It asks first. On SQLite it changes nothing unless you type `yes`, and `npm run seed -- --yes` doesn't ask. On Supabase, where the whole team's data is, you must type the database's host name, and `--yes` doesn't skip that.
+- `npm run build`, then `npm start`, runs the app the way Render does: one server at http://127.0.0.1:8000, signed in against Supabase.
+- The tests never read `.env` and never reach Supabase, so `npm run check` passes the same with or without it.
 - The ports can be changed with `ACCOUNTABLE_API_PORT` (8000) and `ACCOUNTABLE_WEB_PORT` (5173), and the database with `DATABASE_URL`.
 
 **Known limits:** `npm run dev` was checked on Windows only. Mac and Linux should work, since it uses only Node's own modules and stops each server's whole process group, but nobody has tried them yet.
@@ -265,7 +271,7 @@ On the `dark-mode` branch (`docs/changes/dark-mode/`), merged into `main` after 
 - **`reviewer.md`:** reviews the branch against `main` with `docs/REVIEW.md`, one pass at a time, and reports Important findings, other findings (bugs, security, spec and plan, standards), at most five nits, and what it couldn't check. Its tools are Read, Grep, Glob and Bash. Bash can't be limited to some commands in an agent's tool list, so the agent has its own `PreToolUse` hook, `.claude/hooks/readonly-bash.mjs`. The hook splits a command at `&&`, `||`, `;`, `|` and new lines, and allows it only if every part starts with a command that reads (`git` with a subcommand that reads, such as diff, log, show, status or merge-base; `git branch` only to list; `grep`, `rg`, `cat`, `head`, `tail`, `ls`, `find` and a few more). It denies a `>` into a file, a command inside another (`$(...)` or backticks), and options that write or run a program, such as `git diff --output`, `find -delete` or `-exec`, `rg --pre` and `sort -o`. Tested with 37 commands: 14 that read were allowed, and 23 that write or run something else were denied, such as `git checkout`, `git branch new-thing`, `git stash`, `rm`, `echo > file`, `npm test` and `git diff | xargs rm`.
 - **`ui-check.md`:** checks the running app (`npm run dev` first) with the Playwright MCP server. It opens the dashboard, the three tables, the leads filter, one organization, contact and deal, the pipeline and the New deal dialog, at 1280 and 1920 pixels wide. It saves each screenshot as `.playwright-mcp/ui-check/<page>-<width>.png` and reports what's broken (console errors, failed requests, clipped text, sideways scrolling) and what's off-brand, reading fonts and colors with `getComputedStyle`. The brand skill is preloaded. It has no file-writing tools, and of the browser tools, only those that look, click and press keys, with no typing, form filling or dragging. Its instructions say not to save, delete or move anything. A test screenshot with a relative `filename` landed in `.playwright-mcp/ui-check/`, so the path is right.
 
-## Spec split by area: done, not committed
+## Spec split by area: done
 
 On the `multi-user` branch, before that change's plan. No code changed, and the spec says the same things it did, only in new places.
 
@@ -273,9 +279,9 @@ On the `multi-user` branch, before that change's plan. No code changed, and the 
 - The detail is in `docs/specs/`: `dashboard.md`, `organizations.md`, `contacts.md`, `deals.md`, `pipeline.md` and `activities.md` for the areas, each with its decisions, data, rules, screens and API, and `layout.md`, `look-and-feel.md`, `platform.md`, `sample-data.md` and `testing.md` for what they share. The old "Decisions" list, the table of indexes and the API table were shared out to the files they belong to. References such as "section 4" became links to files.
 - Checked by machine: every line of the old spec appears word for word in the new files, apart from headings, the old section references and sentences split between two files.
 - `AGENTS.md` says to read `docs/spec.md` first, then only the area files a change touches, and to keep every spec file a change affects up to date in that change. `docs/REVIEW.md` checks the area files and flags one a change left out of date. The `reviewer` and `ui-check` subagents now point at the new files instead of section numbers.
-- Left alone, since no code was to change: four code comments still name spec sections, in `backend/crm/rules.py` and `backend/tests/crm/test_moves.py` (section 3, now `docs/specs/deals.md`, Rules), and in `frontend/src/crm/stages.ts` and `frontend/src/styles/contrast.test.ts` (section 5, now `docs/specs/look-and-feel.md`).
+- The code comments that still named spec sections were pointed at the area files in the `multi-user` change.
 
-## Sign-in, search and the user menu: built, not committed
+## Sign-in, search and the user menu: built, checks by hand and deploy to do
 
 On the `multi-user` branch (`docs/changes/multi-user/`). Phase 1 (Part 1, Part 2's backend and Part 3) was built first. A review against `main` then found three Important gaps: no search, no user menu or way to sign out, and "who added it" stored but never shown. This round fixed all three by building the rest of the plan's code. `npm run check` passes in full: 337 Vitest tests, 254 pytest tests and 80 Playwright tests.
 
@@ -290,12 +296,23 @@ On the `multi-user` branch (`docs/changes/multi-user/`). Phase 1 (Part 1, Part 2
   - Vitest: the server banner test failed once every page asked `GET /api/me`, because that answer marked the server as reachable. The fake server now answers `/api/me` as background plumbing, and the banner test takes `/api/me` down with the rest of the server.
   - Playwright: going back from the tab's first page reached `about:blank`. The sign-out test now moves between pages in the app first.
 - **Caught by eye, in the layout screenshots:** the band's box first used the class `.search`, which the tables' own search box already had. Its `.search svg` rule stacked every kind icon in one spot and its input rule made the field white. The box is now `.top-search`.
+- **ui-check, at Deploy, on the screens the Test stage missed** (against `npm run dev:test`, at 1280 and 1920, light and dark): the sign-in screen, the initials and the user menu, the search list, the "Added with the sample data" lines, timeline and recent activity names all match the spec, with no console errors and no failed requests. Two points need the person's decision, since the spec sets the colors:
+  - In dark mode the user menu and the search list are Midnight, as the spec says, but they open over the dashboard's Midnight headline panel and their edges nearly disappear there.
+  - The band's focus ring, on the search box and the initials, is Sea Mist, from the MVP's `.topbar :focus-visible` rule, not the Cerulean the spec gives for focus rings. The spec doesn't say what the ring on the band should be.
+  - It couldn't see the real-name forms ("Added by …", "Last changed by …") without changing data. `who-added.spec.ts` covers them.
 - **Not done yet:**
-  - The by-hand checks for each phase: `npm run dev` against Supabase, "émile" on Postgres, the seed's host-name prompt, ui-check against `npm run dev:test`, `npm run build` with `npm start`, and the Render deploy.
-  - `docs/TECH_STACK.md` still says the app runs locally.
+  - The by-hand checks for each phase: `npm run dev` against Supabase, "émile" on Postgres, the seed's host-name prompt, `npm run build` with `npm start`, and the Render deploy.
   - The review's other findings: legacy HS256 Supabase projects can't sign in, a token with no email gives an empty name, `remember` writes in the request's transaction, and `backend/test_sign_in.py`'s name looks like a test module.
+- **Phase 1's own record:** phase 1 was built and committed with no section here, so what its checks caught and what the person corrected then is lost. Asked at Deploy, the person said the Test stage has to cover search, the user menu and the who-added screens: everything the plan adds, not only what was built.
+- **Harness improved (`docs/IMPROVE.md`):**
+  - **Seen twice: planned parts missing when the build was called done.** Here phases 2 and 3, `e2e/sign-in.spec.ts` and the ui-check update weren't built, and the Test stage passed anyway. In the MVP's review (item 7), tests the spec listed hadn't been written. `AGENTS.md` now says to go through `plan.md` item by item (files, proof and phases) before Test, and that anything left out needs the person's agreement and a "Not done" line here. `docs/REVIEW.md`'s spec and plan pass now does the same walk, harness files included, and calls a missing part Important. A check script was considered and dropped: a plan built in phases would fail the Stop hook on every turn until its last phase.
+  - **Seen twice: no record of what the checks caught and what the person corrected.** Dark mode recorded neither, and phase 1 here had no section at all. `AGENTS.md` now counts each phase as a piece of work, with its entry written before the phase's commit. `docs/REVIEW.md` and the reviewer subagent call a missing or incomplete section Important, and the reviewer now reads this file.
+  - **Out of date, fixed:** the ui-check subagent couldn't sign in or type, and knew nothing of the sign-in screen, the menu, search or `npm run dev:test`, though `docs/specs/platform.md` said it did. It now signs in as Alex Tester, types only in the sign-in fields and the search box, and checks every screen the current plan adds. Its tool list gained `browser_type`; in this session's run it typed with `browser_press_key`, since a subagent's tools load when the session starts. Also brought up to date: `docs/TECH_STACK.md` (Supabase, Render, `dev:test`), "How to run Accountable", the opening line and "Next" here, and the five code comments that still named spec sections.
+  - **Seen twice in this session: the `.env` hook blocked a shell command** that wrote text mentioning `.env` into `docs/TECH_STACK.md` and `AGENTS.md`. `AGENTS.md` now says to use the Edit tool for docs that mention it.
+  - **Seen once, not acted on:** a CSS class name shared by two components (`.search`). If it happens again, a lint rule or a naming rule in `docs/STANDARDS.md` would catch it.
+  - `docs/IMPROVE.md` now asks for the plan to be compared with what was built in step 1, and lists the places that go out of date in step 3.
 
 ## Next
 
-- **The student's own run-through** (intent criterion 10): use every section and action as a salesperson would, in Chrome, with the console open, at 1280 and 1920 pixels wide. Then try `npm run dev` from a fresh clone, Ctrl+C, and `npm run seed`.
-- Then the Test stage of the course.
+- **The `multi-user` checks by hand**, from its plan's phase checks: `npm run dev` against Supabase (the first start loads the sample data, then sign in and see your name on a record you add), "émile" finding "Émile" on Postgres, `npm run seed` asking for the host name, `npm run build` with `npm start`, and the deploy to Render from `render.yaml`.
+- **The student's own run-through:** every section and action as a salesperson would use it, signed in, in Chrome with the console open, at 1280 and 1920 pixels wide, light and dark.

@@ -1,4 +1,4 @@
-"""Every move rule in spec section 3."""
+"""Every move rule in docs/specs/deals.md, Rules."""
 
 from datetime import timedelta
 

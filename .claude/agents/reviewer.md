@@ -32,6 +32,7 @@ Read every changed file in full, not only the lines that changed, so you judge e
 3. `docs/spec.md`: the summary of what the product does, with an index of the area files in `docs/specs/`. Then read the area files of every area the change touches.
 4. `docs/STANDARDS.md`: how its code is written.
 5. `docs/changes/<branch name>/intent.md` and `plan.md`, if that folder exists. Read only the current branch's folder, never another change's.
+6. This change's section of `docs/STATUS.md`: what it says is done, what it says isn't done yet with the person's agreement, and what the checks caught. Check its claims against the code rather than trusting them.
 
 ## How to review
 
@@ -62,4 +63,4 @@ Report in this order, with every heading, and "None" under any that's empty:
 <anything you couldn't verify, such as behavior that needs the app running or the tests>
 ```
 
-An Important finding is one that `docs/REVIEW.md` says must be fixed before the merge: the change breaks behavior that should work, leaks data, or breaks a rule in `AGENTS.md`. Every other real problem is an Other finding. Small points of style or naming are Nits.
+An Important finding is one that `docs/REVIEW.md` says must be fixed before the merge: the change breaks behavior that should work, leaks data, or breaks a rule in `AGENTS.md`, including a part of `plan.md` missing without the person's agreement, and a missing or incomplete section in `docs/STATUS.md`. Every other real problem is an Other finding. Small points of style or naming are Nits.
