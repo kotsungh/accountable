@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { App } from '../App';
-import { signInConfig } from './session';
+import { signInConfig, testMe } from './session';
 
 type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
 
@@ -22,8 +22,11 @@ export type FakeRoutes = Record<
 
 export type FakeRequest = { method: Method; path: string; body: unknown; headers: Headers };
 
-/** Every test's sign-in settings. Not counted among the requests a test checks. */
-const plumbing: FakeRoutes = { 'GET /api/sign-in-config': { body: signInConfig } };
+/** Every test's sign-in settings and signed-in person. Not counted among the requests a test checks. */
+const plumbing: FakeRoutes = {
+  'GET /api/sign-in-config': { body: signInConfig },
+  'GET /api/me': { body: testMe },
+};
 
 function routeKey(method: string, url: URL): string {
   const address = url.hostname === 'localhost' ? url.pathname : url.origin + url.pathname;

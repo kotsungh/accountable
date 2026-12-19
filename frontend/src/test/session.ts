@@ -18,6 +18,9 @@ export const testUser = {
   created_at: '2026-01-01T00:00:00Z',
 };
 
+/** What GET /api/me answers for the test person. */
+export const testMe = { name: 'Alex Tester', initials: 'AT', email: 'alex@tester.example' };
+
 /** A session as Supabase Auth answers a sign-in, good for a day. */
 export function aSession(token = TEST_TOKEN) {
   const expiresIn = 24 * 60 * 60;

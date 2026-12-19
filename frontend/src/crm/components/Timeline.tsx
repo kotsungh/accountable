@@ -11,6 +11,7 @@ import { useDeleteActivity, useUpdateActivity } from '../api';
 import { stageInfo } from '../stages';
 import type { Activity, Stage } from '../types';
 import { ActivityForm } from './ActivityForm';
+import { addedByName } from './AddedBy';
 import { KindIcon } from './KindIcon';
 
 /** The spec's three badges. A follow-up more than 7 days away is still Upcoming on a timeline. */
@@ -75,6 +76,7 @@ export function Timeline({ entries, showDeal, emptyMessage = 'Nothing logged yet
                     {entry.is_system ? 'Written by Accountable. ' : `${entry.kind}. `}
                   </span>
                   <time dateTime={entry.occurred_at}>{formatDateTime(entry.occurred_at)}</time>
+                  {` · ${addedByName(entry)}`}
                   {showDeal && entry.deal_id && entry.deal_name && (
                     <>
                       {' · '}

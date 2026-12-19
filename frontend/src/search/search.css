@@ -1,0 +1,106 @@
+/* The search box in the top band, and its list of matches. Named apart from the tables' own .search box. */
+.top-search {
+  position: relative;
+  width: 240px;
+  flex: none;
+}
+
+.top-search__icon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--inverse-note);
+  pointer-events: none;
+}
+
+.top-search__input {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px 0 34px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--inverse-field);
+  color: var(--inverse-label);
+  font: inherit;
+  font-size: var(--text-small);
+}
+
+.top-search__input::placeholder {
+  color: var(--inverse-note);
+  opacity: 1;
+}
+
+/* The box clears itself with Escape, so the browser's own clear button isn't needed. */
+.top-search__input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.top-search__popup {
+  position: absolute;
+  z-index: 70;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 400px;
+  max-height: min(520px, calc(100vh - 90px));
+  overflow: auto;
+  padding: 6px;
+  background: var(--panel-raised);
+  color: var(--ink);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-raised);
+}
+
+.top-search__message {
+  padding: 10px 8px;
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+}
+
+.top-search__heading {
+  font-size: var(--text-label);
+  font-weight: 600;
+  color: var(--ink-muted);
+  padding: 8px 8px 4px;
+}
+
+.top-search__option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.top-search__option[aria-selected='true'] {
+  background: var(--panel-hover);
+  box-shadow: inset 0 0 0 2px var(--focus);
+}
+
+.top-search__kind {
+  flex: none;
+  color: var(--ink-muted);
+}
+
+.top-search__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.top-search__name,
+.top-search__detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.top-search__name strong {
+  font-weight: 600;
+}
+
+.top-search__detail {
+  font-size: var(--text-label);
+  color: var(--ink-muted);
+}

@@ -12,7 +12,12 @@ import type {
 
 /** Records shaped as the API sends them. Each takes the fields a test cares about. */
 
-const stamps = { created_at: '2026-11-01T09:00:00Z', updated_at: '2026-11-01T09:00:00Z' };
+const stamps = {
+  created_at: '2026-11-01T09:00:00Z',
+  updated_at: '2026-11-01T09:00:00Z',
+  created_by_name: 'Alex Tester',
+  updated_by_name: null,
+};
 
 export function anOrganization(fields: Partial<Organization> = {}): Organization {
   return {

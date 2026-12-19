@@ -18,6 +18,7 @@ import {
   useDeleteOrganization,
   useOrganization,
 } from '../api';
+import { AddedBy } from '../components/AddedBy';
 import { QueryState } from '../components/QueryState';
 import { RecordHeaderActions } from '../components/RecordHeaderActions';
 import { RowActions } from '../components/RowActions';
@@ -121,6 +122,7 @@ function Organization({ id }: { id: number }) {
                   )}
                 </>
               }
+              note={<AddedBy record={org} />}
               actions={
                 <RecordHeaderActions
                   onEdit={() => setEditingOrg(true)}

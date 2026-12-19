@@ -75,7 +75,7 @@ The server sets both from the request's token, together with `created_at` and `u
 ### Who added it
 
 - Each organization, contact and deal page shows a line in small muted text under its header: "Added by Maria Lopez on Jan 12, 2027".
-- Once someone has changed the record, the line goes on: "Added by Maria Lopez on Jan 12, 2027. Last changed by Sam Okafor 2 hours ago." Recent times read as elsewhere, such as "2 hours ago" or "Yesterday", then as dates.
+- Once someone has changed the record, the line goes on: "Added by Maria Lopez on Jan 12, 2027. Last changed by Sam Okafor 2 hours ago." Recent times read as elsewhere, in lower case after the name: "just now", "2 hours ago" or "yesterday". Older ones read as a date: "Last changed by Sam Okafor on Dec 14".
 - For a record from the sample data, the line reads "Added with the sample data on Jan 12, 2027", followed by who last changed it, if anyone has.
 - Timeline entries and the dashboard's recent activity show who added each entry ([activities.md](activities.md) and [dashboard.md](dashboard.md)).
 

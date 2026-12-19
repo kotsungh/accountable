@@ -124,6 +124,16 @@ describe('the dashboard', () => {
     expect(list).toHaveTextContent('Demo went well');
   });
 
+  it('names who added each recent entry, or "Sample data"', async () => {
+    const fromSample = anActivity({ id: 4, description: 'First call', created_by_name: null });
+    dashboardServer(aDashboard({ recent: [recent, fromSample] }));
+    renderApp('/');
+    const list = await screen.findByRole('list', { name: 'Recent activity' });
+    const [mine, sample] = within(list).getAllByRole('listitem');
+    expect(mine).toHaveTextContent('Alex Tester,');
+    expect(sample).toHaveTextContent('Sample data,');
+  });
+
   it('adds a deal from the heading', async () => {
     dashboardServer(aDashboard(), {
       'GET /api/organizations': { body: [] },

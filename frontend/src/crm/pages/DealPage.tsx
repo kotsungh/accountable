@@ -10,6 +10,7 @@ import { NotFoundPage } from '../../pages/NotFoundPage';
 import { fetchDeleteImpact, useDeal, useDeleteDeal, useMoveDeal, useTimeline } from '../api';
 import { LogActivity } from '../components/LogActivity';
 import { LostReasonDialog } from '../components/LostReasonDialog';
+import { AddedBy } from '../components/AddedBy';
 import { QueryState } from '../components/QueryState';
 import { RecordHeaderActions } from '../components/RecordHeaderActions';
 import { StageBar } from '../components/StageBar';
@@ -76,6 +77,7 @@ function DealView({ id }: { id: number }) {
                   )}
                 </>
               }
+              note={<AddedBy record={deal} />}
               actions={
                 <RecordHeaderActions
                   onEdit={() => setEditing(true)}

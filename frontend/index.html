@@ -6,14 +6,22 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Accountable</title>
     <script>
-      // Shows the saved mode before the page first draws, so a reload in dark mode never flashes
-      // light. It reads the same key as savedTheme() in src/lib/theme.ts.
-      try {
-        document.documentElement.dataset.theme =
-          localStorage.getItem('accountable.theme') === 'dark' ? 'dark' : 'light';
-      } catch {
-        document.documentElement.dataset.theme = 'light';
-      }
+      // Shows the saved choice, or under System the device's setting, before the page first
+      // draws, so a reload in dark mode never flashes light. It follows savedChoice() and
+      // themeFor() in src/lib/theme.ts.
+      (function () {
+        var choice = null;
+        try {
+          choice = localStorage.getItem('accountable.theme');
+        } catch {
+          // Local storage can't be read: follow the device.
+        }
+        var deviceDark =
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var dark = choice === 'dark' || (choice !== 'light' && deviceDark);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      })();
     </script>
   </head>
   <body>

@@ -34,6 +34,8 @@ function deal(stage: Stage, value_cents: number, extra: Partial<Deal> = {}): Dea
     is_late: false,
     created_at: '',
     updated_at: '',
+    created_by_name: null,
+    updated_by_name: null,
     ...extra,
   };
 }

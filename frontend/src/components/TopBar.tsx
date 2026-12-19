@@ -1,12 +1,13 @@
 import { Link, NavLink } from 'react-router';
 import { formatDayShort } from '../lib/format';
+import { SearchBox } from '../search/SearchBox';
 import type { Section } from '../sections';
 import { Logo } from './Logo';
-import { ThemeToggle } from './ThemeToggle';
+import { UserMenu } from './UserMenu';
 
 /**
- * The Midnight band across the top of every page: the wordmark, the sections, today's date and
- * the dark mode toggle.
+ * The Midnight band across the top of every page: the wordmark and the sections, then on the
+ * right the search box, today's date and the signed-in person's initials.
  */
 export function TopBar({ sections, today = new Date() }: { sections: Section[]; today?: Date }) {
   return (
@@ -23,11 +24,12 @@ export function TopBar({ sections, today = new Date() }: { sections: Section[]; 
         ))}
       </nav>
       <div className="topbar__end">
+        <SearchBox />
         <span className="topbar__today">
           <span className="visually-hidden">Today is </span>
           {formatDayShort(today)}
         </span>
-        <ThemeToggle />
+        <UserMenu />
       </div>
     </header>
   );

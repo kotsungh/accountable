@@ -1,12 +1,34 @@
 import { act, renderHook } from '@testing-library/react';
 import {
   THEME_STORAGE_KEY,
-  applySavedTheme,
   currentTheme,
-  savedTheme,
-  setTheme,
+  savedChoice,
+  setThemeChoice,
+  startTheme,
+  themeChoice,
   useTheme,
+  useThemeChoice,
 } from './theme';
+
+/** Stands in for the device's light or dark setting, which can change while the page is open. */
+function fakeDevice(dark: boolean) {
+  let isDark = dark;
+  const listeners = new Set<() => void>();
+  vi.stubGlobal('matchMedia', (media: string) => ({
+    media,
+    get matches() {
+      return isDark;
+    },
+    addEventListener: (_type: string, listener: () => void) => listeners.add(listener),
+    removeEventListener: (_type: string, listener: () => void) => listeners.delete(listener),
+  }));
+  return {
+    turn(dark: boolean) {
+      isDark = dark;
+      listeners.forEach((listener) => listener());
+    },
+  };
+}
 
 function breakLocalStorage() {
   const fail = () => {
@@ -16,58 +38,95 @@ function breakLocalStorage() {
   vi.spyOn(Storage.prototype, 'setItem').mockImplementation(fail);
 }
 
+let stop: () => void = () => {};
+
 afterEach(() => {
+  stop();
   vi.restoreAllMocks();
 });
 
+function start() {
+  stop = startTheme();
+}
+
 describe('theme', () => {
-  it('is light mode with nothing saved', () => {
-    expect(savedTheme()).toBe('light');
-    applySavedTheme();
+  it('is System with nothing saved, and follows the device', () => {
+    fakeDevice(true);
+    start();
+    expect(savedChoice()).toBe('system');
+    expect(currentTheme()).toBe('dark');
+  });
+
+  it('follows a change in the device setting while the choice is System', () => {
+    const device = fakeDevice(false);
+    start();
     expect(currentTheme()).toBe('light');
-    expect(document.documentElement).toHaveAttribute('data-theme', 'light');
+    act(() => device.turn(true));
+    expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+    act(() => device.turn(false));
+    expect(currentTheme()).toBe('light');
   });
 
-  it('reads back a saved dark choice', () => {
+  it('keeps a chosen mode when the device changes', () => {
+    const device = fakeDevice(false);
+    start();
+    setThemeChoice('dark');
+    device.turn(false);
+    expect(currentTheme()).toBe('dark');
+  });
+
+  it.each([
+    ['light', false, 'light'],
+    ['dark', false, 'dark'],
+    ['system', true, 'dark'],
+  ] as const)('saves %s, shows it at once and reads it back', (choice, deviceDark, shown) => {
+    fakeDevice(deviceDark);
+    start();
+    setThemeChoice(choice);
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe(choice);
+    expect(currentTheme()).toBe(shown);
+    start();
+    expect(themeChoice()).toBe(choice);
+    expect(currentTheme()).toBe(shown);
+  });
+
+  it("carries over the old dark mode button's choice", () => {
+    fakeDevice(false);
     localStorage.setItem(THEME_STORAGE_KEY, 'dark');
-    expect(savedTheme()).toBe('dark');
-    applySavedTheme();
+    start();
+    expect(themeChoice()).toBe('dark');
     expect(currentTheme()).toBe('dark');
-    expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
   });
 
-  it('ignores a saved value it does not know', () => {
+  it('treats a saved value it does not know as System', () => {
     localStorage.setItem(THEME_STORAGE_KEY, 'sepia');
-    expect(savedTheme()).toBe('light');
+    expect(savedChoice()).toBe('system');
   });
 
-  it('saves the choice and shows it at once', () => {
-    setTheme('dark');
-    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
-    expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
-
-    setTheme('light');
-    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
-    expect(document.documentElement).toHaveAttribute('data-theme', 'light');
-  });
-
-  it('uses light mode, and still switches, when local storage throws', () => {
+  it('follows the device when local storage throws, and still switches for this visit', () => {
+    fakeDevice(true);
     breakLocalStorage();
-    expect(savedTheme()).toBe('light');
-
-    setTheme('dark');
+    start();
     expect(currentTheme()).toBe('dark');
-    expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+
+    setThemeChoice('light');
+    expect(themeChoice()).toBe('light');
+    expect(currentTheme()).toBe('light');
+  });
+
+  it('works without a way to ask the device, as light', () => {
+    vi.stubGlobal('matchMedia', undefined);
+    start();
+    expect(currentTheme()).toBe('light');
   });
 
   it('redraws components that use it on a switch', () => {
-    const { result } = renderHook(() => useTheme());
-    expect(result.current).toBe('light');
+    fakeDevice(false);
+    start();
+    const { result } = renderHook(() => [useTheme(), useThemeChoice()]);
+    expect(result.current).toEqual(['light', 'system']);
 
-    act(() => setTheme('dark'));
-    expect(result.current).toBe('dark');
-
-    act(() => setTheme('light'));
-    expect(result.current).toBe('light');
+    act(() => setThemeChoice('dark'));
+    expect(result.current).toEqual(['dark', 'dark']);
   });
 });

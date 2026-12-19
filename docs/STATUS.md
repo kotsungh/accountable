@@ -275,6 +275,26 @@ On the `multi-user` branch, before that change's plan. No code changed, and the 
 - `AGENTS.md` says to read `docs/spec.md` first, then only the area files a change touches, and to keep every spec file a change affects up to date in that change. `docs/REVIEW.md` checks the area files and flags one a change left out of date. The `reviewer` and `ui-check` subagents now point at the new files instead of section numbers.
 - Left alone, since no code was to change: four code comments still name spec sections, in `backend/crm/rules.py` and `backend/tests/crm/test_moves.py` (section 3, now `docs/specs/deals.md`, Rules), and in `frontend/src/crm/stages.ts` and `frontend/src/styles/contrast.test.ts` (section 5, now `docs/specs/look-and-feel.md`).
 
+## Sign-in, search and the user menu: built, not committed
+
+On the `multi-user` branch (`docs/changes/multi-user/`). Phase 1 (Part 1, Part 2's backend and Part 3) was built first. A review against `main` then found three Important gaps: no search, no user menu or way to sign out, and "who added it" stored but never shown. This round fixed all three by building the rest of the plan's code. `npm run check` passes in full: 337 Vitest tests, 254 pytest tests and 80 Playwright tests.
+
+- **Search (Part 4):** `backend/crm/search.py` lowers both sides and uses SQLAlchemy's `contains`/`startswith` with `autoescape`, so `%` and `_` match only themselves. It returns up to 5 of each kind, names that start with the text first, with the counts in all. It's at `GET /api/search`, signed in like every route. `frontend/src/search/SearchBox.tsx` is the ARIA combobox: the 200 ms pause, "Searching…", groups with counts, the match in semibold, the second lines, the arrow keys (wrapping), Enter, both Escapes, `/` (not from a text field or a dialog), and the count announced. Its colors are new roles in `tokens.css`: `--inverse-field`, `--initials` and `--initials-ink`, with contrast tests.
+- **The user menu and the theme (Part 5):** `lib/theme.ts` now has Light, Dark and System (the default), following the device while on System, and keeping a choice for the visit when local storage fails. The script in `index.html` applies System before the first draw too. `components/UserMenu.tsx` is a Radix dropdown under the initials: name and email, the three themes as checked radio items, and Sign out. `ThemeToggle` is gone. The band now holds the search box, today's date and the initials.
+- **Who added it (Part 2's frontend):** `crm/components/AddedBy.tsx` puts the line under each record's header through a new `note` slot on `PageHeader`. Timeline entries and recent activity name who added them, or "Sample data". The wording for older changes ("yesterday", "on Dec 14") is now in `docs/specs/sign-in.md`.
+- **End-to-end:** new `who-added`, `search`, `user-menu` and `sign-in` specs (the plan's `sign-in.spec.ts` was missing too), `theme.spec.ts` rewritten for the menu, and `layout.spec.ts` screenshots of the open menu, the search list and the sign-in screen at both widths.
+- **Caught by the checks:**
+  - ESLint: `SearchBox` had a complexity of 16, so its state and its announcement moved into two small functions.
+  - tsc: the deal built by hand in `crm/rules.test.ts` lacked the two new name fields.
+  - ruff format: `backend/crm/search.py`.
+  - Vitest: the server banner test failed once every page asked `GET /api/me`, because that answer marked the server as reachable. The fake server now answers `/api/me` as background plumbing, and the banner test takes `/api/me` down with the rest of the server.
+  - Playwright: going back from the tab's first page reached `about:blank`. The sign-out test now moves between pages in the app first.
+- **Caught by eye, in the layout screenshots:** the band's box first used the class `.search`, which the tables' own search box already had. Its `.search svg` rule stacked every kind icon in one spot and its input rule made the field white. The box is now `.top-search`.
+- **Not done yet:**
+  - The by-hand checks for each phase: `npm run dev` against Supabase, "émile" on Postgres, the seed's host-name prompt, ui-check against `npm run dev:test`, `npm run build` with `npm start`, and the Render deploy.
+  - `docs/TECH_STACK.md` still says the app runs locally.
+  - The review's other findings: legacy HS256 Supabase projects can't sign in, a token with no email gives an empty name, `remember` writes in the request's transaction, and `backend/test_sign_in.py`'s name looks like a test module.
+
 ## Next
 
 - **The student's own run-through** (intent criterion 10): use every section and action as a salesperson would, in Chrome, with the console open, at 1280 and 1920 pixels wide. Then try `npm run dev` from a fresh clone, Ctrl+C, and `npm run seed`.

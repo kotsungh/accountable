@@ -20,6 +20,7 @@ const statusChange = anActivity({
   kind: 'status_change',
   description: 'Status changed from Lead to Qualified',
   is_system: true,
+  created_by_name: null,
 });
 
 function contactServer(extra = {}) {
@@ -50,6 +51,15 @@ describe("a contact's page", () => {
     expect(within(entries[1]).getByRole('link', { name: 'Fleet tracking' })).toBeInTheDocument();
     expect(entries[2]).toHaveTextContent('Written by Accountable');
     expect(within(entries[2]).queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('says who added them, and who added each timeline entry', async () => {
+    contactServer();
+    renderApp('/contacts/10');
+    expect(await screen.findByText(/^Added by Alex Tester on /)).toBeInTheDocument();
+    const entries = within(await timeline()).getAllByRole('listitem');
+    expect(entries[0]).toHaveTextContent('Alex Tester');
+    expect(entries[2]).toHaveTextContent('Sample data');
   });
 
   it("says when they have no deals, notes or organization, and the timeline's empty", async () => {

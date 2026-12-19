@@ -34,6 +34,26 @@ describe("an organization's page", () => {
     expect(within(deals).queryByRole('columnheader', { name: 'Organization' })).toBeNull();
   });
 
+  it('says who added it and who last changed it', async () => {
+    fakeServer({
+      'GET /api/organizations/1': {
+        body: anOrganizationDetail({
+          created_at: '2027-01-12T12:00:00Z',
+          created_by_name: 'Alex Tester',
+          updated_at: '2025-12-14T12:00:00Z',
+          updated_by_name: 'Sam Tester',
+        }),
+      },
+    });
+    renderApp('/organizations/1');
+    await heading();
+    expect(
+      screen.getByText(
+        'Added by Alex Tester on Jan 12, 2027. Last changed by Sam Tester on Dec 14, 2025',
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('says when it has no notes, contacts or deals', async () => {
     fakeServer({
       'GET /api/organizations/1': {

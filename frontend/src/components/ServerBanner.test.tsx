@@ -1,6 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import { serverStatus } from '../api/client';
 import { fakeServer, renderApp } from '../test/render';
+import { testMe } from '../test/session';
 
 afterEach(async () => {
   fakeServer({ 'GET /api/health': { body: { status: 'ok' } } });
@@ -15,6 +16,7 @@ describe('the server banner', () => {
     fakeServer({
       'GET /api/organizations': () => (up ? { body: [] } : { status: 502 }),
       'GET /api/health': () => (up ? { body: { status: 'ok' } } : { status: 502 }),
+      'GET /api/me': () => (up ? { body: testMe } : { status: 502 }),
     });
     const { user } = renderApp('/organizations');
     // The banner across the top, and the table's own message.

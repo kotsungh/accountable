@@ -7,12 +7,14 @@ type Props = {
   /** Shown after the title, such as a badge. */
   badges?: ReactNode;
   subtitle?: ReactNode;
+  /** A line in small muted text under the subtitle, such as who added the record. */
+  note?: ReactNode;
   actions?: ReactNode;
   /** A link back to the section, on a record's page. */
   back?: { to: string; label: string };
 };
 
-export function PageHeader({ title, badges, subtitle, actions, back }: Props) {
+export function PageHeader({ title, badges, subtitle, note, actions, back }: Props) {
   return (
     <div className="page-header">
       <div>
@@ -29,6 +31,7 @@ export function PageHeader({ title, badges, subtitle, actions, back }: Props) {
           {badges}
         </div>
         {subtitle && <div className="page-header__sub">{subtitle}</div>}
+        {note}
       </div>
       {actions && <div className="page-header__actions">{actions}</div>}
     </div>

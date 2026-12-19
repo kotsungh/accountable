@@ -2,11 +2,19 @@
 
 from fastapi import APIRouter
 
-from backend.crm.routes import activities, contacts, dashboard, deals, organizations, pipeline
+from backend.crm.routes import (
+    activities,
+    contacts,
+    dashboard,
+    deals,
+    organizations,
+    pipeline,
+    search,
+)
 from backend.crm.schemas import FIELD_MESSAGES
 
 router = APIRouter()
-for module in (organizations, contacts, deals, activities, pipeline, dashboard):
+for module in (organizations, contacts, deals, activities, pipeline, dashboard, search):
     router.include_router(module.router)
 
 field_messages = FIELD_MESSAGES

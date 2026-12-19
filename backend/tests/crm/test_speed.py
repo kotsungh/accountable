@@ -1,4 +1,4 @@
-"""With 3,000 of each record, every list, timeline, pipeline and dashboard request answers in under 300 ms."""
+"""With 3,000 of each record, every list, timeline, pipeline, dashboard and search request answers in under 300 ms."""
 
 import time
 
@@ -77,6 +77,9 @@ def test_every_request_answers_in_time(large):
         f"/api/deals/{deal_id}",
         f"/api/deals/{deal_id}/timeline",
         f"/api/organizations/{org_id}/delete-impact",
+        # Short, common text matches the most names, the slowest search.
+        "/api/search?q=an",
+        "/api/search?q=zzzz",
     ]
     large.get("/api/health")  # warm up
     slow = {}

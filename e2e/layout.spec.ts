@@ -32,6 +32,33 @@ for (const width of WIDTHS) {
     });
   }
 
+  test(`the open user menu and the search list at ${width} pixels`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto('/');
+    await expect(heading(page)).toHaveText('Dashboard');
+    await page.getByRole('button', { name: /^Account menu, / }).click();
+    await expect(page.getByRole('menu')).toBeVisible();
+    await page.screenshot({ path: join(SHOTS, `user-menu-${width}.png`) });
+    await page.keyboard.press('Escape');
+
+    const search = page.getByRole('combobox', { name: 'Search organizations, contacts and deals' });
+    await search.fill('har');
+    const list = page.getByRole('listbox', { name: 'Search results' });
+    await expect(list).toBeVisible();
+    const box = (await list.boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+    await page.screenshot({ path: join(SHOTS, `search-${width}.png`) });
+  });
+
+  test(`the sign-in screen at ${width} pixels`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto('/');
+    await page.getByRole('button', { name: /^Account menu, / }).click();
+    await page.getByRole('menuitem', { name: 'Sign out' }).click();
+    await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+    await page.screenshot({ path: join(SHOTS, `sign-in-${width}.png`) });
+  });
+
   test(`the pipeline's six columns are all visible at ${width} pixels`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto('/pipeline');

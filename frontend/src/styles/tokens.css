@@ -32,6 +32,10 @@
   --inverse-pill: var(--palette-sea-mist-14);
   --inverse-line: var(--palette-sea-mist);
   --inverse-raised: var(--palette-midnight-raised);
+  /* The search box, set into the band, and the initials */
+  --inverse-field: var(--palette-deep-page);
+  --initials: var(--palette-sea-green);
+  --initials-ink: var(--palette-midnight);
 
   /* Actions */
   --accent: var(--palette-sea-green);

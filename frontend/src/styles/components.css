@@ -57,21 +57,45 @@
 
 .topbar__today {
   font-size: var(--text-small);
+  white-space: nowrap;
 }
 
-.theme-toggle {
+/* The signed-in person's initials, which open the user menu */
+.initials {
   display: inline-grid;
   place-items: center;
   width: 32px;
   height: 32px;
   border: 0;
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--inverse-label);
+  border-radius: 50%;
+  background: var(--initials);
+  color: var(--initials-ink);
+  font-size: 13px;
+  font-weight: 600;
 }
 
-.theme-toggle:hover {
-  color: var(--inverse-ink);
+.user-menu {
+  width: 240px;
+}
+
+.user-menu__who {
+  padding: 6px 10px;
+}
+
+.user-menu__name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.user-menu__email {
+  font-size: var(--text-small);
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+
+.user-menu__tick {
+  margin-left: auto;
+  display: inline-flex;
 }
 
 .topbar :focus-visible {
@@ -111,6 +135,12 @@
   content: '·';
   color: var(--ink-faint);
   margin-right: 10px;
+}
+
+.added-by {
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+  margin-top: 6px;
 }
 
 .page-header__crumb {

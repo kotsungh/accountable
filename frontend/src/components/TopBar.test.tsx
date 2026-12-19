@@ -1,14 +1,11 @@
-import { render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { screen, within } from '@testing-library/react';
 import { sections } from '../sections';
+import { fakeServer, renderWithApp } from '../test/render';
 import { TopBar } from './TopBar';
 
 function renderAt(path: string) {
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <TopBar sections={sections} today={new Date(2026, 11, 16)} />
-    </MemoryRouter>,
-  );
+  fakeServer({});
+  renderWithApp(<TopBar sections={sections} today={new Date(2026, 11, 16)} />, { route: path });
   return within(screen.getByRole('navigation', { name: 'Sections' }));
 }
 
@@ -39,11 +36,17 @@ describe('TopBar', () => {
     expect(screen.getByRole('banner')).toHaveTextContent('Wed, Dec 16, 2026');
   });
 
-  it("has the dark mode toggle, after today's date", () => {
+  it("has the search box, today's date and the initials, in that order", async () => {
     renderAt('/');
-    const band = screen.getByRole('banner');
-    const toggle = within(band).getByRole('button', { name: 'Dark mode' });
-    const date = within(band).getByText('Wed, Dec 16, 2026');
-    expect(date.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const band = within(screen.getByRole('banner'));
+    const initials = await band.findByRole('button', { name: 'Account menu, Alex Tester' });
+    const search = band.getByRole('combobox', { name: 'Search organizations, contacts and deals' });
+    const date = band.getByText('Wed, Dec 16, 2026');
+    const follows = (a: Node, b: Node) =>
+      Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(follows(search, date)).toBe(true);
+    expect(follows(date, initials)).toBe(true);
+    expect(initials).toHaveTextContent('AT');
+    expect(initials).toHaveAttribute('title', 'Alex Tester');
   });
 });

@@ -9,6 +9,7 @@ import { useDocumentTitle } from '../../lib/useDocumentTitle';
 import { NotFoundPage } from '../../pages/NotFoundPage';
 import { fetchDeleteImpact, useContact, useDeleteContact, useTimeline } from '../api';
 import { LogActivity } from '../components/LogActivity';
+import { AddedBy } from '../components/AddedBy';
 import { QueryState } from '../components/QueryState';
 import { RecordHeaderActions } from '../components/RecordHeaderActions';
 import { LateBadge, StageBadge, StatusBadge } from '../components/StageBadge';
@@ -55,6 +56,7 @@ function Contact({ id }: { id: number }) {
                   )}
                 </>
               }
+              note={<AddedBy record={contact} />}
               actions={
                 <RecordHeaderActions
                   onEdit={() => setEditing(true)}

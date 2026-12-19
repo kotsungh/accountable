@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { Panel } from '../../components/Panel';
 import { formatDateTime, formatRelative } from '../../lib/format';
+import { addedByName } from '../components/AddedBy';
 import { KindIcon } from '../components/KindIcon';
 import { systemIconStyle } from '../components/Timeline';
 import type { Dashboard } from '../types';
@@ -34,9 +35,12 @@ export function RecentActivity({ data }: { data: Dashboard }) {
                   )}
                 </p>
               </div>
-              <time dateTime={entry.occurred_at} title={formatDateTime(entry.occurred_at)}>
-                {formatRelative(entry.occurred_at)}
-              </time>
+              <p className="recent__when">
+                {addedByName(entry)},{' '}
+                <time dateTime={entry.occurred_at} title={formatDateTime(entry.occurred_at)}>
+                  {formatRelative(entry.occurred_at)}
+                </time>
+              </p>
             </li>
           ))}
         </ol>

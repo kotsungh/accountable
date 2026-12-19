@@ -1051,6 +1051,12 @@
   font-weight: 500;
 }
 
+.recent__when {
+  color: var(--ink-muted);
+  font-size: var(--text-label);
+  white-space: nowrap;
+}
+
 .recent__row time {
   color: var(--ink-muted);
   font-size: var(--text-label);

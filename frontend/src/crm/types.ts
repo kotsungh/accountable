@@ -6,7 +6,14 @@ export type LoggedKind = 'note' | 'call' | 'email' | 'meeting';
 export type ActivityKind = LoggedKind | 'stage_change' | 'status_change';
 export type FollowUpState = 'done' | 'overdue' | 'upcoming' | 'later';
 
-type Stamped = { id: number; created_at: string; updated_at: string };
+/** When a record was added and last changed, and by whom. A name is null for no one: the sample data. */
+export type Stamped = {
+  id: number;
+  created_at: string;
+  updated_at: string;
+  created_by_name: string | null;
+  updated_by_name: string | null;
+};
 
 export type Organization = Stamped & {
   name: string;

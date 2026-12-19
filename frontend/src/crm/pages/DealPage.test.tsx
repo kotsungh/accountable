@@ -34,6 +34,14 @@ describe("a deal's page", () => {
     expect(await screen.findByText('Moved from Qualified to Proposal')).toBeInTheDocument();
   });
 
+  it('says a deal from the sample data came with it', async () => {
+    dealServer(aDeal({ created_by_name: null, created_at: '2027-01-12T12:00:00Z' }));
+    renderApp('/deals/100');
+    expect(
+      await screen.findByText('Added with the sample data on Jan 12, 2027'),
+    ).toBeInTheDocument();
+  });
+
   it('shows a lost deal with its reason', async () => {
     dealServer(aDeal({ stage: 'lost', probability: 0, lost_reason: 'Chose a cheaper supplier' }));
     renderApp('/deals/100');

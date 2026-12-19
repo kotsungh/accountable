@@ -105,6 +105,20 @@ const LIGHT_SURFACES = ['--panel', '--surface', '--panel-raised'];
 
 const INVERSE_TEXT = ['--inverse-ink', '--inverse-label', '--inverse-note'];
 
+/** Text set into the band: the search box's text, placeholder and icon, and the initials. */
+const BAND_TEXT: [string, string][] = [
+  ['--inverse-label', '--inverse-field'],
+  ['--inverse-note', '--inverse-field'],
+  ['--initials-ink', '--initials'],
+];
+
+describe('the band', () => {
+  it.each(BAND_TEXT)('%s passes 4.5 to 1 on %s, in both modes', (ink, fill) => {
+    expect(contrast(ink, fill, 'light')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(ink, fill, 'dark')).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
 describe('dark mode colors', () => {
   it.each(TEXT_ROLES.flatMap((ink) => DARK_SURFACES.map((surface) => [ink, surface])))(
     '%s passes 4.5 to 1 on %s',
@@ -126,7 +140,13 @@ describe('dark mode colors', () => {
   });
 
   it('keeps the Midnight surfaces as they are in light mode', () => {
-    for (const role of ['--inverse', ...INVERSE_TEXT]) {
+    for (const role of [
+      '--inverse',
+      '--inverse-field',
+      '--initials',
+      ...BAND_TEXT.flat(),
+      ...INVERSE_TEXT,
+    ]) {
       expect(color(role, 'dark')).toBe(color(role, 'light'));
     }
   });
@@ -164,12 +184,15 @@ describe('light mode colors', () => {
         "--font-mono": "'JetBrains Mono', ui-monospace, monospace",
         "--font-sans": "'Instrument Sans', system-ui, sans-serif",
         "--font-serif": "'Instrument Serif', Georgia, serif",
+        "--initials": "#06d6a0",
+        "--initials-ink": "#073b4c",
         "--ink": "#073b4c",
         "--ink-faint": "#8fa6ad",
         "--ink-muted": "#4a6b75",
         "--ink-on-accent": "#073b4c",
         "--ink-on-danger": "#ffffff",
         "--inverse": "#073b4c",
+        "--inverse-field": "#04232e",
         "--inverse-grid": "#1d4c5c",
         "--inverse-ink": "#ffffff",
         "--inverse-label": "#cdd8db",

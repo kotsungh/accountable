@@ -1,15 +1,29 @@
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
-import { expect, heading, test } from './helpers';
+import { expect, heading, people, test } from './helpers';
 
 const PAGE_LIGHT = 'rgb(240, 244, 245)';
 const PAGE_DARK = 'rgb(4, 35, 46)';
 const BLACK = 'rgb(0, 0, 0)';
-// Kept for the check by eye, then copied to docs/changes/dark-mode/. The folder is ignored by git.
+// Kept for the check by eye. The folder is ignored by git.
 const SHOTS = join(process.cwd(), 'tmp', 'theme');
 
-function toggle(page: Page) {
-  return page.getByRole('banner').getByRole('button', { name: 'Dark mode' });
+function initials(page: Page) {
+  return page.getByRole('button', { name: `Account menu, ${people.alex.name}` });
+}
+
+/** Chooses Light, Dark or System in the user menu. */
+async function choose(page: Page, theme: 'Light' | 'Dark' | 'System') {
+  await initials(page).click();
+  await page.getByRole('menuitemradio', { name: theme }).click();
+  await expect(page.getByRole('menu')).toBeHidden();
+}
+
+async function ticked(page: Page) {
+  await initials(page).click();
+  const choice = await page.getByRole('menuitemradio', { checked: true }).textContent();
+  await page.keyboard.press('Escape');
+  return choice;
 }
 
 function pageBackground(page: Page) {
@@ -48,36 +62,47 @@ async function openAndShoot(page: Page, path: string, title: string, name: strin
   await page.screenshot({ path: join(SHOTS, `${name}.png`), fullPage: true });
 }
 
-test('a new visitor sees light mode', async ({ page }) => {
+test('a new visitor gets System, which follows the device without a reload', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
   await expect(heading(page)).toHaveText('Dashboard');
-  await expect(toggle(page)).toHaveAttribute('aria-pressed', 'false');
-  await expect(toggle(page)).toHaveAttribute('title', 'Switch to dark mode');
+  expect(await ticked(page)).toBe('System');
   expect(await pageBackground(page)).toBe(PAGE_LIGHT);
+
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect.poll(() => pageBackground(page)).toBe(PAGE_DARK);
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect.poll(() => pageBackground(page)).toBe(PAGE_LIGHT);
 });
 
-test('dark mode is remembered after a reload, and is set before the page draws', async ({
-  page,
-}) => {
+test('Dark is remembered after a reload, and is set before the page draws', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
   await recordModeWhenParsed(page);
   await page.goto('/');
   await expect(heading(page)).toHaveText('Dashboard');
 
-  await toggle(page).click();
-  await expect(toggle(page)).toHaveAttribute('aria-pressed', 'true');
-  await expect(toggle(page)).toBeFocused();
+  await choose(page, 'Dark');
+  await expect(initials(page)).toBeFocused();
   expect(await pageBackground(page)).toBe(PAGE_DARK);
 
   await page.reload();
   await expect(heading(page)).toHaveText('Dashboard');
   expect(await modeWhenParsed(page)).toBe('dark');
-  await expect(toggle(page)).toHaveAttribute('aria-pressed', 'true');
+  expect(await ticked(page)).toBe('Dark');
   expect(await pageBackground(page)).toBe(PAGE_DARK);
+});
+
+test('System under a dark device is dark before the page draws', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await recordModeWhenParsed(page);
+  await page.goto('/');
+  await expect(heading(page)).toHaveText('Dashboard');
+  expect(await modeWhenParsed(page)).toBe('dark');
 });
 
 test('dark mode carries to another section, and to its dialogs', async ({ page }) => {
   await page.goto('/');
-  await toggle(page).click();
+  await choose(page, 'Dark');
 
   await page
     .getByRole('navigation', { name: 'Sections' })
@@ -93,34 +118,48 @@ test('dark mode carries to another section, and to its dialogs', async ({ page }
 });
 
 test("the won and lost chart's Won bars change to Sea Mist without a reload", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
   await expect(wonBar(page)).toHaveAttribute('fill', '#073b4c');
 
-  await toggle(page).click();
+  await choose(page, 'Dark');
   await expect(wonBar(page)).toHaveAttribute('fill', '#cdd8db');
 });
 
-test('switching back to light mode is remembered after a reload', async ({ page }) => {
+test('Light stays light on a dark device, and is remembered after a reload', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/');
-  await toggle(page).click();
-  await expect(toggle(page)).toHaveAttribute('aria-pressed', 'true');
+  await expect(heading(page)).toHaveText('Dashboard');
+  expect(await pageBackground(page)).toBe(PAGE_DARK);
 
-  await toggle(page).click();
-  await expect(toggle(page)).toHaveAttribute('aria-pressed', 'false');
+  await choose(page, 'Light');
   expect(await pageBackground(page)).toBe(PAGE_LIGHT);
 
   await page.reload();
   await expect(heading(page)).toHaveText('Dashboard');
-  await expect(toggle(page)).toHaveAttribute('aria-pressed', 'false');
+  expect(await ticked(page)).toBe('Light');
   expect(await pageBackground(page)).toBe(PAGE_LIGHT);
+
+  await choose(page, 'System');
+  await expect.poll(() => pageBackground(page)).toBe(PAGE_DARK);
+});
+
+test('the sign-in screen follows the theme', async ({ page }) => {
+  await page.goto('/');
+  await choose(page, 'Dark');
+  await initials(page).click();
+  await page.getByRole('menuitem', { name: 'Sign out' }).click();
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+  expect(await pageBackground(page)).toBe(PAGE_DARK);
 });
 
 test('screenshots of the dashboard and pipeline in both modes', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 1000 });
+  await page.emulateMedia({ colorScheme: 'light' });
   await openAndShoot(page, '/', 'Dashboard', 'dashboard-light');
   await openAndShoot(page, '/pipeline', 'Pipeline', 'pipeline-light');
 
-  await toggle(page).click();
+  await choose(page, 'Dark');
   await openAndShoot(page, '/', 'Dashboard', 'dashboard-dark');
   await openAndShoot(page, '/pipeline', 'Pipeline', 'pipeline-dark');
 });
