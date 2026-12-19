@@ -1,0 +1,25 @@
+# How Render runs Accountable: one web service on the free plan. FastAPI serves the built
+# frontend and the API from the service's onrender.com address. The migrations run as it starts,
+# and the first start on an empty database loads the sample data.
+# The three settings are entered in Render's dashboard: none of their values is written here.
+services:
+  - type: web
+    name: accountable
+    runtime: python
+    plan: free
+    # The build needs Node for the frontend and uv for the backend. --include=dev keeps Vite,
+    # a dev dependency, which NODE_ENV=production would otherwise leave out.
+    buildCommand: pip install uv && uv sync --frozen --no-dev && npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: NODE_VERSION
+        value: '24'
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false

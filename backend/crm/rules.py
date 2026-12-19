@@ -2,6 +2,10 @@
 
 `move_deal` is the one way a deal changes stage or place. Dragging, the keyboard, the Move menu,
 the stage bar, the edit form and the sample data all go through it.
+
+`by` is the id of the person whose action it is, from their sign-in token. It goes into
+`updated_by` on what they change and `created_by` on what they add, including the entries
+Accountable writes for them. The sample data passes None: added by no one.
 """
 
 from datetime import date, datetime, timedelta
@@ -155,20 +159,28 @@ def _place(conn: Connection, deal_id: int, stage: str, index: int | None) -> Non
 # Timeline entries ------------------------------------------------------------------------
 
 
-def _write_entry(conn: Connection, *, at: datetime, **values: Any) -> None:
+def _write_entry(conn: Connection, *, at: datetime, by: int | None, **values: Any) -> None:
     stamp = clock.to_utc(at)
     conn.execute(
         insert(activities).values(
             occurred_at=stamp,
             created_at=clock.utc_now(),
             updated_at=clock.utc_now(),
+            created_by=by,
             follow_up_done=False,
             **values,
         )
     )
 
 
-def make_customer(conn: Connection, contact_id: int | None, at: datetime) -> None:
+def _changed_by(by: int | None) -> dict[str, Any]:
+    """The values that mark a record as just changed by this person."""
+    return {"updated_at": clock.utc_now(), "updated_by": by}
+
+
+def make_customer(
+    conn: Connection, contact_id: int | None, at: datetime, by: int | None = None
+) -> None:
     """A won deal's main contact becomes a customer, with a "Status changed" entry on them."""
     if contact_id is None:
         return
@@ -180,11 +192,12 @@ def make_customer(conn: Connection, contact_id: int | None, at: datetime) -> Non
     conn.execute(
         update(contacts)
         .where(contacts.c.id == contact_id)
-        .values(status="customer", updated_at=clock.utc_now())
+        .values(status="customer", **_changed_by(by))
     )
     _write_entry(
         conn,
         at=at,
+        by=by,
         kind="status_change",
         contact_id=contact_id,
         description=f"Status changed from {STATUS_LABELS[status]} to Customer",
@@ -203,10 +216,12 @@ def move_deal(
     index: int | None = None,
     lost_reason: str | None = None,
     at: datetime | None = None,
+    by: int | None = None,
 ) -> None:
     """Move a deal to a stage and a place in its column, following every move rule in spec section 3.
 
-    Moving within the same column changes only positions and writes no entry.
+    Moving within the same column changes only positions and writes no entry. Either way, only
+    the deal moved is marked as changed, not the cards that shift to make room.
     `at` is when the move happens, now by default. The sample data passes past times.
     """
     if stage not in STAGES:
@@ -219,6 +234,7 @@ def move_deal(
     if stage == deal.stage:
         if index is not None:
             _place(conn, deal_id, stage, index)
+            conn.execute(update(deals).where(deals.c.id == deal_id).values(**_changed_by(by)))
         return
 
     old = deal.stage
@@ -228,10 +244,10 @@ def move_deal(
         "probability": USUAL_PROBABILITY[stage],
         "furthest_stage": further_stage(deal.furthest_stage, stage),
         "lost_reason": reason,
-        "updated_at": clock.utc_now(),
+        **_changed_by(by),
     }
     if stage in CLOSED_STAGES:
-        values["close_date"] = at.astimezone().date()
+        values["close_date"] = clock.local_date(at)
 
     close_up(conn, old, deal_id)
     conn.execute(update(deals).where(deals.c.id == deal_id).values(**values))
@@ -243,6 +259,7 @@ def move_deal(
     _write_entry(
         conn,
         at=at,
+        by=by,
         kind="stage_change",
         deal_id=deal_id,
         description=description,
@@ -251,17 +268,19 @@ def move_deal(
     )
 
     if stage == "won":
-        make_customer(conn, deal.contact_id, at)
+        make_customer(conn, deal.contact_id, at, by)
 
 
-def create_deal(conn: Connection, values: dict[str, Any], at: datetime | None = None) -> int:
+def create_deal(
+    conn: Connection, values: dict[str, Any], at: datetime | None = None, by: int | None = None
+) -> int:
     """Add a deal at the top of its stage's column. Writes no "Moved" entry.
 
     A deal created at Won still makes its main contact a customer, and one created at Lost can
     have a reason. Closed deals take their stage's fixed probability.
     """
     at = at or clock.now()
-    today = at.astimezone().date()
+    today = clock.local_date(at)
     stage = values.get("stage") or "new"
     probability = values.get("probability")
     if stage in CLOSED_STAGES or probability is None:
@@ -286,19 +305,22 @@ def create_deal(conn: Connection, values: dict[str, Any], at: datetime | None = 
             furthest_stage=stage if stage in FUNNEL_STAGES else "new",
             created_at=stamp,
             updated_at=stamp,
+            created_by=by,
         )
         .returning(deals.c.id)
     ).scalar_one()
     _place(conn, deal_id, stage, 0)
     if stage == "won":
-        make_customer(conn, values.get("contact_id"), at)
+        make_customer(conn, values.get("contact_id"), at, by)
     return deal_id
 
 
 _UNSET: Any = object()
 
 
-def edit_deal(conn: Connection, deal_id: int, changes: dict[str, Any]) -> None:
+def edit_deal(
+    conn: Connection, deal_id: int, changes: dict[str, Any], by: int | None = None
+) -> None:
     """Edit a deal. A change of stage follows the move rules, landing at the top of the new column.
 
     A probability given in the same edit is kept if the deal ends up open, since the form fills
@@ -314,21 +336,22 @@ def edit_deal(conn: Connection, deal_id: int, changes: dict[str, Any]) -> None:
 
     if changes:
         conn.execute(
-            update(deals).where(deals.c.id == deal_id).values(**changes, updated_at=clock.utc_now())
+            update(deals).where(deals.c.id == deal_id).values(**changes, **_changed_by(by))
         )
 
     if stage != deal.stage:
-        move_deal(conn, deal_id, stage, None, None if lost_reason is _UNSET else lost_reason)
+        reason = None if lost_reason is _UNSET else lost_reason
+        move_deal(conn, deal_id, stage, None, reason, by=by)
     elif stage == "lost" and lost_reason is not _UNSET:
         conn.execute(
             update(deals)
             .where(deals.c.id == deal_id)
-            .values(lost_reason=clean_reason(lost_reason), updated_at=clock.utc_now())
+            .values(lost_reason=clean_reason(lost_reason), **_changed_by(by))
         )
 
     if probability is not _UNSET and probability is not None and is_open(stage):
         conn.execute(
             update(deals)
             .where(deals.c.id == deal_id)
-            .values(probability=probability, updated_at=clock.utc_now())
+            .values(probability=probability, **_changed_by(by))
         )

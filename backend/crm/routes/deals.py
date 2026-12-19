@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException, Response
 from sqlalchemy import delete, select
 
+from backend.auth import CurrentPerson
 from backend.crm import queries, rules
 from backend.crm.schemas import Activity, DealCreate, DealMove, DealRow, DealUpdate, DeleteImpact
 from backend.crm.tables import deals
@@ -35,10 +36,10 @@ def list_deals(conn: Conn):
 
 
 @router.post("", status_code=201, response_model=DealRow)
-def create_deal(body: DealCreate, conn: Conn):
+def create_deal(body: DealCreate, conn: Conn, person: CurrentPerson):
     values = body.model_dump()
     _check_links(conn, values)
-    return _found(conn, rules.create_deal(conn, values))
+    return _found(conn, rules.create_deal(conn, values, by=person.id))
 
 
 @router.get("/{deal_id}", response_model=DealRow)
@@ -47,21 +48,21 @@ def get_deal(deal_id: int, conn: Conn):
 
 
 @router.patch("/{deal_id}", response_model=DealRow)
-def update_deal(deal_id: int, body: DealUpdate, conn: Conn):
+def update_deal(deal_id: int, body: DealUpdate, conn: Conn, person: CurrentPerson):
     """Edits a deal. A change of stage follows the move rules."""
     _found(conn, deal_id)
     changes = body.changes()
     _check_links(conn, changes)
-    rules.edit_deal(conn, deal_id, changes)
+    rules.edit_deal(conn, deal_id, changes, by=person.id)
     return _found(conn, deal_id)
 
 
 @router.post("/{deal_id}/move", response_model=DealRow)
-def move_deal(deal_id: int, body: DealMove, conn: Conn):
+def move_deal(deal_id: int, body: DealMove, conn: Conn, person: CurrentPerson):
     """Moves a deal to a stage, and to a place in its column (the top when no index is given)."""
     if conn.execute(select(deals.c.id).where(deals.c.id == deal_id)).first() is None:
         raise HTTPException(404, NOT_FOUND)
-    rules.move_deal(conn, deal_id, body.stage, body.index, body.lost_reason)
+    rules.move_deal(conn, deal_id, body.stage, body.index, body.lost_reason, by=person.id)
     return _found(conn, deal_id)
 
 

@@ -1,26 +1,46 @@
 // `npm run dev`: installs what's missing, starts the backend and the frontend, and opens the
 // dashboard. Ctrl+C stops both. Uses only Node's built-in modules, because it may run before
 // `npm install` has.
+//
+// It reads .env, and needs SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY for sign-in. With `--test`
+// (`npm run dev:test`), it uses the test sign-in on data/accountable.db instead, whatever .env
+// says, and never reaches Supabase.
 
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { request } from 'node:http';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { loadEnvFile, root, withoutTeamSettings } from './env.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const isWindows = process.platform === 'win32';
-const apiPort = Number(process.env.ACCOUNTABLE_API_PORT ?? 8000);
-const webPort = Number(process.env.ACCOUNTABLE_WEB_PORT ?? 5173);
-const env = {
-  ...process.env,
-  ACCOUNTABLE_API_PORT: String(apiPort),
-  ACCOUNTABLE_WEB_PORT: String(webPort),
-};
+const testSignIn = process.argv.includes('--test');
+const MISSING_SETTINGS =
+  'Sign-in needs SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in .env. To try Accountable without them, run npm run dev:test.';
 
 function say(message) {
   console.log(`[accountable] ${message}`);
 }
+
+/** The backend's settings: from .env, or the test sign-in's with `--test`. */
+function settings() {
+  if (testSignIn) return { ...withoutTeamSettings(), ACCOUNTABLE_TEST_SIGN_IN: '1' };
+  loadEnvFile();
+  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_PUBLISHABLE_KEY) {
+    say(MISSING_SETTINGS);
+    process.exit(1);
+  }
+  const fromEnv = { ...process.env };
+  delete fromEnv.ACCOUNTABLE_TEST_SIGN_IN;
+  return fromEnv;
+}
+
+const apiPort = Number(process.env.ACCOUNTABLE_API_PORT ?? 8000);
+const webPort = Number(process.env.ACCOUNTABLE_WEB_PORT ?? 5173);
+const env = {
+  ...settings(),
+  ACCOUNTABLE_API_PORT: String(apiPort),
+  ACCOUNTABLE_WEB_PORT: String(webPort),
+};
 
 function runOnce(command, why) {
   say(why);
@@ -117,6 +137,8 @@ function openBrowser(url) {
   spawn(command, { shell: true, stdio: 'ignore', detached: true }).unref();
 }
 
+if (testSignIn)
+  say('Test sign-in: alex@tester.example or sam@tester.example, password test-sign-in.');
 say(
   `Starting the backend on http://127.0.0.1:${apiPort} and the app on http://localhost:${webPort}`,
 );

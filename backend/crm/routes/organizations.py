@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException, Response
 from sqlalchemy import delete, insert, select, update
 
 from backend import clock
+from backend.auth import CurrentPerson
 from backend.crm import queries, rules
 from backend.crm.schemas import (
     DeleteImpact,
@@ -36,11 +37,11 @@ def list_industries(conn: Conn):
 
 
 @router.post("", status_code=201, response_model=OrganizationDetail)
-def create_organization(body: OrganizationCreate, conn: Conn):
+def create_organization(body: OrganizationCreate, conn: Conn, person: CurrentPerson):
     now = clock.utc_now()
     org_id = conn.execute(
         insert(organizations)
-        .values(**body.model_dump(), created_at=now, updated_at=now)
+        .values(**body.model_dump(), created_at=now, updated_at=now, created_by=person.id)
         .returning(organizations.c.id)
     ).scalar_one()
     return _found(conn, org_id)
@@ -52,14 +53,14 @@ def get_organization(org_id: int, conn: Conn):
 
 
 @router.patch("/{org_id}", response_model=OrganizationDetail)
-def update_organization(org_id: int, body: OrganizationUpdate, conn: Conn):
+def update_organization(org_id: int, body: OrganizationUpdate, conn: Conn, person: CurrentPerson):
     _found(conn, org_id)
     changes = body.changes()
     if changes:
         conn.execute(
             update(organizations)
             .where(organizations.c.id == org_id)
-            .values(**changes, updated_at=clock.utc_now())
+            .values(**changes, updated_at=clock.utc_now(), updated_by=person.id)
         )
     return _found(conn, org_id)
 

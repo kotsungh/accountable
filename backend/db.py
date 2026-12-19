@@ -23,8 +23,13 @@ _engine: Engine | None = None
 _engine_url: str | None = None
 
 
-def _is_sqlite(url: str) -> bool:
+def is_sqlite(url: str) -> bool:
     return url.startswith("sqlite")
+
+
+def lower_every_letter(value: str | None) -> str | None:
+    """Lower case for every letter, as Postgres's `lower` does. SQLite's own changes only A to Z."""
+    return value.lower() if isinstance(value, str) else value
 
 
 def _setup_sqlite(engine: Engine) -> None:
@@ -32,12 +37,14 @@ def _setup_sqlite(engine: Engine) -> None:
 
     Foreign keys on and WAL mode for every connection. Python's sqlite3 module is told to leave
     transactions alone, and each transaction starts with BEGIN IMMEDIATE, so two requests that
-    both write wait their turn instead of failing.
+    both write wait their turn instead of failing. `lower` is replaced, so ignoring case works
+    for "É" as it does on Postgres.
     """
 
     @event.listens_for(engine, "connect")
     def on_connect(dbapi_connection, _record):
         dbapi_connection.isolation_level = None
+        dbapi_connection.create_function("lower", 1, lower_every_letter, deterministic=True)
         cursor = dbapi_connection.cursor()
         cursor.execute("PRAGMA foreign_keys = ON")
         cursor.execute("PRAGMA journal_mode = WAL")
@@ -50,7 +57,7 @@ def _setup_sqlite(engine: Engine) -> None:
 
 
 def make_engine(url: str) -> Engine:
-    if _is_sqlite(url):
+    if is_sqlite(url):
         path = settings.sqlite_path()
         if path is not None:
             path.parent.mkdir(parents=True, exist_ok=True)

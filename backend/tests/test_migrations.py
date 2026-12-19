@@ -5,6 +5,7 @@ from sqlalchemy import inspect
 
 from backend import db
 from backend.crm import tables
+from backend.users import users
 
 
 def test_migrations_build_exactly_the_shared_metadata(tmp_path, monkeypatch):
@@ -21,7 +22,17 @@ def test_migrations_build_exactly_the_shared_metadata(tmp_path, monkeypatch):
             "contacts",
             "deals",
             "activities",
+            "users",
         }
+        assert {c["name"] for c in inspect(conn).get_columns("users")} == {
+            "id",
+            "auth_id",
+            "email",
+            "name",
+            "created_at",
+            "updated_at",
+        }
+    assert users.metadata is tables.metadata
     db.dispose_engine()
 
 

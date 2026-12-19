@@ -265,7 +265,8 @@ class _Times:
             day.day,
             self.rng.randint(9, 16),
             self.rng.choice([0, 10, 15, 30, 40, 45]),
-        ).astimezone()
+        )
+        moment = clock.local(moment)
         return min(moment, self.now - timedelta(minutes=10))
 
     def hours_ago(self, hours: float) -> datetime:
@@ -749,9 +750,9 @@ def load_large(conn: Connection) -> None:
         else:
             close_date = today - timedelta(days=rng.randint(0, 1_095))
             furthest = "won" if stage == "won" else rng.choice(rules.OPEN_STAGES)
-        created = datetime.combine(
-            close_date - timedelta(days=rng.randint(10, 120)), datetime.min.time()
-        ).astimezone()
+        created = clock.local(
+            datetime.combine(close_date - timedelta(days=rng.randint(10, 120)), datetime.min.time())
+        )
         rows.append(
             {
                 "name": f"{org_name_by_id[org_id]} {rng.choice(_DEAL_THINGS)} {i}",
@@ -794,7 +795,7 @@ def load_large(conn: Connection) -> None:
         if d.stage in rules.CLOSED_STAGES:
             before = "negotiation" if d.stage == "won" else d.furthest_stage
             moment = clock.to_utc(
-                datetime.combine(d.close_date, datetime.min.time()).replace(hour=12).astimezone()
+                datetime.combine(d.close_date, datetime.min.time()).replace(hour=12)
             )
             entries.append(
                 {

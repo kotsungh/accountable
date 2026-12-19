@@ -6,6 +6,44 @@ import {
   type Page,
 } from '@playwright/test';
 
+/** The test sign-in's two invented people. Their password is written in the repo on purpose. */
+export const people = {
+  alex: { email: 'alex@tester.example', name: 'Alex Tester' },
+  sam: { email: 'sam@tester.example', name: 'Sam Tester' },
+} as const;
+export type Person = keyof typeof people;
+export const TEST_PASSWORD = 'test-sign-in';
+
+/** Where the browser keeps its session: SESSION_STORAGE_KEY in frontend/src/auth/session.ts. */
+const SESSION_STORAGE_KEY = 'accountable.session';
+
+/** A session from the test sign-in, as Supabase Auth would answer a sign-in. */
+async function sessionFor(request: APIRequestContext, who: Person) {
+  const response = await request.post('/api/test-sign-in/auth/v1/token?grant_type=password', {
+    data: { email: people[who].email, password: TEST_PASSWORD },
+  });
+  expect(response.ok(), await response.text()).toBeTruthy();
+  return (await response.json()) as { access_token: string };
+}
+
+/**
+ * Signs the page in as Alex or Sam, as an earlier visit would have: the session is put where
+ * the browser keeps it before the next page loads. It's put there once per tab, so signing out
+ * stays signed out.
+ */
+export async function signInAs(page: Page, who: Person) {
+  const session = await sessionFor(page.request, who);
+  await page.addInitScript(
+    ({ key, value, who }) => {
+      const marker = `e2e-signed-in-as-${who}`;
+      if (sessionStorage.getItem(marker)) return;
+      localStorage.setItem(key, value);
+      sessionStorage.setItem(marker, '1');
+    },
+    { key: SESSION_STORAGE_KEY, value: JSON.stringify(session), who },
+  );
+}
+
 /** Replace every record with the sample data, or the large data set. Exists only in test mode. */
 export async function resetData(request: APIRequestContext, size: 'small' | 'large' = 'small') {
   const response = await request.post(`/api/test/reset?size=${size}`);
@@ -25,12 +63,24 @@ type Fixtures = {
 };
 
 /**
- * Every test starts from the sample data, and fails if the browser logs a console error or
- * makes a request that leaves the computer.
+ * Every test starts from the sample data, signed in as Alex Tester, and fails if the browser
+ * logs a console error or makes a request that leaves the computer. `request` is signed in too.
  */
 export const test = base.extend<Fixtures>({
+  request: async ({ playwright, baseURL }, use) => {
+    const signedOut = await playwright.request.newContext({ baseURL });
+    const { access_token } = await sessionFor(signedOut, 'alex');
+    await signedOut.dispose();
+    const request = await playwright.request.newContext({
+      baseURL,
+      extraHTTPHeaders: { Authorization: `Bearer ${access_token}` },
+    });
+    await use(request);
+    await request.dispose();
+  },
   page: async ({ page, request }, use) => {
     await resetData(request);
+    await signInAs(page, 'alex');
     await use(page);
   },
   consoleErrors: [

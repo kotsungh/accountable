@@ -7,8 +7,11 @@
   ],
   "scripts": {
     "dev": "node scripts/dev.mjs",
+    "dev:test": "node scripts/dev.mjs --test",
     "test": "node scripts/test.mjs",
-    "seed": "uv run python -m backend.seed",
+    "build": "npm run build --workspace frontend",
+    "start": "node scripts/start.mjs",
+    "seed": "node scripts/seed.mjs",
     "test:frontend": "npm run test --workspace frontend",
     "test:backend": "uv run pytest --cov",
     "test:e2e": "playwright test --config e2e/playwright.config.ts",

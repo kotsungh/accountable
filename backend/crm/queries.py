@@ -7,11 +7,12 @@ worked out in Python, so no query depends on a database's own date functions.
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import Connection, and_, case, func, or_, select
+from sqlalchemy import Connection, Table, and_, case, func, or_, select
 
 from backend import clock
 from backend.crm import rules
 from backend.crm.tables import activities, contacts, deals, organizations
+from backend.users import users
 
 RECENT_ACTIVITY_LIMIT = 10
 DASHBOARD_MONTHS = 12
@@ -24,6 +25,26 @@ def _plain(row) -> dict[str, Any]:
         if isinstance(value, datetime):
             out[key] = clock.from_stored(value)
     return out
+
+
+class _People:
+    """The names of who added a table's record and who last changed it, joined from users."""
+
+    def __init__(self, table: Table):
+        self.table = table
+        self.creator = users.alias(f"{table.name}_creator")
+        self.updater = users.alias(f"{table.name}_updater")
+
+    def columns(self) -> list:
+        return [
+            self.creator.c.name.label("created_by_name"),
+            self.updater.c.name.label("updated_by_name"),
+        ]
+
+    def join(self, from_clause):
+        return from_clause.outerjoin(
+            self.creator, self.table.c.created_by == self.creator.c.id
+        ).outerjoin(self.updater, self.table.c.updated_by == self.updater.c.id)
 
 
 # Organizations ----------------------------------------------------------------------------
@@ -46,15 +67,19 @@ def _org_counts():
         .group_by(deals.c.organization_id)
         .subquery("open_deals")
     )
+    people = _People(organizations)
     return select(
         organizations,
         func.coalesce(contact_counts.c.n, 0).label("contact_count"),
         func.coalesce(open_deals.c.n, 0).label("open_deal_count"),
         func.coalesce(open_deals.c.value, 0).label("open_value_cents"),
+        *people.columns(),
     ).select_from(
-        organizations.outerjoin(
-            contact_counts, contact_counts.c.org_id == organizations.c.id
-        ).outerjoin(open_deals, open_deals.c.org_id == organizations.c.id)
+        people.join(
+            organizations.outerjoin(
+                contact_counts, contact_counts.c.org_id == organizations.c.id
+            ).outerjoin(open_deals, open_deals.c.org_id == organizations.c.id)
+        )
     )
 
 
@@ -97,8 +122,13 @@ def industries(conn: Connection) -> list[str]:
 
 
 def list_contacts(conn: Connection, where=None) -> list[dict]:
-    query = select(contacts, organizations.c.name.label("organization_name")).select_from(
-        contacts.outerjoin(organizations, contacts.c.organization_id == organizations.c.id)
+    people = _People(contacts)
+    query = select(
+        contacts, organizations.c.name.label("organization_name"), *people.columns()
+    ).select_from(
+        people.join(
+            contacts.outerjoin(organizations, contacts.c.organization_id == organizations.c.id)
+        )
     )
     if where is not None:
         query = query.where(where)
@@ -125,13 +155,17 @@ def contact_exists(conn: Connection, contact_id: int) -> bool:
 
 
 def _deal_select():
+    people = _People(deals)
     return select(
         deals,
         organizations.c.name.label("organization_name"),
         contacts.c.name.label("contact_name"),
+        *people.columns(),
     ).select_from(
-        deals.join(organizations, deals.c.organization_id == organizations.c.id).outerjoin(
-            contacts, deals.c.contact_id == contacts.c.id
+        people.join(
+            deals.join(organizations, deals.c.organization_id == organizations.c.id).outerjoin(
+                contacts, deals.c.contact_id == contacts.c.id
+            )
         )
     )
 
@@ -168,16 +202,20 @@ def _activity_select():
     # The organization an entry belongs to: its deal's, or else its contact's.
     deal_org = organizations.alias("deal_org")
     contact_org = organizations.alias("contact_org")
+    people = _People(activities)
     return select(
         activities,
         contacts.c.name.label("contact_name"),
         deals.c.name.label("deal_name"),
         func.coalesce(deal_org.c.name, contact_org.c.name).label("organization_name"),
+        *people.columns(),
     ).select_from(
-        activities.outerjoin(contacts, activities.c.contact_id == contacts.c.id)
-        .outerjoin(deals, activities.c.deal_id == deals.c.id)
-        .outerjoin(deal_org, deals.c.organization_id == deal_org.c.id)
-        .outerjoin(contact_org, contacts.c.organization_id == contact_org.c.id)
+        people.join(
+            activities.outerjoin(contacts, activities.c.contact_id == contacts.c.id)
+            .outerjoin(deals, activities.c.deal_id == deals.c.id)
+            .outerjoin(deal_org, deals.c.organization_id == deal_org.c.id)
+            .outerjoin(contact_org, contacts.c.organization_id == contact_org.c.id)
+        )
     )
 
 

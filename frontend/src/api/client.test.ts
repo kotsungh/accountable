@@ -12,7 +12,9 @@ describe('apiRequest', () => {
     await expect(
       apiRequest('/deals', { method: 'POST', body: { name: 'Pilot' } }),
     ).resolves.toEqual({ id: 7 });
-    expect(requests).toEqual([{ method: 'POST', path: '/api/deals', body: { name: 'Pilot' } }]);
+    expect(requests).toMatchObject([
+      { method: 'POST', path: '/api/deals', body: { name: 'Pilot' } },
+    ]);
   });
 
   it('returns null for an empty answer', async () => {

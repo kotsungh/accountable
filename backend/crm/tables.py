@@ -1,4 +1,4 @@
-"""The CRM's four tables, on the shared MetaData. Migration 0001 makes the same tables.
+"""The CRM's four tables, on the shared MetaData. Migrations 0001 and 0003 make the same tables.
 
 Change a table only through a new numbered migration, and change this file to match.
 `backend/tests/test_migrations.py` fails if the two drift apart.
@@ -21,6 +21,7 @@ from sqlalchemy import (
 )
 
 from backend.db import metadata
+from backend.users import users
 
 NAME_LENGTH = 200
 
@@ -29,6 +30,14 @@ def _timestamps() -> list[Column]:
     return [
         Column("created_at", DateTime(timezone=True), nullable=False),
         Column("updated_at", DateTime(timezone=True), nullable=False),
+    ]
+
+
+def _who() -> list[Column]:
+    """Who added the record and who last changed it. Empty for the sample data."""
+    return [
+        Column("created_by", Integer, ForeignKey(users.c.id, ondelete="SET NULL")),
+        Column("updated_by", Integer, ForeignKey(users.c.id, ondelete="SET NULL")),
     ]
 
 
@@ -41,6 +50,7 @@ organizations = Table(
     Column("industry", Text),
     Column("notes", Text),
     *_timestamps(),
+    *_who(),
     CheckConstraint("name <> ''", name="name_not_blank"),
 )
 
@@ -56,6 +66,7 @@ contacts = Table(
     Column("organization_id", Integer, ForeignKey("organizations.id", ondelete="SET NULL")),
     Column("status", String(20), nullable=False, server_default="lead"),
     *_timestamps(),
+    *_who(),
     CheckConstraint("name <> ''", name="name_not_blank"),
     CheckConstraint("status IN ('lead', 'qualified', 'customer')", name="status_valid"),
     Index("ix_contacts_organization_id", "organization_id"),
@@ -86,6 +97,7 @@ deals = Table(
     Column("position", Integer, nullable=False, server_default="0"),
     Column("furthest_stage", String(20), nullable=False),
     *_timestamps(),
+    *_who(),
     CheckConstraint("name <> ''", name="name_not_blank"),
     CheckConstraint(f"stage IN ({_STAGE_LIST})", name="stage_valid"),
     CheckConstraint(f"furthest_stage IN ({_FUNNEL_LIST})", name="furthest_stage_valid"),
@@ -114,6 +126,7 @@ activities = Table(
     Column("from_value", String(20)),
     Column("to_value", String(20)),
     *_timestamps(),
+    *_who(),
     CheckConstraint(
         "kind IN ('note', 'call', 'email', 'meeting', 'stage_change', 'status_change')",
         name="kind_valid",

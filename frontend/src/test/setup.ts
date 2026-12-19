@@ -1,7 +1,13 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { toast } from 'sonner';
-import { afterEach } from 'vitest';
+import { afterEach, beforeEach } from 'vitest';
+import { startSignedIn } from './session';
+
+// Every test starts signed in, unless it asks otherwise with startSignedOut().
+beforeEach(() => {
+  startSignedIn();
+});
 
 afterEach(() => {
   cleanup();

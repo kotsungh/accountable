@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException, Response
 from sqlalchemy import delete, insert, update
 
 from backend import clock
+from backend.auth import CurrentPerson
 from backend.crm import queries
 from backend.crm.schemas import (
     Activity,
@@ -41,12 +42,14 @@ def list_contacts(conn: Conn):
 
 
 @router.post("", status_code=201, response_model=ContactDetail)
-def create_contact(body: ContactCreate, conn: Conn):
+def create_contact(body: ContactCreate, conn: Conn, person: CurrentPerson):
     values = body.model_dump()
     _check_organization(conn, values)
     now = clock.utc_now()
     contact_id = conn.execute(
-        insert(contacts).values(**values, created_at=now, updated_at=now).returning(contacts.c.id)
+        insert(contacts)
+        .values(**values, created_at=now, updated_at=now, created_by=person.id)
+        .returning(contacts.c.id)
     ).scalar_one()
     return _found(conn, contact_id)
 
@@ -57,7 +60,7 @@ def get_contact(contact_id: int, conn: Conn):
 
 
 @router.patch("/{contact_id}", response_model=ContactDetail)
-def update_contact(contact_id: int, body: ContactUpdate, conn: Conn):
+def update_contact(contact_id: int, body: ContactUpdate, conn: Conn, person: CurrentPerson):
     _found(conn, contact_id)
     changes = body.changes()
     _check_organization(conn, changes)
@@ -65,7 +68,7 @@ def update_contact(contact_id: int, body: ContactUpdate, conn: Conn):
         conn.execute(
             update(contacts)
             .where(contacts.c.id == contact_id)
-            .values(**changes, updated_at=clock.utc_now())
+            .values(**changes, updated_at=clock.utc_now(), updated_by=person.id)
         )
     return _found(conn, contact_id)
 

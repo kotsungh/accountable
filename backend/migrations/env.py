@@ -6,11 +6,12 @@ New migrations get the next number as their revision id:
 
 from alembic import context
 
-from backend import db
+from backend import db, users
 from backend.crm import tables
 
-# The shared MetaData, which holds the tables of every area that is imported.
-target_metadata = tables.metadata
+# The modules that define tables. Importing them puts their tables on the shared MetaData.
+TABLE_MODULES = (users, tables)
+target_metadata = db.metadata
 
 
 def run_migrations(connection) -> None:

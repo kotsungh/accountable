@@ -235,9 +235,13 @@ class ActivityUpdate(Input):
 
 
 class Stamped(BaseModel):
+    """When a record was added and last changed, and by whom. A name is None for no one."""
+
     id: int
     created_at: datetime
     updated_at: datetime
+    created_by_name: str | None
+    updated_by_name: str | None
 
 
 class OrganizationRow(Stamped):

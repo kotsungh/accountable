@@ -3,7 +3,7 @@ from fastapi import APIRouter, FastAPI, HTTPException
 from fastapi.testclient import TestClient
 from sqlalchemy import func, insert, select
 
-from backend import clock, db
+from backend import clock, db, settings
 from backend.crm.tables import organizations
 
 
@@ -57,3 +57,33 @@ def test_get_connection_rolls_back_on_error():
     with pytest.raises(RuntimeError):
         generator.throw(RuntimeError("boom"))
     assert _count() == 0
+
+
+def test_sqlite_lower_handles_every_letter_as_postgres_does():
+    with db.get_engine().connect() as conn:
+        assert conn.execute(select(func.lower("ÉMILE Ørsted ÇA"))).scalar_one() == "émile ørsted ça"
+        assert conn.execute(select(func.lower(None))).scalar_one() is None
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "postgresql://postgres.abc:pw@aws-0-eu-west-1.pooler.supabase.com:5432/postgres",
+        "postgres://postgres.abc:pw@aws-0-eu-west-1.pooler.supabase.com:5432/postgres",
+    ],
+)
+def test_the_postgres_address_supabase_gives_is_used_with_psycopg(monkeypatch, url):
+    monkeypatch.setenv("DATABASE_URL", url)
+    assert settings.is_postgres()
+    assert settings.sqlite_path() is None
+    engine = db.make_engine(settings.database_url())  # Makes no connection yet.
+    assert engine.dialect.name == "postgresql"
+    assert engine.dialect.driver == "psycopg"
+    assert engine.url.host == "aws-0-eu-west-1.pooler.supabase.com"
+    engine.dispose()
+
+
+def test_an_empty_database_url_means_the_local_file(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "")
+    assert settings.database_url().endswith("/data/accountable.db")
+    assert not settings.is_postgres()

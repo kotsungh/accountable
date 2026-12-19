@@ -1,0 +1,66 @@
+/* The sign-in screen. Colors only from the role tokens, so it follows the theme. */
+.sign-in {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.sign-in__page {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 12vh var(--page-gutter) 48px;
+}
+
+.sign-in__panel {
+  width: 400px;
+  max-width: 100%;
+  background: var(--panel);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-soft);
+  padding: var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.sign-in__heading {
+  font-size: var(--text-page);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+.sign-in__heading:focus {
+  outline: none;
+}
+
+.sign-in__tagline {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  color: var(--ink-muted);
+  margin: calc(-1 * var(--space-3)) 0 var(--space-2);
+}
+
+.sign-in__note {
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+.sign-in__failure {
+  color: var(--late-ink);
+  font-size: var(--text-small);
+  font-weight: 500;
+  margin: 0;
+}
+
+.sign-in__panel .button {
+  width: 100%;
+}
+
+.sign-in__help {
+  color: var(--ink-muted);
+  font-size: var(--text-label);
+  margin: 0;
+}

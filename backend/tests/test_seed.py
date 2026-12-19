@@ -1,12 +1,10 @@
 import io
 
 import pytest
-from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
 from backend import db, seed
 from backend.crm.tables import deals, organizations
-from backend.main import create_app
 
 
 class FakeTerminal(io.StringIO):
@@ -26,22 +24,22 @@ def changed(api):
     return api
 
 
-def test_a_new_database_is_filled_on_start(tmp_path, monkeypatch):
+def test_a_new_database_is_filled_on_start(tmp_path, monkeypatch, new_client):
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{(tmp_path / 'new.db').as_posix()}")
     db.dispose_engine()
-    with TestClient(create_app()) as client:
+    with new_client() as client:
         assert len(client.get("/api/organizations").json()) == 15
         assert len(client.get("/api/deals").json()) == 35
 
 
-def test_an_existing_database_is_left_alone_on_start(changed):
-    with TestClient(create_app()) as client:
+def test_an_existing_database_is_left_alone_on_start(changed, new_client):
+    with new_client() as client:
         assert [o["name"] for o in client.get("/api/organizations").json()] == ["Our own company"]
 
 
-def test_an_emptied_database_stays_empty_on_start(client):
+def test_an_emptied_database_stays_empty_on_start(client, new_client):
     assert client.get("/api/organizations").json() == []
-    with TestClient(create_app()) as again:
+    with new_client() as again:
         assert again.get("/api/organizations").json() == []
 
 
@@ -99,3 +97,54 @@ def test_seed_works_on_a_database_with_no_tables(tmp_path, monkeypatch):
     db.dispose_engine()
     assert seed.main(["--yes"], stdin=io.StringIO(""), stdout=io.StringIO()) == 0
     assert _count() == 15
+
+
+HOST = "db.abcdefgh.supabase.co"
+
+
+@pytest.fixture
+def on_postgres(changed, monkeypatch):
+    """The seed command as it behaves on the team's Postgres, kept on the test's own SQLite."""
+    monkeypatch.setattr(seed, "postgres_host", lambda: HOST)
+    return changed
+
+
+def test_postgres_host_is_the_host_in_database_url(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", f"postgresql://postgres:secret@{HOST}:5432/postgres")
+    assert seed.postgres_host() == HOST
+
+
+def test_postgres_host_is_none_on_sqlite():
+    assert seed.postgres_host() is None
+
+
+def test_on_postgres_it_names_the_host_and_resets_only_after_it_is_typed(on_postgres):
+    out = io.StringIO()
+    assert seed.main([], stdin=FakeTerminal(f" {HOST} \n"), stdout=out) == 0
+    assert f"all the team's data in {HOST}" in out.getvalue()
+    assert "Type the database's host name to continue:" in out.getvalue()
+    assert _count() == 15
+
+
+@pytest.mark.parametrize(
+    "answer", ["yes\n", "\n", "DB.ABCDEFGH.SUPABASE.CO\n", "db.abcdefgh\n", ""]
+)
+def test_on_postgres_any_other_answer_changes_nothing(on_postgres, answer):
+    out = io.StringIO()
+    assert seed.main([], stdin=FakeTerminal(answer), stdout=out) == 0
+    assert "Nothing was changed." in out.getvalue()
+    assert _count() == 1
+
+
+def test_on_postgres_dash_dash_yes_still_asks(on_postgres):
+    out = io.StringIO()
+    assert seed.main(["--yes"], stdin=FakeTerminal("yes\n"), stdout=out) == 0
+    assert "host name" in out.getvalue()
+    assert _count() == 1
+
+
+def test_on_postgres_with_no_terminal_it_stops_even_with_dash_dash_yes(on_postgres):
+    out = io.StringIO()
+    assert seed.main(["--yes"], stdin=io.StringIO(f"{HOST}\n"), stdout=out) == 1
+    assert "always asks for the database's host name" in out.getvalue()
+    assert _count() == 1

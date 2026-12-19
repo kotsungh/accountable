@@ -1,12 +1,10 @@
 // Runs a list of steps, each a shell command, even when an earlier one fails, then prints a
 // summary. Exits with 1 if any step failed, so a failure is never hidden.
+// Every step runs without the team's settings, so no check or test can reach Supabase.
 // Uses only Node's built-in modules.
 
 import { spawnSync } from 'node:child_process';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+import { root, withoutTeamSettings } from './env.mjs';
 
 export const unitTestSuites = [
   { name: 'Frontend unit tests (Vitest, coverage)', command: 'npm run test:frontend' },
@@ -30,7 +28,12 @@ function runStep(step) {
     return { ...step, passed: false, seconds: '0.0', status: 'not installed' };
   }
   const started = Date.now();
-  const result = spawnSync(step.command, { cwd: root, stdio: 'inherit', shell: true });
+  const result = spawnSync(step.command, {
+    cwd: root,
+    env: withoutTeamSettings(),
+    stdio: 'inherit',
+    shell: true,
+  });
   const seconds = ((Date.now() - started) / 1000).toFixed(1);
   if (result.error) say(`Could not start "${step.command}": ${result.error.message}`);
   return { ...step, passed: result.status === 0, seconds, status: result.status ?? result.signal };

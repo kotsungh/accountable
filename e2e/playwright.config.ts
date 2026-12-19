@@ -13,6 +13,12 @@ if (!process.env.TEST_WORKER_INDEX) {
   for (const suffix of ['', '-wal', '-shm']) rmSync(databaseFile + suffix, { force: true });
 }
 
+// The servers get this process's environment. Without the team's settings, nothing the tests
+// start can reach Supabase: the backend signs people in itself (the test sign-in).
+for (const name of ['DATABASE_URL', 'SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY']) {
+  delete process.env[name];
+}
+
 export default defineConfig({
   testDir: '.',
   outputDir: join(root, 'test-results'),
@@ -42,6 +48,7 @@ export default defineConfig({
       env: {
         DATABASE_URL: `sqlite:///${databaseFile.replace(/\\/g, '/')}`,
         ACCOUNTABLE_TEST_MODE: '1',
+        ACCOUNTABLE_TEST_SIGN_IN: '1',
       },
     },
     {

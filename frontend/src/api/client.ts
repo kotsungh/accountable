@@ -1,7 +1,14 @@
 /**
  * Fetch with error handling. Errors come back as an ApiError with a plain message, and for bad
  * input a message for each field. When the server can't be reached, the server banner shows.
+ *
+ * Every request carries the sign-in token and the browser's time zone, so the server knows who
+ * is asking and what day it is for them. A 401 means the session has ended: the sign-in screen
+ * shows at once.
  */
+import { accessToken, endSession } from '../auth/session';
+
+export const SESSION_ENDED = 'Your session has ended. Sign in again.';
 
 export class ApiError extends Error {
   readonly status: number;
@@ -53,6 +60,19 @@ export const serverStatus = {
 
 type Options = { method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'; body?: unknown };
 
+/** The browser's time zone, such as "Europe/Paris". */
+export function timeZone(): string {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
+
+async function requestHeaders(body: unknown): Promise<Record<string, string>> {
+  const headers: Record<string, string> = { 'X-Time-Zone': timeZone() };
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const token = await accessToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return headers;
+}
+
 export async function apiRequest<T>(
   path: string,
   { method = 'GET', body }: Options = {},
@@ -61,7 +81,7 @@ export async function apiRequest<T>(
   try {
     response = await fetch(`/api${path}`, {
       method,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      headers: await requestHeaders(body),
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
@@ -76,6 +96,11 @@ export async function apiRequest<T>(
     throw new ServerUnreachableError();
   }
   setReachable(true);
+
+  if (response.status === 401) {
+    void endSession();
+    throw new ApiError(401, SESSION_ENDED);
+  }
 
   const data = text ? safeJson(text) : null;
   if (!response.ok) {
