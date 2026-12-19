@@ -21,7 +21,7 @@ The deals as cards on a board, one column per stage, moved by dragging or by key
   - A lost deal's card shows its reason.
   - Clicking a card opens the deal.
 - **Dragging:** a card can be dragged to any place in any column, with dnd-kit. A drag starts after the pointer moves 5 pixels, so a click still opens the deal. A space opens where the card will land.
-- **Updates:** the totals change the moment a card is dropped, and the server is told at the same time. If the server refuses the move, the card goes back and a message says why. Moves made before an earlier one is saved are each saved, and once none is waiting the board shows the server's version.
+- **Updates:** the totals change the moment a card is dropped, and the server is told at the same time. If the server refuses the move, the card goes back and a message says why. Moves made before an earlier one is saved are each saved, and once none is waiting the board shows the server's version, which includes other people's moves. A move's place is taken in the column as the server has it, so if someone else has changed the column meanwhile, the card lands at that place among the cards there now ([layout.md](layout.md), Several people at once).
 - **A drop on Lost** is the one exception to telling the server at once: the server is told when the reason dialog closes, so the reason is part of the single "Moved to Lost" entry, which can't be edited later. Escape counts as Skip, which sends the move.
 - **Lost:** dropping a card on Lost leaves it there and opens a dialog: "Why was this deal lost?" It has a text box and two buttons, "Save reason" and "Skip". Escape means Skip. Either way the deal is Lost.
 - **Empty columns:** a column with no cards says "No deals" and still takes drops.
@@ -39,7 +39,7 @@ The keyboard rules for every page are in [layout.md](layout.md), Keyboard and ac
 
 ## API
 
-The API's conventions are in [platform.md](platform.md), API.
+The API's conventions are in [platform.md](platform.md), API. Every request needs the person to be signed in ([sign-in.md](sign-in.md), API).
 
 | Request | What it does |
 |---|---|

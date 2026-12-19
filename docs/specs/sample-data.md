@@ -6,6 +6,8 @@ Part of the spec. [`docs/spec.md`](../spec.md) is the summary of the whole produ
 
 - Sample data dates are set relative to the day the data is created. The same data is created every time.
 - The sample companies and people are invented. Their websites and emails use the reserved `.example` domain, so no real business is named.
+- The sample data was added by no one: its records and activities have no `created_by` or `updated_by`, and show "Sample data" where a name would be ([sign-in.md](sign-in.md)). The same goes for the large data set.
+- Supabase starts with the sample data, loaded when the backend first finds its database empty ([platform.md](platform.md), Data).
 
 ## The data
 

@@ -2,22 +2,29 @@
 
 Part of the spec. [`docs/spec.md`](../spec.md) is the summary of the whole product, with the index of every area file.
 
-What every page shares: the top band and the dark mode toggle, the addresses, and how tables, forms, dialogs, messages, deleting and the keyboard work everywhere. Each area's own table, page and form are in its area file. Colors and fonts are in [look-and-feel.md](look-and-feel.md).
+What every page shares: the top band and the menu under the person's initials, light and dark mode, the addresses, several people working at once, and how tables, forms, dialogs, messages, deleting and the keyboard work everywhere. Each area's own table, page and form are in its area file. Colors and fonts are in [look-and-feel.md](look-and-feel.md). Signed out, every page shows the sign-in screen instead ([sign-in.md](sign-in.md)).
 
 ## Layout
 
-- A Midnight band, 64 pixels tall, runs across the top of every page. It holds the Accountable wordmark on the left, then the five sections: Dashboard, Organizations, Contacts, Deals and Pipeline. Section names are Sea Mist. The current section is white, on a pale pill. Today's date sits on the right, followed by the dark mode toggle. A top bar leaves the full width for the pipeline's six columns.
-- The dark mode toggle is an icon button in Sea Mist, white on hover: a moon in light mode and a sun in dark mode. Its name for screen readers is always "Dark mode", and it reports whether dark mode is on with `aria-pressed`. A tooltip says "Switch to dark mode" or "Switch to light mode". The whole page changes at once, without a reload, and keeps its place, its open dialog and its typing.
-- Below it is the page heading, with the page's main action on the right, such as "New deal".
+- A Midnight band, 64 pixels tall, runs across the top of every page. It holds the Accountable wordmark on the left, then the five sections: Dashboard, Organizations, Contacts, Deals and Pipeline. Section names are Sea Mist. The current section is white, on a pale pill. On the right sit the search box ([search.md](search.md)), today's date, and the signed-in person's initials, which open the user menu. A top bar leaves the full width for the pipeline's six columns.
+- **The initials** sit in a round button, 32 pixels across, Sea Green with Midnight text, 13 px semibold. Its name for screen readers is "Account menu, Maria Lopez", and a tooltip shows the name. How names and initials are worked out is in [sign-in.md](sign-in.md), Decisions.
+- **The user menu** opens under the initials, lined up with their right edge, 240 pixels wide. From top to bottom:
+  - the person's name, semibold, and their email, small and muted, as text rather than a choice;
+  - "Theme", with three choices, each with its icon: Light (a sun), Dark (a moon) and System (a monitor). The current one is ticked, and screen readers hear it as checked;
+  - "Sign out", with its icon ([sign-in.md](sign-in.md), Staying signed in).
+- Choosing a theme changes the whole page at once, without a reload, and keeps its place, its open dialog and its typing. The menu closes, and focus goes back to the initials.
+- Below the band is the page heading, with the page's main action on the right, such as "New deal".
 - Pages fill the window from 1280 to 1920 pixels wide, with 32 pixels of padding on each side. At 1280 pixels, the six pipeline columns are each about 190 pixels wide, with no sideways scrolling.
 - Adding and editing happen in a dialog over the page, so the table or record stays in view behind it.
 - A short message confirms each save and delete, such as "Deal saved", and disappears after a few seconds.
-- If the server can't be reached, a banner says "Can't reach Accountable's server. Check that it's still running." and offers "Try again".
+- If the server can't be reached, a banner says "Can't reach Accountable's server. Check your internet connection and try again." and offers "Try again".
 
 ## Light and dark mode
 
-- Light mode is the default. The choice of mode is kept in the browser's local storage, under `accountable.theme`, and not on the server, so it needs no table or migration. Once sign-in arrives it can move to a per-user setting. If local storage can't be read, the app opens in light mode and the toggle still works until the page is reloaded.
-- The saved mode is applied before the page first draws, so reloading in dark mode never flashes light first.
+- The theme is Light, Dark or System. System follows the device's light or dark setting, and changes the moment the device's setting does, without a reload. Someone who has never chosen gets System.
+- The choice is kept in the browser's local storage, under `accountable.theme`, as `light`, `dark` or `system`, and not on the server, so it needs no table or migration. It belongs to the browser, not the person: someone else signing in on the same browser gets the same theme. A choice saved by the dark mode button that came before the menu carries over.
+- If local storage can't be read, the app follows the device's setting, and the menu still works until the page is reloaded.
+- The saved choice, or under System the device's setting, is applied before the page first draws, so reloading in dark mode never flashes light first. The sign-in screen follows it too.
 
 The colors of each mode are in [look-and-feel.md](look-and-feel.md).
 
@@ -31,6 +38,12 @@ The colors of each mode are in [look-and-feel.md](look-and-feel.md).
 | `/deals` and `/deals/:id` | Deals table, one deal |
 | `/pipeline` | Pipeline board |
 
+Signed out, every address shows the sign-in screen, and the page opens once the person signs in. The sign-in screen has no address of its own.
+
+## Several people at once
+
+- Everyone works on the same data. A page shows other people's changes when its data is next loaded: on opening the page, on coming back to the browser tab, and after the person's own save. It doesn't change while it sits open.
+- When two people change the same record, the last save wins.
 ## Tables
 
 Tables show 50 rows per page. Search, sort and paging happen in the browser, so they answer instantly.
@@ -63,7 +76,8 @@ Parts with a count of zero are left out.
 ## Keyboard and accessibility
 
 - Every action can be reached with Tab and done with Enter or Space. The focus ring is always visible, in both modes.
-- The dark mode toggle is a button like any other: Tab reaches it, Enter or Space switches the mode, and focus stays on it.
+- The initials are a menu button: Tab reaches it, and Enter, Space or Down opens the menu. The arrow keys move through the menu, Enter or Space chooses, and Escape closes it. Focus goes back to the initials.
+- Pressing `/` outside a text field puts focus in the search box ([search.md](search.md), Screen).
 - Dialogs keep focus inside them while open. Escape closes them, and focus goes back to the button that opened them.
 - Table headings are buttons that sort with Enter, and they announce the sort order (`aria-sort`).
 - The pipeline by keyboard is in [pipeline.md](pipeline.md), Keyboard.

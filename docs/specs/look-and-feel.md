@@ -15,6 +15,8 @@ What the app takes from mockup B:
 - On the pipeline, a Midnight summary panel with the board's figures and a bar showing the open value by stage. Each column has a colored stage badge, its figures, and its cards on a gray-blue panel. Each open deal's card shows a probability bar.
 - The Move menu on each card, as the mockup shows it open on "Store rollout".
 
+The search box and the initials in the band came after the mockup, and use its colors for Midnight surfaces (On Midnight, below).
+
 The mockup is a guide to the look, not a pixel-exact target. Its data, its fixed date of December 16, 2026, and its captions are mockup only.
 
 The mockup is light mode only. Dark mode keeps the same layout and changes only the colors, as Dark mode below describes.
@@ -25,7 +27,7 @@ The mockup is light mode only. Dark mode keeps the same layout and changes only 
 - **JetBrains Mono** for money, percentages, counts, dates in tables and cards, and the headline figures, at 32 px. Figures line up because the font is monospaced.
 - **Instrument Serif** only as an accent, such as the line under the wordmark or a short message on an empty page. Never for figures or labels.
 - All three come with the app, from the `@fontsource` npm packages.
-- Fonts come with the app, from the `@fontsource` npm packages, instead of from Google's servers, so the app works offline.
+- Fonts come with the app, from the `@fontsource` npm packages, instead of from Google's servers, so the app needs no font service and the tests run without an internet connection.
 
 ## Colors
 
@@ -73,6 +75,8 @@ On Midnight (the top band, the dashboard's panel and the pipeline's summary):
 | Notes and chart axis labels | `#9FB6BD` (5.7 to 1) |
 | Chart grid lines | `#1D4C5C` |
 | The revenue line | Sea Mist. Won's color is the brand's ink, and Sea Mist is the ink on dark backgrounds |
+| The search box | A `#04232E` field, set into the band, rounded 8 px with no outline. Text Sea Mist (11.2 to 1), placeholder and icon `#9FB6BD` (7.7 to 1) |
+| The initials | Sea Green, with Midnight text (6.4 to 1) |
 
 These Midnight surfaces look the same in both modes.
 
@@ -84,7 +88,7 @@ Dark mode follows the brand's dark surfaces: a `#04232E` page with black panels 
 |---|---|
 | Page background | `#04232E` |
 | Panels, cards, dialogs and messages | Black `#000000`, with the same rounding and no outline |
-| Menus, pickers and chart tooltips | Midnight `#073B4C`, so they stand out from the black panels and cards they open over. White in light mode, like panels |
+| Menus, pickers, the search list and chart tooltips | Midnight `#073B4C`, so they stand out from the black panels and cards they open over. White in light mode, like panels |
 | Pipeline column panels | `#0A3140` |
 | Field borders and table lines | `#2A5666` |
 | Text | Sea Mist `#CDD8DB` (14.4 to 1 on black, 11.2 on the page) |

@@ -35,6 +35,8 @@ The potential sales, with each one's stage, value and close date. Open one to se
 
 Indexes: `deals(organization_id)`, `deals(contact_id)` and `deals(stage, position)`.
 
+Each deal also records who added it and who last changed it. A move counts as a change, made by whoever moved it ([sign-in.md](sign-in.md), Data).
+
 The columns every table has, and how the database works, are in [platform.md](platform.md), Data.
 
 ## Rules
@@ -87,6 +89,7 @@ On the deals table, a late deal's close date shows a "Late" badge.
 ### Deal page
 
 - The header holds the name, stage badge, a "Late" badge when it's late, and the organization and main contact as links, with Edit and Delete buttons.
+- Under it, who added it and who last changed it ([sign-in.md](sign-in.md), Who added it).
 - A stage bar shows the six stages in order, with the current one marked. Choosing another stage moves the deal, by click or by keyboard. Choosing Lost asks for the reason.
 - A details panel holds the value, probability, expected revenue, close date, the lost reason when it's Lost, and notes.
 - The timeline, with the "Log activity" form at its top ([activities.md](activities.md)).
@@ -107,7 +110,7 @@ How deleting works everywhere is in [layout.md](layout.md), Deleting.
 
 ## API
 
-The API's conventions are in [platform.md](platform.md), API.
+The API's conventions are in [platform.md](platform.md), API. Every request needs the person to be signed in, and every deal returned names who added it and who last changed it ([sign-in.md](sign-in.md), API).
 
 | Request | What it does |
 |---|---|

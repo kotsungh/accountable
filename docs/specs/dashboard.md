@@ -29,7 +29,7 @@ The dashboard shows how sales are going at a glance, and what needs doing next. 
 4. **Open pipeline by stage**, the pipeline visual: one bar split into the four open stages, each part's length showing its share of the open value, with 2 pixels between parts. Under the bar, a small table lists each stage with its color dot, number of deals, value and expected revenue, then the totals. Clicking a stage opens the pipeline.
 5. **Sales funnel**, for deals created in the last 12 months: New, Qualified, Proposal, Negotiation and Won. Each stage has a bar from the left, its length showing the value that reached it, labeled with the value in short form, such as "$1.52M", and its share of New. The stage name and number of deals sit to the left.
 6. **Follow-ups**: overdue ones first, then those due in the next 7 days, each in date order. Each row has a round "Mark done" checkbox, the type's icon, the description, and the contact or deal it's on, as a link, followed by its organization's name, or "no organization". On the right is a calendar icon and when it's due, such as "3 days overdue" in Raspberry text or "Due tomorrow" in Cerulean text. A done row leaves the list. When there are none, it says "No follow-ups due this week."
-7. **Recent activity**: the 10 latest entries, logged or written by Accountable, that have already happened. They're shown as a timeline, with each entry's icon joined to the next by a line. Each entry shows the text, the record and the time, such as "2 hours ago". An entry Accountable wrote has its icon in the color of the stage the deal moved to, and its text in muted ink.
+7. **Recent activity**: the 10 latest entries, logged or written by Accountable, that have already happened. They're shown as a timeline, with each entry's icon joined to the next by a line. Each entry shows the text, the record, who added it and the time, such as "Maria Lopez, 2 hours ago". Entries from the sample data show "Sample data". An entry Accountable wrote has its icon in the color of the stage the deal moved to, and its text in muted ink.
 
 The arrangement, as in mockup B:
 
@@ -45,7 +45,7 @@ How charts look is in [look-and-feel.md](look-and-feel.md), Charts.
 
 ## API
 
-The API's conventions are in [platform.md](platform.md), API.
+The API's conventions are in [platform.md](platform.md), API. Every request needs the person to be signed in ([sign-in.md](sign-in.md), API).
 
 | Request | What it does |
 |---|---|

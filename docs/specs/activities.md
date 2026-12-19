@@ -8,7 +8,7 @@ Activities and follow-ups can be logged on contacts and deals, and show on their
 
 - An activity belongs to exactly one contact or one deal.
 - A contact's timeline follows each deal's current main contact. If a deal's main contact changes, the deal's entries move to the new contact's timeline.
-- "Today" is the computer's own date. A follow-up due today counts as upcoming. "The next 7 days" means today and the 7 days after it.
+- "Today" is the date where the person is. The browser sends its time zone with every request, and the server works out today's date in it, for follow-ups, late deals and the dashboard alike. A request without a time zone, or with one the server doesn't know, uses UTC. A follow-up due today counts as upcoming. "The next 7 days" means today and the 7 days after it.
 
 ## Data
 
@@ -28,6 +28,8 @@ Activities and follow-ups can be logged on contacts and deals, and show on their
 Exactly one of `contact_id` and `deal_id` is set, enforced by a check constraint.
 
 Indexes: `activities(contact_id, occurred_at)`, `activities(deal_id, occurred_at)` and `activities(follow_up_date)`.
+
+Each activity also records who added it and who last changed it ([sign-in.md](sign-in.md), Data). An entry Accountable writes is added by the person whose action wrote it, such as the person who moved the deal.
 
 The columns every table has, and how the database works, are in [platform.md](platform.md), Data.
 
@@ -52,13 +54,13 @@ The entries Accountable writes when a deal moves are in [deals.md](deals.md), Mo
 ### Log activity form and timeline
 
 - **The form:** type (Note, Call, Email or Meeting), description, when it happened (starts as now), and an optional follow-up date. Then "Save".
-- **Timeline entries:** each shows an icon for its type, the description, the date and time, and on a contact's timeline the deal it's on. If an entry has a follow-up, it shows the date with a badge: "Overdue" (Raspberry), "Upcoming" (Cerulean, for any date from today on) or "Done".
+- **Timeline entries:** each shows an icon for its type, the description, the date and time, who added it, such as "Maria Lopez" or "Sample data", and on a contact's timeline the deal it's on. Entries Accountable wrote name the person whose action wrote them. If an entry has a follow-up, it shows the date with a badge: "Overdue" (Raspberry), "Upcoming" (Cerulean, for any date from today on) or "Done".
 - **Logged entries** also have "Mark done" (when there's a follow-up), Edit and Delete.
 - **Entries Accountable wrote** have a distinct icon, a lighter style and no actions.
 
 ## API
 
-The API's conventions are in [platform.md](platform.md), API. The timelines are read through `GET /api/contacts/{id}/timeline` ([contacts.md](contacts.md)) and `GET /api/deals/{id}/timeline` ([deals.md](deals.md)).
+The API's conventions are in [platform.md](platform.md), API. Every request needs the person to be signed in, and every activity returned names who added it and who last changed it ([sign-in.md](sign-in.md), API). The timelines are read through `GET /api/contacts/{id}/timeline` ([contacts.md](contacts.md)) and `GET /api/deals/{id}/timeline` ([deals.md](deals.md)).
 
 | Request | What it does |
 |---|---|

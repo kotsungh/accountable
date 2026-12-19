@@ -15,6 +15,8 @@ The companies we do business with. Open one to see its contacts and deals.
 | industry | text | Optional, free text. The form suggests industries already in use |
 | notes | text | Optional |
 
+Each organization also records who added it and who last changed it ([sign-in.md](sign-in.md), Data).
+
 The columns every table has, and how the database works, are in [platform.md](platform.md), Data.
 
 ## Screens
@@ -30,6 +32,7 @@ It works like every table ([layout.md](layout.md), Tables).
 ### Organization page
 
 - The header holds the name, industry and website, with Edit and Delete buttons.
+- Under it, who added it and who last changed it ([sign-in.md](sign-in.md), Who added it).
 - Notes.
 - Its contacts in a table, with an "Add contact" button that starts the form with this organization filled in.
 - An "Open pipeline" panel with its open value, expected revenue, number of open deals and number of contacts.
@@ -51,7 +54,7 @@ How deleting works everywhere is in [layout.md](layout.md), Deleting.
 
 ## API
 
-The API's conventions are in [platform.md](platform.md), API.
+The API's conventions are in [platform.md](platform.md), API. Every request needs the person to be signed in, and every organization returned names who added it and who last changed it ([sign-in.md](sign-in.md), API).
 
 | Request | What it does |
 |---|---|
