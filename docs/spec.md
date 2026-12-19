@@ -500,6 +500,9 @@ Left for later changes, because the structure above makes them additions:
   - **Git pre-commit** (lefthook, installed by `npm install`): formats the staged files with Prettier and ruff format and stages the result, leaving any unstaged changes out. Then it runs ESLint and ruff check on the staged files, tsc and ty on the whole project, and gitleaks on what's staged. Any failure stops the commit. It skips the tests to stay quick.
   - **Claude Code, when Claude finishes a turn:** runs `npm run check:quick`. If it fails, Claude is sent the failing steps' output and keeps working. It blocks only once in a row, so Claude can always stop.
   - **Claude Code, before a file edit or shell command:** blocks any change to `.env`, or to `.env.*` except `.env.example`, and any shell command that names one.
+- **Claude Code subagents** (`.claude/agents/`), both on Sonnet, and neither changes code:
+  - **reviewer:** reviews a branch's changes against `main` with `docs/REVIEW.md`, in separate passes, and reports its findings as Important, other findings and at most five nits. It has Read, Grep, Glob and Bash, and a hook of its own (`.claude/hooks/readonly-bash.mjs`) allows only shell commands that read, such as `git diff`, `git log`, `git show` and `grep`.
+  - **ui-check:** opens each page of the running app with the Playwright MCP server, at 1280 and 1920 pixels wide, saves a screenshot of each in `.playwright-mcp/ui-check/`, which git ignores, and reports what's broken or off-brand against the brand skill and this spec. It doesn't save, delete or move anything in the app.
 
 ### API
 
