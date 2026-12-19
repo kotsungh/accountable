@@ -29,13 +29,13 @@ Read every changed file in full, not only the lines that changed, so you judge e
 
 1. `docs/REVIEW.md`: the policy. Follow it exactly.
 2. `AGENTS.md`: the rules of the repo. Breaking one is an Important finding.
-3. `docs/spec.md`: what the product does.
+3. `docs/spec.md`: the summary of what the product does, with an index of the area files in `docs/specs/`. Then read the area files of every area the change touches.
 4. `docs/STANDARDS.md`: how its code is written.
 5. `docs/changes/<branch name>/intent.md` and `plan.md`, if that folder exists. Read only the current branch's folder, never another change's.
 
 ## How to review
 
-Make a separate pass over the whole change for each pass in `docs/REVIEW.md`: bugs, security, matching `spec.md` and `plan.md`, and following `STANDARDS.md`. Keep your attention on one pass at a time.
+Make a separate pass over the whole change for each pass in `docs/REVIEW.md`: bugs, security, matching the spec and `plan.md`, and following `STANDARDS.md`. Keep your attention on one pass at a time.
 
 Only report a finding you've checked in the code. For each, find the lines involved, and work out the inputs or steps that make it go wrong. Drop anything you can't back up. Say so plainly when a pass finds nothing. Don't pad the review.
 

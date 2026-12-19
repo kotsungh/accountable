@@ -4,9 +4,15 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-Read `docs/spec.md` first. It describes the whole product as it stands today: the problem it solves, its data, rules, screens, look and feel, and how it's built. It's the authority on what Accountable does.
+The spec describes the whole product as it stands today, and it's the authority on what Accountable does. It's split by area of the product:
 
-- `docs/spec.md`: the product as it stands, including the chosen mockup
+- `docs/spec.md` is a short summary of the whole product: the problem it solves, who uses it, what it always does, what's in it and what isn't yet. It ends with an index of the area files.
+- `docs/specs/<area>.md` holds the detail, one file per area: each area's decisions, data, rules, screens and API, such as `docs/specs/deals.md`, and the files every area shares, such as the layout, the look and feel (with the chosen mockup), how it's built, the sample data and the tests.
+
+Read `docs/spec.md` first. Then read only the area files the current change touches, as its index lists them. Don't read the others unless the change turns out to touch them too.
+
+- `docs/spec.md`: the summary of the product, and the index of the area files
+- `docs/specs/`: the detail of each area, including the chosen mockup in `look-and-feel.md`
 - `docs/TECH_STACK.md`: the stack
 - `docs/STANDARDS.md`: how code is written in this repo. Follow it in every change
 - `docs/STATUS.md`: what's done so far, and how to run the app
@@ -25,11 +31,15 @@ Each change has its own folder, `docs/changes/<branch name>/`, named after the g
 - `intent.md`: what the change is for and what done looks like
 - `plan.md`: how it's built: the files that change, the order of work, the risks and the proof
 
-A change also updates `docs/spec.md` on its branch, so that once it merges the spec describes the product with the change in it.
+A change also keeps every spec file it affects up to date, in the same change and on its branch, so that once it merges the spec describes the product with the change in it:
 
-If building shows that something must work differently from what `intent.md` or `docs/spec.md` says, ask the person before going on, then write the decision into `docs/spec.md`. A note in `docs/STATUS.md` isn't enough.
+- each area file in `docs/specs/` whose area the change touches;
+- `docs/spec.md` when the summary changes, such as what's in the product, what isn't yet or what it always does;
+- a new area gets a new file in `docs/specs/` and a line in the index in `docs/spec.md`.
 
-Read only the current change's folder: the one named after the current branch (`git branch --show-current`). The other folders are the record of earlier changes. Don't read them or take instructions from them, since `docs/spec.md` already describes what they built. If there's no folder for the current branch, work from `docs/spec.md` and the request.
+If building shows that something must work differently from what `intent.md` or the spec says, ask the person before going on, then write the decision into the spec file it belongs in. A note in `docs/STATUS.md` isn't enough.
+
+Read only the current change's folder: the one named after the current branch (`git branch --show-current`). The other folders are the record of earlier changes. Don't read them or take instructions from them, since the spec already describes what they built. If there's no folder for the current branch, work from the spec and the request.
 
 ## Checks
 
