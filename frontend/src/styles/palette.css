@@ -44,4 +44,26 @@
   --palette-midnight-24: rgb(7 59 76 / 0.24);
   --palette-midnight-45: rgb(7 59 76 / 0.45);
   --palette-sea-mist-14: rgb(205 216 219 / 0.14);
+
+  /* Dark mode: the deep page, black panels, and lighter shades of the colors for small text */
+  --palette-black: #000000;
+  --palette-deep-page: #04232e;
+  --palette-deep-sunken: #0a3140;
+  --palette-deep-line: #2a5666;
+  --palette-deep-faint: #5e7f89;
+
+  --palette-sea-green-light: #5be4bf;
+  --palette-sea-green-deep-tint: #04342a;
+  --palette-marigold-light: #ffd47a;
+  --palette-marigold-deep-tint: #3a2c08;
+  --palette-coral-light: #f9a98f;
+  --palette-coral-deep-tint: #3d1f14;
+  --palette-cerulean-light: #5cb8d9;
+  --palette-cerulean-deep-tint: #082f3d;
+  --palette-raspberry-light: #f7849f;
+  --palette-raspberry-deep-tint: #3f0f1c;
+
+  /* Black with transparency, for shadows and the dialog backdrop in dark mode */
+  --palette-black-40: rgb(0 0 0 / 0.4);
+  --palette-black-60: rgb(0 0 0 / 0.6);
 }

@@ -1,6 +1,7 @@
 import { format, parseISO } from 'date-fns';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Panel } from '../../components/Panel';
+import { useTheme } from '../../lib/theme';
 import { token } from '../../lib/tokens';
 import type { Dashboard } from '../types';
 
@@ -34,6 +35,8 @@ export function WonLostChart({ data }: { data: Dashboard }) {
   }));
   const won = points.reduce((s, p) => s + p.won, 0);
   const lost = points.reduce((s, p) => s + p.lost, 0);
+  // Recharts takes colors as values, so read them again when the mode changes.
+  useTheme();
   const muted = token('--ink-muted');
   // The axis ends at the busiest month, as in the mockup, with a tick for each count when there
   // are few. Larger counts get Recharts' own whole-number ticks.

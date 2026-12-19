@@ -21,7 +21,8 @@ Accountable is a business management system: a sales CRM that will grow into a f
 - Every change is kept: it's still there after a browser refresh, and every time the app starts it shows every change made before.
 - One documented command resets the data to the sample data. It asks first, warning that every change will be lost, and waits for "yes".
 - It works in the current version of Google Chrome, and the end-to-end tests run in it. Other browsers come later.
-- It's light mode, designed for a laptop or desktop screen, from a 1280-pixel-wide window to a 1920-pixel-wide one.
+- It opens in light mode, and a toggle on every page switches to dark mode and back. The browser remembers the choice (section 4, Layout).
+- It's designed for a laptop or desktop screen, from a 1280-pixel-wide window to a 1920-pixel-wide one.
 - Every action works with the keyboard as well as the mouse, including moving a deal on the pipeline (section 6).
 - It stays quick in real use: with a few thousand of each kind of record, pages open and searches answer in under a second (section 7, Speed).
 
@@ -41,7 +42,8 @@ Every kind of record (organization, contact and deal) can be added, found, sorte
 
 - Sign-in, user accounts, several people sharing the same data, or a record of who did what.
 - Making Accountable available beyond the computer it runs on.
-- A dark mode or a layout for phones.
+- Following the device's own dark mode setting.
+- A layout for phones.
 - Browsers other than Chrome.
 - AI features.
 - Email, calendar or phone integrations.
@@ -63,6 +65,8 @@ What the app takes from mockup B:
 - The Move menu on each card, as the mockup shows it open on "Store rollout".
 
 The mockup is a guide to the look, not a pixel-exact target. Its data, its fixed date of December 16, 2026, and its captions are mockup only.
+
+The mockup is light mode only. Dark mode keeps the same layout and changes only the colors, as section 5, Dark mode, describes.
 
 ## Decisions
 
@@ -86,6 +90,8 @@ The sections below rely on these.
 - Sample data dates are set relative to the day the data is created. The same data is created every time.
 - The sample companies and people are invented. Their websites and emails use the reserved `.example` domain, so no real business is named.
 - Fonts come with the app, from the `@fontsource` npm packages, instead of from Google's servers, so the app works offline.
+- Light mode is the default. The choice of mode is kept in the browser's local storage, under `accountable.theme`, and not on the server, so it needs no table or migration. Once sign-in arrives it can move to a per-user setting. If local storage can't be read, the app opens in light mode and the toggle still works until the page is reloaded.
+- The saved mode is applied before the page first draws, so reloading in dark mode never flashes light first.
 - `npm run seed -- --yes` skips the question, for tests and scripts. Without a terminal to ask in and without `--yes`, `npm run seed` stops and changes nothing.
 
 ## 2. Data
@@ -210,7 +216,8 @@ Parts with a count of zero are left out. The contact message says "them" and "th
 
 ### Layout
 
-- A Midnight band, 64 pixels tall, runs across the top of every page. It holds the Accountable wordmark on the left, then the five sections: Dashboard, Organizations, Contacts, Deals and Pipeline. Section names are Sea Mist. The current section is white, on a pale pill. Today's date sits on the right. A top bar leaves the full width for the pipeline's six columns.
+- A Midnight band, 64 pixels tall, runs across the top of every page. It holds the Accountable wordmark on the left, then the five sections: Dashboard, Organizations, Contacts, Deals and Pipeline. Section names are Sea Mist. The current section is white, on a pale pill. Today's date sits on the right, followed by the dark mode toggle. A top bar leaves the full width for the pipeline's six columns.
+- The dark mode toggle is an icon button in Sea Mist, white on hover: a moon in light mode and a sun in dark mode. Its name for screen readers is always "Dark mode", and it reports whether dark mode is on with `aria-pressed`. A tooltip says "Switch to dark mode" or "Switch to light mode". The whole page changes at once, without a reload, and keeps its place, its open dialog and its typing.
 - Below it is the page heading, with the page's main action on the right, such as "New deal".
 - Pages fill the window from 1280 to 1920 pixels wide, with 32 pixels of padding on each side. At 1280 pixels, the six pipeline columns are each about 190 pixels wide, with no sideways scrolling.
 - Adding and editing happen in a dialog over the page, so the table or record stays in view behind it.
@@ -245,9 +252,9 @@ The dashboard shows how sales are going at a glance, and what needs doing next. 
 
 The arrangement, as in mockup B:
 
-- **The Midnight panel**, full width, with rounded corners. It holds the four headline figures in a row, and under them the revenue chart, also full width. The figures are white, their labels Sea Mist and their notes `#9FB6BD`.
-- **A row of three white panels:** deals won and lost, open pipeline by stage, and the sales funnel.
-- **A row of two white panels:** follow-ups and recent activity.
+- **The Midnight panel**, full width, with rounded corners. It holds the four headline figures in a row, and under them the revenue chart, also full width. The figures are white, their labels Sea Mist and their notes `#9FB6BD`. It stays Midnight in dark mode.
+- **A row of three panels:** deals won and lost, open pipeline by stage, and the sales funnel. Panels are white in light mode and black in dark mode.
+- **A row of two panels:** follow-ups and recent activity.
 
 At 1920 pixels the arrangement stays the same, and the panels and charts grow wider.
 
@@ -311,8 +318,8 @@ The contacts table has a status filter above it: All, Leads, Qualified and Custo
   - the total value;
   - the expected revenue, or "Last 90 days" for Won and Lost.
 - **Won and Lost columns:** with a few thousand deals, most are won or lost, and showing them all would be slow and hard to use. So the Won and Lost columns show deals closed in the last 90 days, say so in their headings, and link to the deals table for the rest. Their totals cover the same 90 days. The four open columns show every open deal.
-- **Column panels:** each column's cards sit on a rounded gray-blue panel, `#E3EAEC`.
-- **Cards:** white, each showing the deal name (up to two lines), the organization, the main contact, the value and the close date.
+- **Column panels:** each column's cards sit on a rounded gray-blue panel, `#E3EAEC` in light mode and `#0A3140` in dark mode.
+- **Cards:** white in light mode and black in dark mode, each showing the deal name (up to two lines), the organization, the main contact, the value and the close date.
   - A late deal's card has a Raspberry "Late" badge, and its close date is in Raspberry text.
   - An open deal's card ends with a thin bar in the stage's color, showing its probability of close.
   - A lost deal's card shows its reason.
@@ -347,7 +354,9 @@ The contacts table has a status filter above it: All, Leads, Qualified and Custo
 
 ### Colors
 
-In the code, colors are named by their role, not by their color: `--surface` for the page, `--panel`, `--ink`, `--ink-muted`, `--inverse` for Midnight surfaces such as the top band, `--accent` for the main button, and so on. The brand's colors appear only where those roles are defined. A dark mode can then change the values without touching the screens.
+In the code, colors are named by their role, not by their color: `--surface` for the page, `--panel`, `--ink`, `--ink-muted`, `--inverse` for Midnight surfaces such as the top band, `--accent` for the main button, and so on. The brand's colors are defined once, in `frontend/src/styles/palette.css`, and the roles in `frontend/src/styles/tokens.css`: first for light mode, then for dark mode, under `data-theme="dark"` on the page's root element. Screens, components and charts use only the roles, so they follow the mode with no colors of their own.
+
+The tables below are light mode. Dark mode is after them.
 
 | Use | Color |
 |---|---|
@@ -390,11 +399,53 @@ On Midnight (the top band, the dashboard's panel and the pipeline's summary):
 | Chart grid lines | `#1D4C5C` |
 | The revenue line | Sea Mist. Won's color is the brand's ink, and Sea Mist is the ink on dark backgrounds |
 
+These Midnight surfaces look the same in both modes.
+
+### Dark mode
+
+Dark mode follows the brand's dark surfaces: a `#04232E` page with black panels and cards. The layout, shapes, fonts and words are the same as in light mode. Sea Mist is the ink, and the bright colors are lightened for small text instead of darkened.
+
+| Use | Color |
+|---|---|
+| Page background | `#04232E` |
+| Panels, cards, dialogs and messages | Black `#000000`, with the same rounding and no outline |
+| Menus, pickers and chart tooltips | Midnight `#073B4C`, so they stand out from the black panels and cards they open over. White in light mode, like panels |
+| Pipeline column panels | `#0A3140` |
+| Field borders and table lines | `#2A5666` |
+| Text | Sea Mist `#CDD8DB` (14.4 to 1 on black, 11.2 on the page) |
+| Muted text | `#9FB6BD` (9.9 to 1 on black, 7.7 on the page, 6.5 on column panels) |
+| Links | Light Cerulean `#5CB8D9` (9.3 to 1 on black) |
+| Main button | Sea Green `#06D6A0`, Midnight text, as in light mode |
+| Other buttons | Midnight `#073B4C`, Sea Mist text (8.3 to 1) |
+| Delete button | `#CD123F`, white text (5.6 to 1), as in light mode |
+| Keyboard focus ring | Light Cerulean `#5CB8D9`, 2 px, offset 2 px (at least 5.3 to 1 on every dark surface, Midnight included) |
+| Late, overdue | Light Raspberry `#F7849F` for text, Raspberry for dots |
+| Upcoming | Light Cerulean `#5CB8D9` |
+| Behind an open dialog | Black at 60% |
+| Midnight surfaces | Midnight `#073B4C`, with the same text colors as in light mode. A little lighter than the page, so they still stand out |
+
+Stages and statuses in dark mode. Badges use a dark tint of the color with a light shade of it for the text. Won, the brand's ink, becomes Sea Mist, as the revenue line already is.
+
+| Meaning | Solid color (dots, chart marks, large figures) | Badge: tint and text |
+|---|---|---|
+| New | Sea Green `#06D6A0` | `#04342A`, text `#5BE4BF` |
+| Qualified | Marigold `#FFC145` | `#3A2C08`, text `#FFD47A` |
+| Proposal | Coral `#F78C6B` | `#3D1F14`, text `#F9A98F` |
+| Negotiation | Cerulean `#118AB2` | `#082F3D`, text `#5CB8D9` |
+| Won | Sea Mist `#CDD8DB` | Sea Mist, Midnight text |
+| Lost | Raspberry `#EF476F` | `#3F0F1C`, text `#F7849F` |
+| Lead, Qualified (contact), Customer | As in light mode: Coral, Marigold and Sea Green | As Proposal, Qualified and New |
+
+Every text color in these two tables passes 4.5 to 1 on black, on the page, on the column panels, on Midnight and on its own tint. The lowest is light Raspberry on Midnight, at 5.0 to 1.
+
+Everything else follows the mode too: the charts, the dialogs, the Move menu and the pickers, the messages, the server banner, the stage bar and the timeline. The fonts are unchanged.
+
 ### Charts
 
 - The brand's colors fail some standard chart checks. Marigold and Coral are close to each other, and Sea Green, Marigold and Coral are faint on white. So every chart names its stages or series in text: direct labels, a legend, or a table beside it. Color is never the only way to tell them apart.
 - Parts of a split bar, and bars side by side, have 2 pixels of space between them.
 - Bars have rounded ends of 4 pixels at the value end only.
+- Charts take their colors from the roles, so they change with the mode at once. On dark panels, axis labels are `#9FB6BD` and grid lines `#1D4C5C`, as on Midnight, and Won's bars and marks are Sea Mist.
 
 ### Rules from the brand
 
@@ -411,7 +462,8 @@ On Midnight (the top band, the dashboard's panel and the pipeline's summary):
 
 ## 6. Keyboard and accessibility
 
-- Every action can be reached with Tab and done with Enter or Space. The focus ring is always visible.
+- Every action can be reached with Tab and done with Enter or Space. The focus ring is always visible, in both modes.
+- The dark mode toggle is a button like any other: Tab reaches it, Enter or Space switches the mode, and focus stays on it.
 - Dialogs keep focus inside them while open. Escape closes them, and focus goes back to the button that opened them.
 - Table headings are buttons that sort with Enter, and they announce the sort order (`aria-sort`).
 - **Pipeline, by keyboard:**
@@ -457,7 +509,7 @@ Code is grouped by area of the product. Code that any area can use sits at the t
 
 ### Built to grow
 
-Accountable will gain dark mode, sign-in and teammates, Supabase and Render, and new areas such as products, quotes, invoices and bills, often built by several people or agents at once. These rules keep those changes as additions rather than rewrites:
+Accountable will gain sign-in and teammates, Supabase and Render, and new areas such as products, quotes, invoices and bills, often built by several people or agents at once. These rules keep those changes as additions rather than rewrites:
 
 - **Areas:**
   - A new area gets its own folders, next to `crm/`.
@@ -470,7 +522,7 @@ Accountable will gain dark mode, sign-in and teammates, Supabase and Render, and
   - Constraints are named by one naming rule, so migrations work the same on Postgres.
   - Times are stored in UTC and shown in the computer's time zone. Dates such as close dates and follow-up dates are plain dates.
 - **Routes:** every route gets its database connection from one FastAPI dependency. Sign-in will add "the current user" the same way, in one place.
-- **Colors** are named by role (section 5).
+- **Colors** are named by role (section 5). Each mode sets every role, so a new screen gets both modes for free.
 - **Sections:** the top bar, the routes and the layout test all read one list of sections, so a new section is one entry.
 - **Ports:** the dev and test ports come from settings, with the defaults below, so two copies of the repo can run their tests at once.
 
@@ -566,6 +618,7 @@ The tests also use a large data set, 3,000 of each kind of record, to check the 
   - The pipeline's Move menu, the lost reason, a refused move going back, and the keyboard announcements.
   - A long pipeline column: its first 25 cards, "Show more", and a card moved below the cards shown staying in sight.
   - The board's order rules for a drop and for the arrow keys.
+  - The dark mode toggle: light by default, switching both ways, its `aria-pressed` state, saving the choice, reading it back, and opening in light mode when local storage can't be read.
 - **Coverage:** the Vitest and pytest tests each cover at least 80% of their code's lines, statements, functions and branches.
 - **pytest (backend):**
   - Adding, editing and deleting each kind of record, and the checks on each field. A deal needs an organization. A contact doesn't, and neither does a deal without a main contact.
@@ -587,7 +640,8 @@ The tests also use a large data set, 3,000 of each kind of record, to check the 
   - Give a lost reason and skip one.
   - Win a deal and see the contact become a customer.
   - Log a follow-up, see it on the dashboard and mark it done.
+  - Switch to dark mode, reload and still see dark mode, then switch back to light mode.
   - Every page at 1280 and 1920 pixels wide, with screenshots saved for checking by eye.
   - No errors in the browser's console on any page.
 
-Passing tests is necessary, but it isn't enough. Before a change is called done, someone uses it end to end in Chrome, the way a salesperson would, checking each screen it touches by eye at 1280 and 1920 pixels wide, with no errors in the browser's console.
+Passing tests is necessary, but it isn't enough. Before a change is called done, someone uses it end to end in Chrome, the way a salesperson would, checking each screen it touches by eye at 1280 and 1920 pixels wide, in light and dark mode, with no errors in the browser's console.

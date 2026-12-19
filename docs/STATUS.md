@@ -1,6 +1,6 @@
 # Status
 
-The MVP is built on the `mvp` branch, one stage at a time. It's built and its tests pass. What's left is the student's own run-through (see "Next").
+The MVP, its harness, the pipeline speed change, the subagents and dark mode are on `main`. The student's own run-through of the MVP is still to do (see "Next").
 
 ## How to run Accountable
 
@@ -235,9 +235,33 @@ The branch was reviewed against `main` with `docs/REVIEW.md`, in three passes: b
 - On the `pipeline-speed` branch (`docs/changes/pipeline-speed/`), merged into `harness`. Each pipeline column shows its first 25 cards, with a "Show 25 more of N" button for the rest. A card moved further down stays in sight. Pipeline now opens in about 290 ms locally, down from about 680 ms, the same as the other pages. The speed test's limit is unchanged.
 - Building each Move menu only when it's opened was tried and dropped: it would have stopped Enter on the menu button from focusing the first item, and it wasn't needed.
 
+## Dark mode: done, merged into `main`
+
+On the `dark-mode` branch (`docs/changes/dark-mode/`), merged into `main` after the subagents and the CI change. `npm run check` passes in full: 297 Vitest tests, 154 pytest tests and 63 Playwright tests.
+
+- **Colors:** `palette.css` has the dark palette, and `tokens.css` sets every role again under `:root[data-theme='dark']`, with `color-scheme: dark` for date fields and scrollbars. The light block is unchanged. `styles/contrast.test.ts` reads both files, works out each role in each mode, and checks spec section 5's pairs: every text color at 4.5 to 1 on black, the page, the column panels, Midnight and its own tint, and the focus ring at 3 to 1. It also pins all 84 light role values.
+- **Switching:** `lib/theme.ts` reads and saves the choice under `accountable.theme` (light if local storage fails), sets `data-theme` on the root element, and offers `useTheme()`. A few lines in `index.html` apply the saved mode before the page first draws. `ThemeToggle` (moon/sun, named "Dark mode", `aria-pressed`, a "Switch to…" tooltip) sits after today's date in the top band.
+- **Everything follows:** the two Recharts charts call `useTheme()` so they redraw with the new colors. Sonner's messages take `--panel`, `--line` and `--ink`, so in light mode their text is now Midnight rather than Sonner's near-black.
+- **Found by checking every screen in dark mode:** the Move menu, the record picker and the won and lost chart's tooltip were black over black cards and panels, so their edges disappeared. They now use a new role, `--panel-raised`: white in light mode, Midnight in dark. The spec's dark mode table now lists it. The picker's search field had no background of its own and now has a transparent one.
+- **Light mode unchanged:** every `layout.spec.ts` screenshot was compared pixel by pixel with one taken before the change. Below the top band they're identical, apart from the current time in the "When it happened" field.
+- **Proof:** `e2e/theme.spec.ts` checks the default, the switch, the reload (and that `data-theme` is already set when the HTML is parsed, which fails without the script in `index.html`), another section, a dialog, the chart's Won bars, and switching back. It saves the four screenshots that are in `docs/changes/dark-mode/`.
+- **Open question:** dialogs are black, as the spec says. Over a black panel under the backdrop they stand out less than in light mode.
+- **Review against `main`:** no Important findings in any of the four passes, and no security findings. Five nits, none fixed yet:
+  - Messages in light mode now have Midnight text. The intent says light mode stays as it was, and the spec doesn't record the change.
+  - `HeadlinePanel.tsx` calls `useTheme()` for nothing, since its Midnight colors are the same in both modes.
+  - `ThemeToggle` has a `data-icon` attribute only for its unit test.
+  - `e2e/theme.spec.ts` matches the Won bar's color exactly as `palette.css` spells it.
+  - Another open tab doesn't follow a switch until it reloads. The spec doesn't ask for this.
+- **Caught by CI:** every Vitest test failed on CI, which runs Node 26, while all passed locally on Node 24. From Node 25, Node's own `localStorage` is on by default, and without `--localstorage-file` it's undefined. It hid jsdom's, so `localStorage.clear()` in `src/test/setup.ts` threw after every test. `vite.config.ts` now starts the test workers with `--no-experimental-webstorage`. All 297 tests pass on Node 24 and Node 26, and `npm run check` passes in full.
+- **Caught by CI, second run:** "a card dropped higher or lower in its own column stays there after a refresh" timed out waiting for its second move. This was a flaw in the test, not in the app. The CI trace showed the second drag pressing down 245 ms after the first drop, while dnd-kit's dragged copy was still gliding into place over the card. The copy can't be dragged, so nothing moved. The `drag` helper in `e2e/helpers.ts` waited a fixed 100 ms, and now also waits until the copy is gone. Pressing down while the copy covers the card failed every time locally, and the fixed helper passed every time with the CPU 4× slower. `npm run check` passes in full.
+- **Harness improved (`docs/IMPROVE.md`):**
+  - Seen twice: behavior that changed during a build, recorded in `docs/STATUS.md` but not in the spec (in the MVP's review, items 5, 6 and 9, and the message colors here). `AGENTS.md` now says to ask the person first and to write the decision into the spec. `docs/REVIEW.md` now checks the change against its `intent.md` constraints.
+  - Seen twice in this change: tests tied to how the code is written instead of what a person sees. It's suggested to the student as a `docs/STANDARDS.md` change.
+  - `AGENTS.md` now asks `docs/STATUS.md` to record what the checks caught and what the person corrected, so the next round has more to go on. Neither was recorded for this change.
+
 ## Subagents: done
 
-- On the `subagents` branch. Two project subagents in `.claude/agents/`, both on Sonnet. Ask for them by name, such as "use the reviewer on this branch".
+- On the `subagents` branch, merged into `main`. Two project subagents in `.claude/agents/`, both on Sonnet. Ask for them by name, such as "use the reviewer on this branch".
 - **`reviewer.md`:** reviews the branch against `main` with `docs/REVIEW.md`, one pass at a time, and reports Important findings, other findings (bugs, security, spec and plan, standards), at most five nits, and what it couldn't check. Its tools are Read, Grep, Glob and Bash. Bash can't be limited to some commands in an agent's tool list, so the agent has its own `PreToolUse` hook, `.claude/hooks/readonly-bash.mjs`. The hook splits a command at `&&`, `||`, `;`, `|` and new lines, and allows it only if every part starts with a command that reads (`git` with a subcommand that reads, such as diff, log, show, status or merge-base; `git branch` only to list; `grep`, `rg`, `cat`, `head`, `tail`, `ls`, `find` and a few more). It denies a `>` into a file, a command inside another (`$(...)` or backticks), and options that write or run a program, such as `git diff --output`, `find -delete` or `-exec`, `rg --pre` and `sort -o`. Tested with 37 commands: 14 that read were allowed, and 23 that write or run something else were denied, such as `git checkout`, `git branch new-thing`, `git stash`, `rm`, `echo > file`, `npm test` and `git diff | xargs rm`.
 - **`ui-check.md`:** checks the running app (`npm run dev` first) with the Playwright MCP server. It opens the dashboard, the three tables, the leads filter, one organization, contact and deal, the pipeline and the New deal dialog, at 1280 and 1920 pixels wide. It saves each screenshot as `.playwright-mcp/ui-check/<page>-<width>.png` and reports what's broken (console errors, failed requests, clipped text, sideways scrolling) and what's off-brand, reading fonts and colors with `getComputedStyle`. The brand skill is preloaded. It has no file-writing tools, and of the browser tools, only those that look, click and press keys, with no typing, form filling or dragging. Its instructions say not to save, delete or move anything. A test screenshot with a relative `filename` landed in `.playwright-mcp/ui-check/`, so the path is right.
 

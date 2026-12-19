@@ -10,6 +10,7 @@ Make a separate pass over every change for each of these:
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
 - **Matches spec.md and plan.md:** the change does what `docs/spec.md` and its own `docs/changes/<branch name>/plan.md` say, with nothing missing and nothing extra.
   - Flag any code that `docs/spec.md` doesn't describe: the spec must be updated in the same change, or the code removed.
+  - Check the change against every constraint in its own `intent.md`. Flag any change to existing behavior that the intent rules out, or that `docs/spec.md` doesn't record, even when `docs/STATUS.md` mentions it.
 - **Follows STANDARDS.md:** the change's code and tests follow every guideline in `docs/STANDARDS.md`.
 
 ## Important

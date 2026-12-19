@@ -111,4 +111,7 @@ export async function drag(
   // For 50 ms after a drop, dnd-kit swallows clicks on the page (so the drop doesn't also count as
   // a click). Wait it out, or a click straight after, such as Skip in the lost reason dialog, is lost.
   await page.waitForTimeout(100);
+  // The dragged copy then glides into the card's place for 250 ms, over the card. A drag started
+  // before it's gone would grab the copy, which can't be dragged, and nothing would move.
+  await expect(page.locator('.card--overlay')).toHaveCount(0);
 }
