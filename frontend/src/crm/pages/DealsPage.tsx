@@ -84,14 +84,14 @@ export function dealColumns({
       id: 'probability',
       accessorKey: 'probability',
       header: 'Probability',
-      meta: { numeric: true },
+      meta: { numeric: true, optional: true },
       cell: ({ getValue }) => <span className="num">{formatPercent(getValue<number>())}</span>,
     },
     {
       id: 'expected',
       accessorKey: 'expected_revenue_cents',
       header: 'Expected revenue',
-      meta: { numeric: true },
+      meta: { numeric: true, optional: true },
       cell: ({ getValue }) => <span className="num">{formatMoney(getValue<number>())}</span>,
     },
     {

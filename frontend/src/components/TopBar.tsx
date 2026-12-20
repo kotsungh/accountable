@@ -1,4 +1,5 @@
 import { Link, NavLink } from 'react-router';
+import { CopilotButton } from '../copilot/CopilotButton';
 import { formatDayShort } from '../lib/format';
 import { SearchBox } from '../search/SearchBox';
 import type { Section } from '../sections';
@@ -7,7 +8,7 @@ import { UserMenu } from './UserMenu';
 
 /**
  * The Midnight band across the top of every page: the wordmark and the sections, then on the
- * right the search box, today's date and the signed-in person's initials.
+ * right the search box, today's date, the Copilot button and the signed-in person's initials.
  */
 export function TopBar({ sections, today = new Date() }: { sections: Section[]; today?: Date }) {
   return (
@@ -29,6 +30,7 @@ export function TopBar({ sections, today = new Date() }: { sections: Section[]; 
           <span className="visually-hidden">Today is </span>
           {formatDayShort(today)}
         </span>
+        <CopilotButton />
         <UserMenu />
       </div>
     </header>

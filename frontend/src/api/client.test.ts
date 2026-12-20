@@ -53,6 +53,59 @@ describe('apiRequest', () => {
     await expect(apiRequest('/deals')).rejects.toBeInstanceOf(ServerUnreachableError);
     expect(serverStatus.isReachable()).toBe(false);
   });
+
+  it.each([
+    ['503', 'the gateway answers 503 with HTML', 503, '<html>Service Unavailable</html>'],
+    ['504', 'the gateway times out with no body', 504, ''],
+    ['502', 'a 502 has JSON without a detail', 502, '{"error":"bad gateway"}'],
+  ])('still shows the server banner when %s comes from %s', async (_, _how, status, text) => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(text || null, { status })),
+    );
+    await expect(apiRequest('/copilot/turn')).rejects.toBeInstanceOf(ServerUnreachableError);
+    expect(serverStatus.isReachable()).toBe(false);
+  });
+
+  it.each([502, 503])(
+    "treats a %i with Accountable's own JSON detail as the server's answer",
+    async (status) => {
+      fakeServer({
+        'POST /api/copilot/turn': {
+          status,
+          body: { detail: "The Copilot isn't answering right now. Try again." },
+        },
+      });
+      const error = await apiRequest<never>('/copilot/turn', { method: 'POST', body: {} }).catch(
+        (e: ApiError) => e,
+      );
+      expect(error).toBeInstanceOf(ApiError);
+      expect(error.status).toBe(status);
+      expect(error.message).toBe("The Copilot isn't answering right now. Try again.");
+      expect(serverStatus.isReachable()).toBe(true);
+    },
+  );
+
+  it('lets a stopped request fail without marking the server unreachable', async () => {
+    fakeServer({});
+    const plumbing = vi.mocked(fetch);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL, init: RequestInit = {}) => {
+        if (!String(input).endsWith('/copilot/turn')) return plumbing(input, init);
+        return new Promise<Response>((_resolve, reject) => {
+          const aborted = () => reject(new DOMException('Aborted', 'AbortError'));
+          if (init.signal?.aborted) aborted();
+          init.signal?.addEventListener('abort', aborted);
+        });
+      }),
+    );
+    const stop = new AbortController();
+    const request = apiRequest('/copilot/turn', { method: 'POST', body: {}, signal: stop.signal });
+    stop.abort();
+    await expect(request).rejects.toMatchObject({ name: 'AbortError' });
+    expect(serverStatus.isReachable()).toBe(true);
+  });
 });
 
 describe('serverStatus', () => {

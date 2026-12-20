@@ -119,6 +119,28 @@ describe('the band', () => {
   });
 });
 
+/** The Copilot's panel: the person's messages on their tint, and text on the card of changes. */
+const COPILOT_TEXT: [string, string][] = [
+  ['--copilot-question-ink', '--copilot-question'],
+  ['--ink', '--copilot-card'],
+  ['--ink-muted', '--copilot-card'],
+  ['--link', '--copilot-card'],
+  ['--late-ink', '--copilot-card'],
+  ['--done-ink', '--copilot-card'],
+];
+
+describe("the Copilot's panel", () => {
+  it.each(COPILOT_TEXT)('%s passes 4.5 to 1 on %s, in both modes', (ink, fill) => {
+    expect(contrast(ink, fill, 'light')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(ink, fill, 'dark')).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('shows the focus ring at 3 to 1 on the card of changes, in both modes', () => {
+    expect(contrast('--focus', '--copilot-card', 'light')).toBeGreaterThanOrEqual(3);
+    expect(contrast('--focus', '--copilot-card', 'dark')).toBeGreaterThanOrEqual(3);
+  });
+});
+
 describe('dark mode colors', () => {
   it.each(TEXT_ROLES.flatMap((ink) => DARK_SURFACES.map((surface) => [ink, surface])))(
     '%s passes 4.5 to 1 on %s',
@@ -176,6 +198,9 @@ describe('light mode colors', () => {
         "--button": "#ffffff",
         "--button-hover": "#f0f4f5",
         "--chart-grid": "#d5dfe2",
+        "--copilot-card": "#f0f4f5",
+        "--copilot-question": "#d7f8f0",
+        "--copilot-question-ink": "#073b4c",
         "--danger": "#cd123f",
         "--danger-hover": "#b00f36",
         "--done-ink": "#037d5d",

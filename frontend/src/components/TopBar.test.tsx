@@ -1,11 +1,17 @@
 import { screen, within } from '@testing-library/react';
+import { CopilotProvider } from '../copilot/CopilotProvider';
 import { sections } from '../sections';
 import { fakeServer, renderWithApp } from '../test/render';
 import { TopBar } from './TopBar';
 
 function renderAt(path: string) {
   fakeServer({});
-  renderWithApp(<TopBar sections={sections} today={new Date(2026, 11, 16)} />, { route: path });
+  renderWithApp(
+    <CopilotProvider>
+      <TopBar sections={sections} today={new Date(2026, 11, 16)} />
+    </CopilotProvider>,
+    { route: path },
+  );
   return within(screen.getByRole('navigation', { name: 'Sections' }));
 }
 
@@ -36,7 +42,7 @@ describe('TopBar', () => {
     expect(screen.getByRole('banner')).toHaveTextContent('Wed, Dec 16, 2026');
   });
 
-  it("has the search box, today's date and the initials, in that order", async () => {
+  it("has the search box, today's date, the Copilot button and the initials, in that order", async () => {
     renderAt('/');
     const band = within(screen.getByRole('banner'));
     const initials = await band.findByRole('button', { name: 'Account menu, Alex Tester' });
@@ -44,8 +50,10 @@ describe('TopBar', () => {
     const date = band.getByText('Wed, Dec 16, 2026');
     const follows = (a: Node, b: Node) =>
       Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const copilot = band.getByRole('button', { name: 'Copilot' });
     expect(follows(search, date)).toBe(true);
-    expect(follows(date, initials)).toBe(true);
+    expect(follows(date, copilot)).toBe(true);
+    expect(follows(copilot, initials)).toBe(true);
     expect(initials).toHaveTextContent('AT');
     expect(initials).toHaveAttribute('title', 'Alex Tester');
   });

@@ -58,7 +58,12 @@ export const serverStatus = {
   },
 };
 
-type Options = { method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'; body?: unknown };
+type Options = {
+  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+  body?: unknown;
+  /** Stops the request. It then fails with the browser's AbortError, and the server isn't marked unreachable. */
+  signal?: AbortSignal;
+};
 
 /** The browser's time zone, such as "Europe/Paris". */
 export function timeZone(): string {
@@ -75,7 +80,7 @@ async function requestHeaders(body: unknown): Promise<Record<string, string>> {
 
 export async function apiRequest<T>(
   path: string,
-  { method = 'GET', body }: Options = {},
+  { method = 'GET', body, signal }: Options = {},
 ): Promise<T> {
   let response: Response;
   try {
@@ -83,15 +88,17 @@ export async function apiRequest<T>(
       method,
       headers: await requestHeaders(body),
       body: body === undefined ? undefined : JSON.stringify(body),
+      signal,
     });
-  } catch {
+  } catch (error) {
+    if (signal?.aborted) throw error;
     setReachable(false);
     throw new ServerUnreachableError();
   }
 
   const text = await response.text();
-  // The dev server's proxy answers 500 with no body, or 502 to 504, when the backend is down.
-  if ((response.status === 500 && !text) || [502, 503, 504].includes(response.status)) {
+  const data = text ? safeJson(text) : null;
+  if (isUnreachable(response.status, text, data)) {
     setReachable(false);
     throw new ServerUnreachableError();
   }
@@ -102,7 +109,6 @@ export async function apiRequest<T>(
     throw new ApiError(401, SESSION_ENDED);
   }
 
-  const data = text ? safeJson(text) : null;
   if (!response.ok) {
     const detail =
       data && typeof data === 'object'
@@ -113,6 +119,24 @@ export async function apiRequest<T>(
     throw new ApiError(response.status, message, detail.errors ?? {});
   }
   return data as T;
+}
+
+/**
+ * The dev server's proxy answers 500 with no body, or 502 to 504, when the backend is down, and
+ * so does Render. A 502 to 504 with Accountable's own JSON `detail` is the server's answer, such
+ * as the Copilot saying OpenRouter isn't answering.
+ */
+function isUnreachable(status: number, text: string, data: unknown): boolean {
+  if (status === 500) return !text;
+  return [502, 503, 504].includes(status) && !hasDetail(data);
+}
+
+function hasDetail(data: unknown): boolean {
+  return (
+    typeof data === 'object' &&
+    data !== null &&
+    typeof (data as { detail?: unknown }).detail === 'string'
+  );
 }
 
 function safeJson(text: string): unknown {

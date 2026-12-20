@@ -98,16 +98,28 @@ def token_claims(request: Request) -> dict[str, Any]:
     return check_token(_bearer_token(request))
 
 
-def current_person(
-    claims: Annotated[dict[str, Any], Depends(token_claims)], conn: Conn
-) -> users.Person:
+Claims = Annotated[dict[str, Any], Depends(token_claims)]
+
+
+def name_in(claims: dict[str, Any]) -> str:
+    """The person's name, from the token alone."""
+    metadata = claims.get("user_metadata") or {}
+    display_name = metadata.get("display_name") if isinstance(metadata, dict) else None
+    return users.name_from(str(claims.get("email") or ""), display_name)
+
+
+def current_person(claims: Claims, conn: Conn) -> users.Person:
     """The signed-in person, added to the users table or brought up to date from the token."""
     email = str(claims.get("email") or "")
-    metadata = claims.get("user_metadata") or {}
-    name = users.name_from(
-        email, metadata.get("display_name") if isinstance(metadata, dict) else None
-    )
-    return users.remember(conn, str(claims["sub"]), email, name)
+    return users.remember(conn, str(claims["sub"]), email, name_in(claims))
+
+
+def signed_in_name(claims: Claims) -> str:
+    """The signed-in person's name, for routes that don't open a database connection."""
+    return name_in(claims)
+
+
+SignedInName = Annotated[str, Depends(signed_in_name)]
 
 
 CurrentPerson = Annotated[users.Person, Depends(current_person)]

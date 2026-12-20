@@ -390,9 +390,16 @@
 
 .summary-band__keys {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 12px;
+  gap: 4px 12px;
   font-size: var(--text-label);
+}
+
+/* With the Copilot's panel open, the stage split sits under the figures, so its keys fit. */
+.workspace--copilot .summary-band {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
 }
 
 .summary-band__keys li {
@@ -408,11 +415,19 @@
 }
 
 /* The board */
+/* Columns keep at least 190 px. They fit from 1280 px wide, and the board scrolls sideways when
+   the Copilot's panel takes the room. */
 .board {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(190px, 1fr));
   gap: 12px;
   align-items: start;
+}
+
+.workspace--copilot .board {
+  overflow-x: auto;
+  padding: 4px 4px 12px;
+  margin: -4px -4px 0;
 }
 
 .column {

@@ -1,0 +1,299 @@
+/* The Copilot: its button in the top band, and its panel beside the page. Colors by role only. */
+
+.copilot-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--inverse-label);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.copilot-button:hover {
+  color: var(--inverse-ink);
+}
+
+.copilot-button--open {
+  background: var(--inverse-pill);
+  color: var(--inverse-ink);
+  font-weight: 600;
+}
+
+/* The panel: under the band, the full height of the window, with 16 px around it */
+.copilot {
+  position: sticky;
+  top: var(--space-4);
+  height: calc(100vh - 64px - 2 * var(--space-4));
+  margin: var(--space-4) var(--space-4) var(--space-4) 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
+}
+
+.copilot__header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-3) var(--space-3) var(--space-5);
+}
+
+.copilot__title {
+  flex: 1;
+  min-width: 0;
+}
+
+.copilot__title h2 {
+  font-size: var(--text-panel);
+  font-weight: 600;
+}
+
+.copilot__model {
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+
+.copilot__body {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-5) var(--space-4);
+}
+
+.copilot__working {
+  font-size: var(--text-small);
+  color: var(--ink-muted);
+}
+
+/* Before the first question */
+.copilot-welcome {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+}
+
+.copilot-welcome__line {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  line-height: 1.25;
+  color: var(--ink-muted);
+}
+
+.copilot-welcome__examples {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.copilot-example {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--copilot-card);
+  color: var(--ink);
+  text-align: left;
+}
+
+.copilot-example:hover:not(:disabled) {
+  background: var(--neutral-tint);
+}
+
+.copilot-example:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.copilot-example svg {
+  flex: none;
+  color: var(--ink-muted);
+}
+
+.copilot-welcome__note {
+  font-size: var(--text-label);
+  color: var(--ink-muted);
+}
+
+/* The conversation */
+.copilot-entry--question {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: 8px 12px;
+  border-radius: var(--radius-card);
+  background: var(--copilot-question);
+  color: var(--copilot-question-ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.copilot-entry--answer {
+  font-size: var(--text-body);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.answer-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.answer-text ul {
+  list-style: disc;
+  padding-left: 20px;
+}
+
+.answer-text ol {
+  list-style: decimal;
+  padding-left: 22px;
+}
+
+.answer-text strong {
+  font-weight: 600;
+}
+
+.copilot-entry--tool {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: var(--text-small);
+  color: var(--ink-muted);
+}
+
+.copilot-entry--tool svg {
+  flex: none;
+  margin-top: 3px;
+}
+
+.copilot-entry--error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  color: var(--late-ink);
+}
+
+.copilot-entry--error svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--late);
+}
+
+.copilot-spin {
+  animation: copilot-spin 1s linear infinite;
+}
+
+@keyframes copilot-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copilot-spin {
+    animation: none;
+  }
+}
+
+/* The card listing changes, on the page's background color */
+.changes-card {
+  padding: var(--space-3) 14px;
+  border-radius: var(--radius-card);
+  background: var(--copilot-card);
+}
+
+.changes-card__heading {
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+.changes-card__lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.changes-card__lines li {
+  display: flex;
+  gap: 6px;
+}
+
+.changes-card__mark {
+  flex: none;
+  margin-top: 3px;
+}
+
+.changes-card__mark--made {
+  color: var(--done-ink);
+}
+
+.changes-card__mark--refused {
+  color: var(--late-ink);
+}
+
+.changes-card__mark--not-made {
+  color: var(--ink-muted);
+}
+
+.changes-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.changes-card__result {
+  margin-top: var(--space-3);
+  font-size: var(--text-small);
+  color: var(--ink-muted);
+}
+
+/* The box */
+.copilot-ask {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+.copilot-ask__box {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  /* Grows with the question to 6 lines, then scrolls. */
+  field-sizing: content;
+  max-height: calc(6 * 1.45em + 18px);
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--panel);
+  color: var(--ink);
+  line-height: 1.45;
+  resize: none;
+  overflow-y: auto;
+}
+
+.copilot-ask__box::placeholder {
+  color: var(--ink-muted);
+}
+
+.copilot-ask .button {
+  height: 40px;
+}

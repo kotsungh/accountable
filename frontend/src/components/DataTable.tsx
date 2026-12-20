@@ -22,6 +22,8 @@ export type ColumnLayout = {
   /** The cell that holds the record's name, which opens its page. */
   isName?: boolean;
   width?: string;
+  /** A column the table can do without when it's narrow, such as beside the Copilot's panel. */
+  optional?: boolean;
 };
 
 function layoutOf<Row>(column: Column<Row, unknown>): ColumnLayout {
@@ -198,7 +200,7 @@ function HeaderCell<Row>({ header }: { header: Header<Row, unknown> }) {
   return (
     <th
       aria-sort={ariaSortOf(column)}
-      className={layout.numeric ? 'is-numeric' : undefined}
+      className={cellClass(layout, false)}
       style={{ width: layout.width }}
     >
       {column.getCanSort() ? (
@@ -213,8 +215,12 @@ function HeaderCell<Row>({ header }: { header: Header<Row, unknown> }) {
   );
 }
 
-function cellClass(layout: ColumnLayout): string | undefined {
-  const classes = [layout.numeric && 'is-numeric', layout.isName && 'is-name'].filter(Boolean);
+function cellClass(layout: ColumnLayout, isBody = true): string | undefined {
+  const classes = [
+    layout.numeric && 'is-numeric',
+    isBody && layout.isName && 'is-name',
+    layout.optional && 'is-optional',
+  ].filter(Boolean);
   return classes.join(' ') || undefined;
 }
 

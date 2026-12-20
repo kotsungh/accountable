@@ -103,6 +103,7 @@ export function ContactsPage() {
         id: 'phone',
         accessorFn: (c) => c.phone ?? '',
         header: 'Phone',
+        meta: { optional: true },
         cell: ({ getValue }) => <span className="nowrap">{getValue<string>()}</span>,
       },
       {

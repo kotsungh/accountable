@@ -78,6 +78,11 @@
   --stage-lost-tint: var(--palette-raspberry-tint);
   --stage-lost-ink: var(--palette-raspberry-ink);
 
+  /* The Copilot's panel: the person's messages, and the card listing changes */
+  --copilot-question: var(--palette-sea-green-tint);
+  --copilot-question-ink: var(--palette-midnight);
+  --copilot-card: var(--palette-page);
+
   /* Chart series on light panels */
   --series-won: var(--palette-midnight);
   --series-lost: var(--palette-raspberry);
@@ -166,6 +171,11 @@
   --stage-won-ink: var(--palette-midnight);
   --stage-lost-tint: var(--palette-raspberry-deep-tint);
   --stage-lost-ink: var(--palette-raspberry-light);
+
+  /* The Copilot's panel */
+  --copilot-question: var(--palette-sea-green-deep-tint);
+  --copilot-question-ink: var(--palette-sea-mist);
+  --copilot-card: var(--palette-deep-page);
 
   /* Chart series on dark panels */
   --series-won: var(--palette-sea-mist);

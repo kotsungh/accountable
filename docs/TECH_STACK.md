@@ -7,11 +7,11 @@ The frontend gets its data from the backend's JSON API. The backend keeps the da
 
 Prefer popular, well-supported libraries to custom code, such as for the data tables, the charts and the drag-and-drop pipeline. Don't hand-roll what a mature library does well.
 
-Supabase provides sign-in (Supabase Auth, through `@supabase/auth-js` in the browser) and the database. The backend checks each token itself with PyJWT. The settings are `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`, kept out of git (see `.env.example`). The app runs on Render's free plan as one web service, described in `render.yaml`: FastAPI serves the built frontend and the API.
+Supabase provides sign-in (Supabase Auth, through `@supabase/auth-js` in the browser) and the database. The backend checks each token itself with PyJWT. The Copilot's model comes from OpenRouter, whose chat completions API the backend reaches with Python's own `urllib.request`: the key stays on the server, and the browser runs the Copilot's tools through the same API as the pages. The five settings are `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` (`openrouter/free` when it isn't set), kept out of git (see `.env.example`). The app runs on Render's free plan as one web service, described in `render.yaml`: FastAPI serves the built frontend and the API.
 
 Accountable supports the current version of Google Chrome. Other browsers come later.
 
-Setup is installing Node.js (24 or later) and uv once. The first `npm run dev` installs the app's packages itself. The app needs an internet connection, for Supabase. `npm run dev:test` and the tests don't: they use the backend's own test sign-in. The fonts come with the app from the `@fontsource` npm packages, not from Google's servers.
+Setup is installing Node.js (24 or later) and uv once. The first `npm run dev` installs the app's packages itself. The app needs an internet connection, for Supabase and the Copilot's model. `npm run dev:test` and the tests don't: they use the backend's own test sign-in and test Copilot. The fonts come with the app from the `@fontsource` npm packages, not from Google's servers.
 
 Commands are npm scripts in a `package.json` at the repo root, with `frontend/` as an npm workspace, so they work the same on Mac, Linux and Windows:
 

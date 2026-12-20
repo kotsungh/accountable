@@ -39,6 +39,8 @@ It works like every table ([layout.md](layout.md), Tables).
 |---|---|---|
 | Contacts | Name, Organization, Job title, Email, Phone, Status | Name, organization, job title, email, phone |
 
+While the Copilot's panel is open, the table leaves out Phone, so it fits beside the panel. The contact's page shows it, and search still covers it ([layout.md](layout.md), Layout).
+
 The contacts table has a status filter above it: All, Leads, Qualified and Customers, each with its count. The filter is kept in the address, so `/contacts?status=lead` opens with Leads chosen.
 
 ### Contact page

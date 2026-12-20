@@ -86,6 +86,8 @@ It works like every table ([layout.md](layout.md), Tables).
 
 On the deals table, a late deal's close date shows a "Late" badge.
 
+While the Copilot's panel is open, the table leaves out Probability and Expected revenue, so it fits beside the panel. Both follow from the stage and value, and the deal's page shows them ([layout.md](layout.md), Layout).
+
 ### Deal page
 
 - The header holds the name, stage badge, a "Late" badge when it's late, and the organization and main contact as links, with Edit and Delete buttons.

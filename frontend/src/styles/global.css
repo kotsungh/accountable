@@ -121,3 +121,15 @@ a:hover {
 #page-heading:focus {
   outline: none;
 }
+
+/* The page, with the Copilot's panel beside it while it's open. The page narrows to fit. */
+.workspace--copilot {
+  display: grid;
+  /* 400 px for the panel, and 16 px of space on its right */
+  grid-template-columns: minmax(0, 1fr) 416px;
+  align-items: start;
+}
+
+.workspace--copilot .page {
+  padding-right: var(--space-4);
+}

@@ -14,8 +14,15 @@ if (!process.env.TEST_WORKER_INDEX) {
 }
 
 // The servers get this process's environment. Without the team's settings, nothing the tests
-// start can reach Supabase: the backend signs people in itself (the test sign-in).
-for (const name of ['DATABASE_URL', 'SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY']) {
+// start can reach Supabase or OpenRouter: the backend signs people in itself (the test sign-in),
+// and the test Copilot stands in for the model.
+for (const name of [
+  'DATABASE_URL',
+  'SUPABASE_URL',
+  'SUPABASE_PUBLISHABLE_KEY',
+  'OPENROUTER_API_KEY',
+  'OPENROUTER_MODEL',
+]) {
   delete process.env[name];
 }
 

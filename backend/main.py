@@ -9,10 +9,11 @@ ACCOUNTABLE_TEST_SIGN_IN=1. Once `npm run build` has run, it serves the built fr
 
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.responses import FileResponse
 
 from backend import auth, clock, db, errors, settings, test_sign_in
+from backend.copilot import router as copilot
 from backend.crm import router as crm
 
 API_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"]
@@ -30,6 +31,8 @@ def _include_api(app: FastAPI) -> None:
     # Each area's routes, all signed in. A new area adds its router here.
     app.include_router(crm.router, prefix="/api", dependencies=auth.SIGNED_IN)
     app.include_router(auth.router, prefix="/api", dependencies=auth.SIGNED_IN)
+    # The Copilot checks the token but opens no database connection.
+    app.include_router(copilot.router, prefix="/api", dependencies=[Depends(auth.token_claims)])
 
     if settings.test_mode():
         from backend import testing

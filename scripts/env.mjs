@@ -7,8 +7,14 @@ import { fileURLToPath } from 'node:url';
 
 export const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-/** The settings that reach the team's data and accounts. The tests remove all three. */
-export const TEAM_SETTINGS = ['DATABASE_URL', 'SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY'];
+/** The settings that reach the team's data, accounts and model. The tests remove all five. */
+export const TEAM_SETTINGS = [
+  'DATABASE_URL',
+  'SUPABASE_URL',
+  'SUPABASE_PUBLISHABLE_KEY',
+  'OPENROUTER_API_KEY',
+  'OPENROUTER_MODEL',
+];
 
 /** Adds the settings in .env to this process's environment. A setting already set wins. */
 export function loadEnvFile() {

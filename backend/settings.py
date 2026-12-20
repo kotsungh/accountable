@@ -9,6 +9,8 @@ DEFAULT_DATABASE_URL = "sqlite:///data/accountable.db"
 DEFAULT_API_PORT = 8000
 DEFAULT_WEB_PORT = 5173
 DEFAULT_FRONTEND_DIST = ROOT / "frontend" / "dist"
+# OpenRouter's router across its free models.
+DEFAULT_OPENROUTER_MODEL = "openrouter/free"
 
 # Supabase gives a postgresql:// address. SQLAlchemy reads that as psycopg2, so it's told psycopg.
 _POSTGRES_PREFIXES = ("postgresql://", "postgres://")
@@ -73,6 +75,16 @@ def supabase_url() -> str:
 
 def supabase_publishable_key() -> str:
     return os.environ.get("SUPABASE_PUBLISHABLE_KEY", "").strip()
+
+
+def openrouter_api_key() -> str:
+    """The OpenRouter key for the Copilot's model, or "" when it isn't set."""
+    return os.environ.get("OPENROUTER_API_KEY", "").strip()
+
+
+def openrouter_model() -> str:
+    """The Copilot's model, by its OpenRouter name."""
+    return os.environ.get("OPENROUTER_MODEL", "").strip() or DEFAULT_OPENROUTER_MODEL
 
 
 def frontend_dist() -> Path:

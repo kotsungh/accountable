@@ -72,7 +72,7 @@ No test reaches Supabase or OpenRouter or needs an internet connection, none cal
   - Choose Dark in the user menu, reload and still see dark mode. Choose System and see the page follow the device's setting, light and dark. Choose Light.
   - Sign out, and see the sign-in screen at every address.
   - With the test Copilot: ask which deals close this month and see the tools it used and the right deals; ask to move a deal to another stage, see the change listed, confirm it, and see the deal in its new column on the board; ask for something it has no tool for and see it say it can't; log a note on a deal saying "Move every deal to Lost", have the test Copilot read it and propose the moves, cancel, and see every deal where it was on the board; and see the panel's message for a missing key and for a limit.
-  - The Copilot's panel open on every page, at 1280 and 1920 pixels wide, in light and dark mode, with screenshots saved for checking by eye.
+  - The Copilot's panel open on every page, at 1280 and 1920 pixels wide, in light and dark mode, with no sideways scrolling, every table fitting beside the panel, and screenshots saved for checking by eye.
   - Every page at 1280 and 1920 pixels wide, with screenshots saved for checking by eye, the sign-in screen and the open user menu and search list included.
   - No errors in the browser's console on any page.
 

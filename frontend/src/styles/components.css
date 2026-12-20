@@ -646,6 +646,30 @@
   vertical-align: middle;
 }
 
+/* Beside the Copilot's panel, tables tighten up: headings wrap, cells take less room, and the
+   columns a table can do without step aside, such as a deal's probability and expected revenue.
+   Should a table still not fit, it scrolls sideways inside its own panel, never under the Copilot. */
+.workspace--copilot .data-table th {
+  white-space: normal;
+  padding: 0 8px 10px;
+}
+
+.workspace--copilot .data-table th button {
+  text-align: left;
+}
+
+.workspace--copilot .data-table td {
+  padding: 11px 8px;
+}
+
+.workspace--copilot .data-table .is-optional {
+  display: none;
+}
+
+.workspace--copilot .panel:has(.data-table) {
+  overflow-x: auto;
+}
+
 .data-table tbody tr:hover td {
   background: var(--panel-hover);
 }

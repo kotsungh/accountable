@@ -1,7 +1,7 @@
 # How Render runs Accountable: one web service on the free plan. FastAPI serves the built
 # frontend and the API from the service's onrender.com address. The migrations run as it starts,
 # and the first start on an empty database loads the sample data.
-# The three settings are entered in Render's dashboard: none of their values is written here.
+# The five settings are entered in Render's dashboard: none of their values is written here.
 services:
   - type: web
     name: accountable
@@ -22,4 +22,8 @@ services:
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: OPENROUTER_MODEL
         sync: false

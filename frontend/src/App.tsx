@@ -4,6 +4,8 @@ import { Toaster } from 'sonner';
 import { RequireSignIn } from './auth/RequireSignIn';
 import { ServerBanner } from './components/ServerBanner';
 import { TopBar } from './components/TopBar';
+import { CopilotPanel } from './copilot/CopilotPanel';
+import { CopilotProvider, useCopilot } from './copilot/CopilotProvider';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { sections } from './sections';
 
@@ -21,9 +23,31 @@ function FocusOnNavigate() {
   return null;
 }
 
+/** The page, with the Copilot's panel beside it while it's open. */
+function Workspace() {
+  const { isOpen } = useCopilot();
+  return (
+    <div className={isOpen ? 'workspace workspace--copilot' : 'workspace'}>
+      <main id="main">
+        <Routes>
+          {sections.map(({ path, page: Page, recordPage: RecordPage }) => [
+            <Route key={path} path={path} element={<Page />} />,
+            RecordPage && (
+              <Route key={`${path}/:id`} path={`${path}/:id`} element={<RecordPage />} />
+            ),
+          ])}
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </main>
+      {isOpen && <CopilotPanel />}
+    </div>
+  );
+}
+
 /**
- * The page frame: the top band, the server banner, the page and the message area, all behind
- * the sign-in screen until there's a session.
+ * The page frame: the top band, the server banner, the page, the Copilot and the message area,
+ * all behind the sign-in screen until there's a session. The Copilot sits inside the sign-in, so
+ * signing out forgets its conversation.
  */
 export function App() {
   return (
@@ -32,20 +56,12 @@ export function App() {
         Skip to the page
       </a>
       <RequireSignIn>
-        <TopBar sections={sections} />
-        <ServerBanner />
-        <main id="main">
-          <Routes>
-            {sections.map(({ path, page: Page, recordPage: RecordPage }) => [
-              <Route key={path} path={path} element={<Page />} />,
-              RecordPage && (
-                <Route key={`${path}/:id`} path={`${path}/:id`} element={<RecordPage />} />
-              ),
-            ])}
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
-        </main>
-        <FocusOnNavigate />
+        <CopilotProvider>
+          <TopBar sections={sections} />
+          <ServerBanner />
+          <Workspace />
+          <FocusOnNavigate />
+        </CopilotProvider>
       </RequireSignIn>
       <Toaster className="toaster" position="bottom-right" duration={4000} />
     </>
