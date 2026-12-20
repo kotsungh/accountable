@@ -69,10 +69,10 @@ describe('the lookups', () => {
     const { requests } = fakeServer({ 'GET /api/deals': { body: deals } });
     const args = { close_from: '2026-12-01', close_to: '2026-12-31' };
     const tool = lookup('find_deals');
-    expect(tool.running(args)).toBe('Finding deals closing Dec 1, 2026 to Dec 31, 2026…');
+    expect(tool.running(args)).toBe('Finding deals closing Dec 1 to Dec 31, 2026…');
     const { result, done } = await tool.run(args);
     expect(requests.map((r) => r.path)).toEqual(['/api/deals']);
-    expect(done).toBe('Found 2 deals closing Dec 1, 2026 to Dec 31, 2026');
+    expect(done).toBe('Found 2 deals closing Dec 1 to Dec 31, 2026');
     expect(result).toMatchObject({
       total: 2,
       records: [

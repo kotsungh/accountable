@@ -111,8 +111,8 @@ describe('runQuestion', () => {
     const conversation = await run(ui);
 
     expect(shown).toEqual([
-      'running: Finding deals closing Dec 1, 2026 to Dec 31, 2026…',
-      'done: Found 2 deals closing Dec 1, 2026 to Dec 31, 2026',
+      'running: Finding deals closing Dec 1 to Dec 31, 2026…',
+      'done: Found 2 deals closing Dec 1 to Dec 31, 2026',
       'running: Reading the pipeline…',
       'done: Read the pipeline: 3 open deals',
       'answer: Two deals close this month.',

@@ -1,6 +1,7 @@
 import {
   dollarsToCents,
   formatDate,
+  formatDateRange,
   formatDue,
   formatMoney,
   formatMoneyShort,
@@ -32,6 +33,11 @@ describe('dates and times', () => {
   it('reads plain dates as local dates', () => {
     expect(formatDate('2027-01-12')).toBe('Jan 12, 2027');
     expect(formatDate('2026-12-31')).toBe('Dec 31, 2026');
+  });
+
+  it('names the year once in a range within one year, and both years across two', () => {
+    expect(formatDateRange('2026-12-01', '2026-12-31')).toBe('Dec 1 to Dec 31, 2026');
+    expect(formatDateRange('2026-12-01', '2027-01-31')).toBe('Dec 1, 2026 to Jan 31, 2027');
   });
 
   it('shows times with AM and PM', () => {

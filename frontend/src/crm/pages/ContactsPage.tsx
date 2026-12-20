@@ -5,6 +5,7 @@ import { Link, useSearchParams } from 'react-router';
 import { Button } from '../../components/Button';
 import { ConfirmDelete } from '../../components/ConfirmDelete';
 import { DataTable } from '../../components/DataTable';
+import { EmailLink } from '../../components/EmailLink';
 import { PageHeader } from '../../components/PageHeader';
 import { Panel } from '../../components/Panel';
 import { useNotify } from '../../lib/notify';
@@ -94,10 +95,7 @@ export function ContactsPage() {
         id: 'email',
         accessorFn: (c) => c.email ?? '',
         header: 'Email',
-        cell: ({ row }) =>
-          row.original.email ? (
-            <a href={`mailto:${row.original.email}`}>{row.original.email}</a>
-          ) : null,
+        cell: ({ row }) => (row.original.email ? <EmailLink email={row.original.email} /> : null),
       },
       {
         id: 'phone',

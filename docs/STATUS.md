@@ -363,11 +363,20 @@ On the `copilot` branch (`docs/changes/copilot/`), built phase by phase from its
 - **Spec:** `docs/specs/pipeline.md` now says the summary band stacks while the panel is open.
 - `npm run build` succeeds.
 
+### Test: ui-check
+
+- **ui-check**, against `npm run dev:test` on ports 8137 and 5197, signed in as Alex Tester, at 1280 and 1920: the Copilot button, the panel's first view, a question with its tool line and answer, the panel beside every section and a deal's page, the pipeline with the panel open and closed, and "New conversation", in light and dark mode. Screenshots are in `.playwright-mcp/ui-check/`. There were no console errors after sign-in and no failed requests. Its rules keep it from typing in the panel or confirming, so the move, the error messages and the fooled note rest on `e2e/copilot.spec.ts`.
+- **Caught by ui-check and fixed.** Each was beside the panel at 1280, which the e2e test's page-level "no sideways scrolling" check doesn't see inside a card:
+  - The dashboard's "Open pipeline by stage" table ran 38 pixels out of its card, under the sales funnel, and the won and lost chart's month labels ran together. Below 1,500 pixels wide, with the panel open, the chart now takes the row's full width and the other two cards sit under it (`crm.css`).
+  - The contacts table was 791 pixels wide in a 757-pixel panel, so its row actions were cut off and it scrolled sideways. Email addresses had nowhere to wrap. The new `components/EmailLink.tsx` lets them wrap after the "@", in the contacts table and in an organization's contacts, and the table now fits.
+  - The tool line read "Dec 1, 2026 to Dec 31, 2026" where the spec says "Dec 1 to Dec 31, 2026". The new `formatDateRange` in `lib/format.ts` names the year once.
+- **Spec:** `docs/specs/layout.md` now covers the dashboard and email addresses beside the panel.
+- **Reported, not changed:** the example questions show only before the first question, which is what the spec says, and "New conversation" leaves focus on its own button, which the spec doesn't decide.
+
 ### Not done
 
 - **The try by hand with the real key and `openrouter/free`** (phase 4, criteria 2 to 5): it needs the person's `OPENROUTER_API_KEY` in `.env`, which only they can put there, and their Supabase sign-in. So how the free model did, and how many requests each question took, isn't recorded yet.
 - **`npm start` against Supabase with the Copilot** (phase 5): needs the person's Supabase settings and sign-in.
-- **ui-check** at Test, against `npm run dev:test`, on the panel's screens.
 
 ## Next
 

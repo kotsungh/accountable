@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router';
 import { Button } from '../../components/Button';
 import { ConfirmDelete } from '../../components/ConfirmDelete';
 import { DataTable } from '../../components/DataTable';
+import { EmailLink } from '../../components/EmailLink';
 import { PageHeader } from '../../components/PageHeader';
 import { Panel } from '../../components/Panel';
 import { formatMoney, websiteHref } from '../../lib/format';
@@ -71,10 +72,7 @@ function Organization({ id }: { id: number }) {
         id: 'email',
         accessorFn: (c) => c.email ?? '',
         header: 'Email',
-        cell: ({ row }) =>
-          row.original.email ? (
-            <a href={`mailto:${row.original.email}`}>{row.original.email}</a>
-          ) : null,
+        cell: ({ row }) => (row.original.email ? <EmailLink email={row.original.email} /> : null),
       },
       { id: 'phone', accessorFn: (c) => c.phone ?? '', header: 'Phone' },
       {

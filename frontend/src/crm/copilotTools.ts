@@ -6,7 +6,13 @@
  */
 import { apiRequest } from '../api/client';
 import type { Change, LinePart, Lookup, Tool, ToolArguments } from '../copilot/tools';
-import { centsToDollars, formatCount, formatDate, formatMoney } from '../lib/format';
+import {
+  centsToDollars,
+  formatCount,
+  formatDate,
+  formatDateRange,
+  formatMoney,
+} from '../lib/format';
 import type { SearchResults } from '../search/api';
 import { KIND_LABELS, stageLabel, statusInfo } from './stages';
 import type {
@@ -247,7 +253,7 @@ function dealFilters(args: ToolArguments): DealFilters {
 }
 
 function closingWords({ closeFrom, closeTo }: DealFilters): string {
-  if (closeFrom && closeTo) return ` closing ${formatDate(closeFrom)} to ${formatDate(closeTo)}`;
+  if (closeFrom && closeTo) return ` closing ${formatDateRange(closeFrom, closeTo)}`;
   if (closeFrom) return ` closing from ${formatDate(closeFrom)}`;
   if (closeTo) return ` closing by ${formatDate(closeTo)}`;
   return '';

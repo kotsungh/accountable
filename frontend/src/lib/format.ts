@@ -51,6 +51,15 @@ export function formatDate(value: Date | PlainDate): string {
   return isValid(date) ? format(date, 'MMM d, yyyy') : '';
 }
 
+/** "Dec 1 to Dec 31, 2026", or "Dec 1, 2026 to Jan 31, 2027" across years. */
+export function formatDateRange(from: Date | PlainDate, to: Date | PlainDate): string {
+  const start = toDate(from);
+  const end = toDate(to);
+  const sameYear = isValid(start) && isValid(end) && start.getFullYear() === end.getFullYear();
+  const first = sameYear ? format(start, 'MMM d') : formatDate(start);
+  return `${first} to ${formatDate(end)}`;
+}
+
 /** "Wed, Dec 16, 2026". */
 export function formatDayShort(value: Date | PlainDate): string {
   return format(toDate(value), 'EEE, MMM d, yyyy');
