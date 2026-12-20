@@ -15,7 +15,7 @@ What the app takes from mockup B:
 - On the pipeline, a Midnight summary panel with the board's figures and a bar showing the open value by stage. Each column has a colored stage badge, its figures, and its cards on a gray-blue panel. Each open deal's card shows a probability bar.
 - The Move menu on each card, as the mockup shows it open on "Store rollout".
 
-The search box and the initials in the band came after the mockup, and use its colors for Midnight surfaces (On Midnight, below).
+The search box, the Copilot button and the initials in the band came after the mockup, and use its colors for Midnight surfaces (On Midnight, below). The Copilot's panel came after it too, and uses the colors of panels, cards and stages below ([copilot.md](copilot.md), Screens).
 
 The mockup is a guide to the look, not a pixel-exact target. Its data, its fixed date of December 16, 2026, and its captions are mockup only.
 
@@ -77,6 +77,7 @@ On Midnight (the top band, the dashboard's panel and the pipeline's summary):
 | The revenue line | Sea Mist. Won's color is the brand's ink, and Sea Mist is the ink on dark backgrounds |
 | The search box | A `#04232E` field, set into the band, rounded 8 px with no outline. Text Sea Mist (11.2 to 1), placeholder and icon `#9FB6BD` (7.7 to 1) |
 | The initials | Sea Green, with Midnight text (6.4 to 1) |
+| The Copilot button | Sea Mist icon and label. White on the pale pill of the current section while the panel is open |
 
 These Midnight surfaces look the same in both modes.
 
@@ -117,7 +118,22 @@ Stages and statuses in dark mode. Badges use a dark tint of the color with a lig
 
 Every text color in these two tables passes 4.5 to 1 on black, on the page, on the column panels, on Midnight and on its own tint. The lowest is light Raspberry on Midnight, at 5.0 to 1.
 
-Everything else follows the mode too: the charts, the dialogs, the Move menu and the pickers, the messages, the server banner, the stage bar and the timeline. The fonts are unchanged.
+Everything else follows the mode too: the charts, the dialogs, the Move menu and the pickers, the messages, the server banner, the stage bar, the timeline and the Copilot's panel. The fonts are unchanged.
+
+## The Copilot's panel
+
+The panel is laid out in [copilot.md](copilot.md), Screens. Its colors, by role, so both modes come for free:
+
+| Use | Light mode | Dark mode |
+|---|---|---|
+| The panel | White, like every panel | Black, like every panel |
+| The person's messages | Sea Green's badge tint `#D7F8F0`, Midnight text | `#04342A`, Sea Mist text |
+| The Copilot's answers | Text color, no background | Text color, no background |
+| Tool lines and the model's name | Muted text | Muted text |
+| The card listing changes | Page background `#F0F4F5` | Page background `#04232E` |
+| Messages when it can't answer | Late, overdue: Raspberry dot, text in `#CD123F` | Light Raspberry `#F7849F` |
+
+The panel has no outline and no border along its edge where it meets the page: the gap of 16 pixels and the panel's own color set it apart.
 
 ## Charts
 

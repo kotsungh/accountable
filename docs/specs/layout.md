@@ -6,7 +6,7 @@ What every page shares: the top band and the menu under the person's initials, l
 
 ## Layout
 
-- A Midnight band, 64 pixels tall, runs across the top of every page. It holds the Accountable wordmark on the left, then the five sections: Dashboard, Organizations, Contacts, Deals and Pipeline. Section names are Sea Mist. The current section is white, on a pale pill. On the right sit the search box ([search.md](search.md)), today's date, and the signed-in person's initials, which open the user menu. A top bar leaves the full width for the pipeline's six columns.
+- A Midnight band, 64 pixels tall, runs across the top of every page. It holds the Accountable wordmark on the left, then the five sections: Dashboard, Organizations, Contacts, Deals and Pipeline. Section names are Sea Mist. The current section is white, on a pale pill. On the right sit the search box ([search.md](search.md)), today's date, the Copilot button ([copilot.md](copilot.md)), and the signed-in person's initials, which open the user menu. A top bar leaves the full width for the pipeline's six columns.
 - **The initials** sit in a round button, 32 pixels across, Sea Green with Midnight text, 13 px semibold. Its name for screen readers is "Account menu, Maria Lopez", and a tooltip shows the name. How names and initials are worked out is in [sign-in.md](sign-in.md), Decisions.
 - **The user menu** opens under the initials, lined up with their right edge, 240 pixels wide. From top to bottom:
   - the person's name, semibold, and their email, small and muted, as text rather than a choice;
@@ -14,7 +14,8 @@ What every page shares: the top band and the menu under the person's initials, l
   - "Sign out", with its icon ([sign-in.md](sign-in.md), Staying signed in).
 - Choosing a theme changes the whole page at once, without a reload, and keeps its place, its open dialog and its typing. The menu closes, and focus goes back to the initials.
 - Below the band is the page heading, with the page's main action on the right, such as "New deal".
-- Pages fill the window from 1280 to 1920 pixels wide, with 32 pixels of padding on each side. At 1280 pixels, the six pipeline columns are each about 190 pixels wide, with no sideways scrolling.
+- Pages fill the window from 1280 to 1920 pixels wide, with 32 pixels of padding on each side. At 1280 pixels, with the Copilot panel closed, the six pipeline columns are each about 190 pixels wide, with no sideways scrolling.
+- **The Copilot panel,** when open, sits on the right under the band, 400 pixels wide, and the page narrows to sit beside it, so it stays in view and in use. Tables and record pages fit the narrower width. The pipeline scrolls sideways while the panel is open ([pipeline.md](pipeline.md), Screen). The panel stays open, with its conversation, while the person moves between pages ([copilot.md](copilot.md), The panel).
 - Adding and editing happen in a dialog over the page, so the table or record stays in view behind it.
 - A short message confirms each save and delete, such as "Deal saved", and disappears after a few seconds.
 - If the server can't be reached, a banner says "Can't reach Accountable's server. Check your internet connection and try again." and offers "Try again".
@@ -42,7 +43,7 @@ Signed out, every address shows the sign-in screen, and the page opens once the 
 
 ## Several people at once
 
-- Everyone works on the same data. A page shows other people's changes when its data is next loaded: on opening the page, on coming back to the browser tab, and after the person's own save. It doesn't change while it sits open.
+- Everyone works on the same data. A page shows other people's changes when its data is next loaded: on opening the page, on coming back to the browser tab, and after the person's own save, including changes they confirm in the Copilot. It doesn't change while it sits open.
 - When two people change the same record, the last save wins.
 ## Tables
 
@@ -81,5 +82,6 @@ Parts with a count of zero are left out.
 - Dialogs keep focus inside them while open. Escape closes them, and focus goes back to the button that opened them.
 - Table headings are buttons that sort with Enter, and they announce the sort order (`aria-sort`).
 - The pipeline by keyboard is in [pipeline.md](pipeline.md), Keyboard.
+- The Copilot button opens and closes the panel with Enter or Space. Escape in the panel closes it, and focus goes back to the button. The panel doesn't trap focus ([copilot.md](copilot.md), Keyboard and accessibility).
 - Messages, such as "Deal saved", are announced through a live region.
 - Form fields have visible labels, and their errors are linked to them.

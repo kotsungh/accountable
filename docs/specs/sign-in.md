@@ -41,6 +41,7 @@ The organizations, contacts, deals and activities tables each have two more colu
 The server sets both from the request's token, together with `created_at` and `updated_at`.
 
 - Editing a record changes it. So does moving a deal, to another stage or within its column, and marking a follow-up done.
+- A change made through the Copilot is made by the person who confirmed it, through the same API, so it's recorded the same way as one made on a page ([copilot.md](copilot.md)).
 - When a move to Won makes the main contact a customer, the contact is changed by the person who moved the deal.
 - When a deal moves, the other cards that shift to make room aren't changed.
 - An entry Accountable writes, such as "Moved from Proposal to Negotiation", is added by the person whose action wrote it.
@@ -85,7 +86,7 @@ The end-to-end tests and the ui-check subagent sign in without anyone's real pas
 
 - When the backend starts with `ACCOUNTABLE_TEST_SIGN_IN=1`, it stands in for Supabase Auth itself. The sign-in screen talks to the backend instead of Supabase, and the backend signs tokens with a key it makes each time it starts, which it then trusts instead of Supabase's keys.
 - The test sign-in knows two invented people: Alex Tester, `alex@tester.example`, and Sam Tester, `sam@tester.example`. Both use the password `test-sign-in`, which is written in the repo, since it opens nothing but a test database.
-- With the test sign-in, the backend ignores SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY, and it refuses to start if DATABASE_URL points at Postgres. So the test sign-in can never reach the team's data, or run on Render.
+- With the test sign-in, the backend ignores SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY, and it refuses to start if DATABASE_URL points at Postgres. It also ignores OPENROUTER_API_KEY and OPENROUTER_MODEL: the Copilot uses a scripted stand-in for the model and never reaches OpenRouter ([copilot.md](copilot.md), Test Copilot). So the test sign-in can never reach the team's data, or run on Render.
 - `npm run test:e2e` starts the app this way, on its own database. So does `npm run dev:test`, for ui-check and for trying Accountable without Supabase ([platform.md](platform.md), Commands).
 - The backend's unit tests make tokens with a test key of their own. The frontend's unit tests stand in for Supabase at the network.
 

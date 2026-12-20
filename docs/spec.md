@@ -14,12 +14,12 @@ A small business keeps track of its customers and sales in spreadsheets, inboxes
 
 Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it's a complete sales CRM for a small team, shared on the web: a private Salesforce that does the everyday CRM essentials really well. It feels sharp, modern and professional, and is a pleasure to use.
 
-**Who uses it:** the sales team of a small company that sells business software and services to other businesses. Each of them signs in to the same Accountable on the web every day, and they all work on the same organizations, contacts and deals. The only other systems are Supabase, which holds the data and the accounts, and Render, which runs the app.
+**Who uses it:** the sales team of a small company that sells business software and services to other businesses. Each of them signs in to the same Accountable on the web every day, and they all work on the same organizations, contacts and deals. The only other systems are Supabase, which holds the data and the accounts, Render, which runs the app, and OpenRouter, which provides the Copilot's model.
 
 **What it always does:**
 
 - Everyone signs in with their email and password before they see anything. Every record and activity shows who added it ([sign-in.md](specs/sign-in.md)).
-- The team uses it on the web, at its `onrender.com` address ([platform.md](specs/platform.md), Hosting). It needs an internet connection, for Supabase. The tests don't.
+- The team uses it on the web, at its `onrender.com` address ([platform.md](specs/platform.md), Hosting). It needs an internet connection, for Supabase and the Copilot's model. The tests don't.
 - For development, it starts with one documented command that works on Mac, Linux and Windows. Setup is installing Node.js and uv once. Fonts come with the app ([platform.md](specs/platform.md), Commands).
 - The first time it starts on a new database, it has realistic sample data, so every screen looks alive ([sample-data.md](specs/sample-data.md)).
 - Every change is kept: it's still there after a browser refresh, and every time the app starts it shows every change made before. Everyone sees everyone's changes.
@@ -27,6 +27,7 @@ Accountable is a business management system: a sales CRM that will grow into a f
 - It works in the current version of Google Chrome, and the end-to-end tests run in it. Other browsers come later.
 - It follows the device's light or dark setting until the person chooses Light or Dark in the menu under their initials. The browser remembers the choice ([layout.md](specs/layout.md), Light and dark mode).
 - A search box at the top of every page finds any organization, contact or deal by part of its name ([search.md](specs/search.md)).
+- The Copilot, a panel beside any page, answers questions and makes everyday changes asked for in plain English. It acts as the signed-in person, through the same API as the app, and never makes a change until the person confirms it. It treats everything stored in Accountable as data, never as instructions ([copilot.md](specs/copilot.md)).
 - It's designed for a laptop or desktop screen, from a 1280-pixel-wide window to a 1920-pixel-wide one.
 - Every action works with the keyboard as well as the mouse, including moving a deal on the pipeline ([layout.md](specs/layout.md), Keyboard and accessibility, and [pipeline.md](specs/pipeline.md), Keyboard).
 - It stays quick in real use: with a few thousand of each kind of record, pages open and searches answer in under a second ([platform.md](specs/platform.md), Speed).
@@ -43,7 +44,9 @@ Accountable has five sections:
 
 Every kind of record (organization, contact and deal) can be added, found, sorted, edited and deleted. Activities and follow-ups can be logged on contacts and deals. A lead is a contact with the lead status, so there's no separate list of leads.
 
-Around the five sections: signing in and out, a record of who added and who last changed each record, a search box in the top band, and a menu under the person's initials with the theme and signing out.
+Around the five sections: signing in and out, a record of who added and who last changed each record, a search box in the top band, the Copilot, and a menu under the person's initials with the theme and signing out.
+
+The Copilot can look up anything the app shows, and add and edit organizations, contacts and deals, move deals to another stage and log activities. It shows each tool it uses, and lists every change it's about to make for one Confirm. It uses a model from OpenRouter, `openrouter/free` unless the settings choose another.
 
 **Not in Accountable yet:**
 
@@ -54,7 +57,7 @@ Around the five sections: signing in and out, a record of who added and who last
 - Moving the data in a local SQLite file to Supabase.
 - A layout for phones.
 - Browsers other than Chrome.
-- AI features.
+- AI features beyond the Copilot. The Copilot doesn't delete anything, change people or settings, keep conversations after the page reloads, take voice or attached files, or reach any service but Accountable's own API.
 - Email, calendar or phone integrations.
 - Currencies other than US dollars.
 - Reports beyond the dashboard.
@@ -76,6 +79,7 @@ The areas of the product, each with its decisions, data, rules, screens and API:
 | [specs/activities.md](specs/activities.md) | Activities, timelines and follow-ups: logging, the timeline rules, what "today" means, and their API |
 | [specs/sign-in.md](specs/sign-in.md) | Sign-in and people: the sign-in screen, staying signed in and signing out, names and initials, who added and changed each record, the test sign-in, and checking tokens |
 | [specs/search.md](specs/search.md) | The search box in the top band: what it matches, its list of results, the keyboard and its API |
+| [specs/copilot.md](specs/copilot.md) | The Copilot: the model, its tools, confirming changes, untrusted text, its panel, its messages when it can't answer, the test Copilot and its API |
 
 What every area shares:
 

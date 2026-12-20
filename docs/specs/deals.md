@@ -6,12 +6,12 @@ The potential sales, with each one's stage, value and close date. Open one to se
 
 ## Decisions
 
-- Every way of changing a deal's stage follows the same rules: dragging, the keyboard, the card's Move menu, the stage bar on the deal's page and the edit form.
+- Every way of changing a deal's stage follows the same rules: dragging, the keyboard, the card's Move menu, the stage bar on the deal's page, the edit form and the Copilot ([copilot.md](copilot.md)).
 - A deal can be created at any stage. Creating a deal writes no "Moved" entry. A deal created at Won still makes its main contact a customer, and one created at Lost can have a reason.
 - Won and Lost deals have a fixed probability, 100% and 0%. Probability can be edited only on open deals.
 - A lost reason belongs to the deal only while it's Lost. It's cleared if the deal moves to another stage, and the timeline keeps the reason given at the time.
 - A deal's main contact can be any contact. The picker lists the contacts at the deal's organization first.
-- A new deal goes to the top of its column. So does a deal moved without a chosen place, from the edit form, the Move menu or the stage bar.
+- A new deal goes to the top of its column. So does a deal moved without a chosen place, from the edit form, the Move menu, the stage bar or the Copilot.
 - Every deal has a close date. A new open deal's close date starts at 30 days from today. A deal added at Won or Lost, or changed to one of them in the form, starts at today.
 - Money is stored as a whole number of US cents, so later work such as invoices can use cents. Deal values are entered and shown in whole US dollars, from $0 to $1,000,000,000.
 

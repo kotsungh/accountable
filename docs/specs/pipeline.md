@@ -14,6 +14,8 @@ The deals as cards on a board, one column per stage, moved by dragging or by key
   - the total value;
   - the expected revenue, or "Last 90 days" for Won and Lost.
 - **Won and Lost columns:** with a few thousand deals, most are won or lost, and showing them all would be slow and hard to use. So the Won and Lost columns show deals closed in the last 90 days, say so in their headings, and link to the deals table for the rest. Their totals cover the same 90 days. The four open columns show every open deal.
+- **With the Copilot panel open,** the page is 400 pixels narrower, and the columns keep at least 190 pixels each, so the board scrolls sideways. Without it, the six columns fit with no sideways scrolling from 1280 pixels up ([layout.md](layout.md), Layout).
+- **Changes made through the Copilot** show on the board as soon as they're confirmed: the board's data is fetched again, so a moved deal appears in its new column ([copilot.md](copilot.md), Confirming changes).
 - **Column panels:** each column's cards sit on a rounded gray-blue panel, `#E3EAEC` in light mode and `#0A3140` in dark mode.
 - **Cards:** white in light mode and black in dark mode, each showing the deal name (up to two lines), the organization, the main contact, the value and the close date.
   - A late deal's card has a Raspberry "Late" badge, and its close date is in Raspberry text.
