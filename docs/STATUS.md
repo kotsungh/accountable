@@ -373,12 +373,27 @@ On the `copilot` branch (`docs/changes/copilot/`), built phase by phase from its
 - **Spec:** `docs/specs/layout.md` now covers the dashboard and email addresses beside the panel.
 - **Reported, not changed:** the example questions show only before the first question, which is what the spec says, and "New conversation" leaves focus on its own button, which the spec doesn't decide.
 
-### Not done
+### Review
 
-- **The try by hand with the real key and `openrouter/free`** (phase 4, criteria 2 to 5): it needs the person's `OPENROUTER_API_KEY` in `.env`, which only they can put there, and their Supabase sign-in. So how the free model did, and how many requests each question took, isn't recorded yet.
-- **`npm start` against Supabase with the Copilot** (phase 5): needs the person's Supabase settings and sign-in.
+- **The reviewer subagent**, on `copilot` against `main`, found no way to change a record without Confirm, no leak of the key, no injection path past the wrapping, and no HTML or links drawn in answers.
+- **Important, settled:** the two checks by hand below were listed as not done without the person's agreement, which `AGENTS.md` asks for. The person has now agreed to leave both out of this change.
+- **Other findings, not acted on yet:**
+  - A tool call from the model that fails the schema, such as one with an empty name, gives a 500 instead of the 502 "isn't answering".
+  - A model answer over 20,000 characters makes every later turn a 422.
+  - `edit_deal` with a null value proposes $0.
+  - The display name goes into the instructions without its newlines taken out.
+  - Nothing limits how many turns one person can take with the shared key, a risk the plan accepts.
+  - The panel has no tests for the 502 and limit messages.
+
+### Not done, with the person's agreement
+
+The person agreed on Dec 20, 2026, at the review, to leave both of these out of this change. Both need their own `OPENROUTER_API_KEY` in `.env` and their Supabase sign-in, which an agent can't use.
+
+- **The try by hand with the real key and `openrouter/free`** (phase 4, criteria 2 to 5). How the free model did, and how many requests each question took, isn't recorded. The plan's first risk stays open: `openrouter/free` may call tools badly, and nothing else proves it doesn't. If it does, the person picks another default.
+- **`npm start` against Supabase with the Copilot** (phase 5).
 
 ## Next
 
+- **The `copilot` checks by hand**, left out with the person's agreement: criteria 2 to 5 with the real key and `openrouter/free`, recording how the model did and the requests each question took; then `npm run build` and `npm start` against Supabase with the Copilot.
 - **The `multi-user` checks by hand**, from its plan's phase checks: `npm run dev` against Supabase (the first start loads the sample data, then sign in and see your name on a record you add), "émile" finding "Émile" on Postgres, `npm run seed` asking for the host name, `npm run build` with `npm start`, and the deploy to Render from `render.yaml`.
 - **The student's own run-through:** every section and action as a salesperson would use it, signed in, in Chrome with the console open, at 1280 and 1920 pixels wide, light and dark.
