@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import type { Locator, Page } from '@playwright/test';
 import { api, idOf } from './crm';
-import { expect, heading, test } from './helpers';
+import { expect, expectNothingSpillsSideways, heading, test } from './helpers';
 import { SECTIONS } from './sections';
 
 // The test Copilot plays the model: these are the questions it knows (backend/copilot/scripted_model.py).
@@ -208,16 +208,8 @@ for (const width of [1280, 1920]) {
         const box = (await panel(page).boundingBox())!;
         expect(box.width).toBe(400);
         expect(box.x + box.width).toBeLessThanOrEqual(width);
-        const overflow = await page.evaluate(
-          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        );
-        expect(overflow, `${target.name} scrolls sideways`).toBeLessThanOrEqual(0);
-        // Tables fit beside the panel: none scrolls sideways inside its own panel.
-        const tableOverflow = await page.evaluate(() => {
-          const holder = document.querySelector('.panel:has(.data-table)');
-          return holder ? holder.scrollWidth - holder.clientWidth : 0;
-        });
-        expect(tableOverflow, `${target.name}'s table scrolls sideways`).toBeLessThanOrEqual(0);
+        // Tables and cards fit beside the panel: nothing runs past its panel's edge.
+        await expectNothingSpillsSideways(page, target.name);
         await page.screenshot({ path: join(SHOTS, `${target.name}-${width}-${mode}.png`) });
       }
     });

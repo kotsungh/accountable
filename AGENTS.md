@@ -37,9 +37,9 @@ A change also keeps every spec file it affects up to date, in the same change an
 - `docs/spec.md` when the summary changes, such as what's in the product, what isn't yet or what it always does;
 - a new area gets a new file in `docs/specs/` and a line in the index in `docs/spec.md`.
 
-Before calling the build done and moving to Test, go through `plan.md` item by item: every file under "Files that change" exists or has changed, every item under "Proof" has its test, and every phase is built. A part that isn't built yet stays out only with the person's agreement, and goes in the change's section of `docs/STATUS.md` under "Not done". Passing checks don't show this: they only test what was built.
+Before calling the build done and moving to Test, go through `plan.md` item by item: every file under "Files that change" exists or has changed, every item under "Proof" has its test, and every phase is built. A Proof item that names several cases, such as "every error message" or "each limit", needs a test for each case, not one test for the item. A part that isn't built yet stays out only with the person's agreement, and goes in the change's section of `docs/STATUS.md` under "Not done". That includes a check only the person can do, such as a try with their own key or sign-in: ask them before moving to Test, rather than only listing it. Passing checks don't show this: they only test what was built.
 
-At Test, ui-check runs against `npm run dev:test` and covers every screen the plan adds or changes, not only the pages it already knows.
+At Test, ui-check runs against `npm run dev:test` and covers every screen the plan adds or changes, not only the pages it already knows. If its rules in `.claude/agents/ui-check.md` keep it from reaching one, such as a screen it would have to type in, add that screen and what it may safely do there to its rules, with the person's agreement, before it runs.
 
 If building shows that something must work differently from what `intent.md` or the spec says, ask the person before going on, then write the decision into the spec file it belongs in. A note in `docs/STATUS.md` isn't enough.
 

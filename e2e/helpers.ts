@@ -117,6 +117,26 @@ export function heading(page: Page): Locator {
 }
 
 /**
+ * Nothing on the page is wider than its box: the page doesn't scroll sideways, and no panel's
+ * content runs past its edge or scrolls sideways inside it, such as a table or a card's figures.
+ * The pipeline's board, which may scroll sideways beside the Copilot's panel, isn't a panel.
+ */
+export async function expectNothingSpillsSideways(page: Page, where: string) {
+  const spills = await page.evaluate(() => {
+    const page = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+    const panels = [...document.querySelectorAll<HTMLElement>('.panel')]
+      .map((panel) => ({
+        title: panel.querySelector('h2, h3')?.textContent?.trim() || 'a panel',
+        by: panel.scrollWidth - panel.clientWidth,
+      }))
+      .filter((panel) => panel.by > 0);
+    return { page, panels };
+  });
+  expect(spills.page, `${where} scrolls sideways`).toBeLessThanOrEqual(0);
+  expect(spills.panels, `${where}: content runs past a panel's edge`).toEqual([]);
+}
+
+/**
  * Drag with the mouse in small steps, as dnd-kit needs: it starts a drag only after the pointer
  * moves 5 pixels, and it measures the drop target as the pointer moves.
  */

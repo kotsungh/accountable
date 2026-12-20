@@ -1,12 +1,12 @@
 # Status
 
-The MVP, its harness, the pipeline speed change, the subagents and dark mode are on `main`. Sign-in, search and the user menu (the `multi-user` branch) are built and committed, and still need their checks by hand and the deploy before they merge (see "Next").
+The MVP, its harness, the pipeline speed change, the subagents and dark mode are on `main`. Sign-in, search and the user menu (the `multi-user` branch) are built and committed, and still need their checks by hand and the deploy before they merge (see "Next"). The Copilot (the `copilot` branch) is built, tested and reviewed, with its checks by hand left out for now with the person's agreement.
 
 ## How to run Accountable
 
 **Once, to set up:** install [Node.js](https://nodejs.org) 24 or later and [uv](https://docs.astral.sh/uv/getting-started/installation/). Use Google Chrome to open the app. For `npm run check`, also install [gitleaks](https://github.com/gitleaks/gitleaks) (Windows: `winget install Gitleaks.Gitleaks`, Mac: `brew install gitleaks`) and open a new terminal.
 
-**The settings:** copy `.env.example` to `.env` and fill in `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from the Supabase project, and `DATABASE_URL` with the session pooler's address (not the direct one, which Render can't reach, and not the transaction pooler). Without `DATABASE_URL`, the data stays in `data/accountable.db`. People are added in Supabase's dashboard.
+**The settings:** copy `.env.example` to `.env` and fill in `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from the Supabase project, and `DATABASE_URL` with the session pooler's address (not the direct one, which Render can't reach, and not the transaction pooler). Without `DATABASE_URL`, the data stays in `data/accountable.db`. People are added in Supabase's dashboard. For the Copilot, fill in `OPENROUTER_API_KEY` with a key from OpenRouter. `OPENROUTER_MODEL` can stay empty, for `openrouter/free`. Without the key, the Copilot's panel says it isn't set up, and everything else works.
 
 **To start it:** in the `accountable` folder, run
 
@@ -312,7 +312,7 @@ On the `multi-user` branch (`docs/changes/multi-user/`). Phase 1 (Part 1, Part 2
   - **Seen once, not acted on:** a CSS class name shared by two components (`.search`). If it happens again, a lint rule or a naming rule in `docs/STANDARDS.md` would catch it.
   - `docs/IMPROVE.md` now asks for the plan to be compared with what was built in step 1, and lists the places that go out of date in step 3.
 
-## The Copilot: built, the try with the real model to do
+## The Copilot: built, tested and reviewed; the checks by hand left out with the person's agreement
 
 On the `copilot` branch (`docs/changes/copilot/`), built phase by phase from its `plan.md`.
 
@@ -384,6 +384,22 @@ On the `copilot` branch (`docs/changes/copilot/`), built phase by phase from its
   - The display name goes into the instructions without its newlines taken out.
   - Nothing limits how many turns one person can take with the shared key, a risk the plan accepts.
   - The panel has no tests for the 502 and limit messages.
+
+### Harness improved (`docs/IMPROVE.md`)
+
+- **Looked at:** the review's findings, what the checks caught in each phase, ui-check's catches at Test, and the person's two decisions (columns left out beside the panel, and the checks by hand left out). Plan against what was built: every file under "Files that change" exists. One Proof item is only partly tested: the panel has no test for the 502 or the limit messages. Build's walk should have noticed it, and the review did. The card of changes, the error messages and the "can't do that" answer were never seen by ui-check, which the Test stage should have covered: ui-check's rules kept it out.
+- **Seen over and over in this change, so now a check: content running past its panel beside the Copilot.** It happened with the pipeline's stage keys, the deals table and the contacts table's Phone in phase 3, all found by eye, then the dashboard's stage table and the contacts table again at Test, found by ui-check. The end-to-end layout checks passed through the last two for two reasons. They measured only the page and the tables. Headless Chrome also hides its 15-pixel scrollbar, so each page had more room than a person's window, and the contacts table spilled by only 12 pixels. Now:
+  - `e2e/playwright.config.ts` shows the scrollbars.
+  - The new `expectNothingSpillsSideways` in `e2e/helpers.ts` checks the page and every `.panel`, in `layout.spec.ts` and `copilot.spec.ts`.
+  - Proved by undoing each Test fix in turn: the panel test at 1280 failed on "Open pipeline by stage" (38 pixels) and on the contacts table (12 pixels), then passed with the fixes back.
+  - `docs/specs/testing.md` says so.
+- **Seen twice: ui-check's rules behind the screens it's meant to check.** In `multi-user` it couldn't sign in or type. Here `docs/specs/platform.md` said it checks the Copilot's panel, but it could only click the example questions. It may now type the test Copilot's questions in the panel, a move, "can't" and three "Pretend …" phrases, and close every card with Cancel, never Confirm. Its page list has six Copilot rows, and it compares each panel's `scrollWidth` with its `clientWidth`. `platform.md` matches. `AGENTS.md` says to bring its rules up to date, with the person's agreement, when a plan adds a screen it can't reach.
+- **Seen again after its rule: parts left out without the person's agreement.** The rule came in at `multi-user`. Here the checks by hand went under "Not done" without asking, because only the person could do them. `AGENTS.md` now says such checks need the person's agreement too, asked for before Test.
+- **Seen a third time: a Proof item only partly tested.** The MVP's review (item 7), `multi-user` (`sign-in.spec.ts`), and now "every error message". `AGENTS.md` now says an item that names several cases needs a test for each.
+- **Seen once, not acted on: data crossing a boundary in a shape nobody checked.** The scripted model and its pytest shared the wrong timeline shape (phase 4). The model's tool calls aren't checked before the schema, so a bad one gives a 500 (the review). If it happens again, a contract test between the browser's tool results and the backend, or a rule in `docs/STANDARDS.md` for parsing outside data, would catch it.
+- **Seen once, not acted on: a flaky test.** In the first `npm run check` after these changes, "a note, call, email and meeting … appear newest first" (`e2e/activities.spec.ts`) failed once. Its error wasn't kept. It then passed 19 times on its own, and in two full runs. Nothing in it depends on width. After waiting for the first entry, it reads the timeline's list once, without retrying, which can race the list's reload. If it fails again, read its error and make that read retry.
+- **Out of date, fixed:** the opening line, "How to run Accountable" (the OpenRouter settings) and this section's heading here. `docs/TECH_STACK.md` was already up to date, and the code's pointers to spec files all resolve.
+- `docs/IMPROVE.md` now asks why the checks missed each problem found later, and whether a rule that was broken again needs sharper wording.
 
 ### Not done, with the person's agreement
 

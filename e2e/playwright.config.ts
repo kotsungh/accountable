@@ -39,6 +39,9 @@ export default defineConfig({
   reporter: [['list'], ['html', { outputFolder: join(root, 'playwright-report'), open: 'never' }]],
   use: {
     channel: 'chrome',
+    // Headless Chrome hides scrollbars, which gives each page 15 more pixels than a person's
+    // Chrome window has. Showing them keeps the layout checks honest.
+    launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] },
     baseURL: `http://localhost:${webPort}`,
     viewport: { width: 1280, height: 900 },
     trace: 'retain-on-failure',
